@@ -1,0 +1,424 @@
+import 'package:clock/clock.dart';
+import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
+import '../theme/app_tokens.dart';
+import '../theme/app_type.dart';
+import '../theme/forma_roles.dart';
+import '../models/catalog.dart';
+import '../state/session_scope.dart';
+import '../widgets/action_feedback.dart';
+import '../ui/ui.dart';
+import '../widgets/catalog_widgets.dart';
+import 'card_pay_screen.dart';
+
+/// Upcoming classes for the next days: a day strip, then that day's classes. With the
+/// booking module on, each class has a Book (or Cancel booking) button; the
+/// server says whether it is included in the package or a drop-in, paid at the
+/// gym or by card in the app.
+class ScheduleTab extends StatefulWidget {
+  const ScheduleTab({super.key});
+
+  @override
+  State<ScheduleTab> createState() => _ScheduleTabState();
+}
+
+class _ScheduleTabState extends State<ScheduleTab> {
+  Schedule? _schedule;
+  String? _branchId;
+  bool _failed = false;
+  String? _busySlotId;
+  DateTime? _day;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final schedule = await SessionScope.read(context).catalogSchedule(branchId: _branchId);
+      if (!mounted) return;
+      setState(() {
+        _schedule = schedule;
+        _failed = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  void _pickBranch(String? id) {
+    setState(() => _branchId = id);
+    _load();
+  }
+
+  Future<void> _book(ScheduleSlot slot) async {
+    final l10n = context.l10n;
+    final session = SessionScope.read(context);
+    final config = session.appConfig;
+    final dropIn = slot.bookable == 'drop_in';
+    String? mode;
+    if (dropIn) {
+      mode = await showPayOptionSheet(context, modes: config.dropInPaymentModes, holdHours: config.holdHours);
+      if (mode == null || !mounted) return;
+    }
+    final card = mode == 'online';
+    final body = [
+      if (!dropIn)
+        l10n.bookingIncluded
+      else if (card && slot.dropInPrice != null)
+        l10n.bookingDropInCardBody(formatAmount(slot.dropInPrice!))
+      else if (slot.dropInPrice != null)
+        l10n.bookingDropInBody(formatAmount(slot.dropInPrice!))
+      else
+        l10n.bookingDropInBodyNoPrice,
+      if (!card) l10n.cancelUntil(config.cancelCutoffHours),
+    ].join('\n\n');
+    final ok = await confirmAction(
+      context,
+      title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
+      body: body,
+      confirmLabel: card ? l10n.continueToPayment : l10n.confirmBooking,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busySlotId = slot.id);
+    try {
+      final booking = await session.bookSlot(slot.id, paymentMode: mode);
+      final orderRef = booking.order;
+      if (card && orderRef != null) {
+        // The seat is held while the member pays; an unpaid card booking lapses by itself.
+        final order = await session.order(orderRef.id);
+        if (!mounted) return;
+        await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => CardPayScreen(order: order)));
+        return;
+      }
+      if (mounted) showActionSnack(context, l10n.bookingDone);
+    } catch (e) {
+      if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
+    } finally {
+      if (mounted) setState(() => _busySlotId = null);
+      await _load();
+    }
+  }
+
+  Future<void> _cancel(ScheduleSlot slot) async {
+    final l10n = context.l10n;
+    final session = SessionScope.read(context);
+    final ok = await confirmAction(
+      context,
+      title: l10n.cancelBookingConfirm,
+      body: '${slot.name} · ${AppDates.dateTime(context, slot.startAt)}',
+      confirmLabel: l10n.cancelBooking,
+      cancelLabel: l10n.keepIt,
+    );
+    if (!ok || !mounted || slot.bookingId == null) return;
+    setState(() => _busySlotId = slot.id);
+    try {
+      await session.cancelBooking(slot.bookingId!);
+      if (mounted) showActionSnack(context, l10n.bookingCancelled);
+    } catch (e) {
+      if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
+    } finally {
+      if (mounted) setState(() => _busySlotId = null);
+      await _load();
+    }
+  }
+
+  /// The days the strip shows: today through the schedule window.
+  List<DateTime> _windowDays(Schedule schedule) {
+    final now = clock.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return [for (var i = 0; i < schedule.days; i++) DateTime(today.year, today.month, today.day + i)];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final schedule = _schedule;
+    final canBook = SessionScope.of(context).appConfig.modules.booking;
+
+    // Group by the phone's calendar day; slots arrive sorted by start time.
+    final byDay = <DateTime, List<ScheduleSlot>>{};
+    for (final slot in schedule?.slots ?? const <ScheduleSlot>[]) {
+      final day = DateTime(slot.startAt.year, slot.startAt.month, slot.startAt.day);
+      (byDay[day] ??= []).add(slot);
+    }
+    final days = schedule == null ? <DateTime>[] : _windowDays(schedule);
+    // Slots past the window still get a day (the server decides the window).
+    for (final d in byDay.keys) {
+      if (!days.contains(d)) days.add(d);
+    }
+    days.sort();
+    final selected = days.contains(_day)
+        ? _day!
+        : days.firstWhere(byDay.containsKey, orElse: () => days.isEmpty ? DateTime(0) : days.first);
+    final slots = byDay[selected] ?? const <ScheduleSlot>[];
+
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s24),
+        children: [
+          if (!canBook) ...[const VisitReceptionCard(), const SizedBox(height: AppSpace.s12)],
+          if ((schedule?.branches.length ?? 0) > 1) ...[
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final (id, name) in [
+                    (null, l10n.allBranches),
+                    for (final b in schedule!.branches) (b.id, b.name),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: AppSpace.s8),
+                      child: ChoiceChip(
+                        label: Text(name),
+                        selected: _branchId == id,
+                        onSelected: (_) => _pickBranch(id),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.s12),
+          ],
+          if (_failed && schedule == null)
+            EmptyState(
+              icon: Icons.cloud_off_outlined,
+              message: l10n.scheduleLoadFailed,
+              actionLabel: l10n.tryAgain,
+              onAction: _load,
+            )
+          else if (schedule == null)
+            const SkeletonList()
+          else if (byDay.isEmpty)
+            EmptyState(icon: Icons.calendar_month_outlined, message: l10n.noClassesNextDays(schedule.days))
+          else ...[
+            _DayStrip(
+              days: days,
+              selected: selected,
+              hasClasses: byDay.containsKey,
+              onSelected: (d) => setState(() => _day = d),
+            ),
+            SectionHeader(AppDates.day(context, selected)),
+            if (slots.isEmpty)
+              EmptyState(icon: Icons.event_busy_outlined, message: l10n.noClassesThisDay)
+            else
+              for (final slot in slots)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
+                  child: ClassSlotRow(
+                    slot: slot,
+                    busy: _busySlotId == slot.id,
+                    onBook: () => _book(slot),
+                    onCancel: () => _cancel(slot),
+                  ),
+                ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Horizontal day picker: weekday + big day number; the selected day is an ink
+/// block. Days without classes stay selectable but quiet.
+class _DayStrip extends StatelessWidget {
+  const _DayStrip({required this.days, required this.selected, required this.hasClasses, required this.onSelected});
+
+  final List<DateTime> days;
+  final DateTime selected;
+  final bool Function(DateTime) hasClasses;
+  final ValueChanged<DateTime> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = FormaRoles.of(context);
+    final text = Theme.of(context).textTheme;
+    // Grows with the reader's text size so the weekday and number never clip.
+    final k = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    return Container(
+      height: 72 * k,
+      decoration: BoxDecoration(color: r.surfaceSunken, borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsetsDirectional.all(AppSpace.s4),
+        itemCount: days.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpace.s4),
+        itemBuilder: (context, i) {
+          final d = days[i];
+          final on = d == selected;
+          final fg = on ? r.onInk : (hasClasses(d) ? r.ink : r.subtle);
+          return Semantics(
+            button: true,
+            selected: on,
+            label: AppDates.day(context, d),
+            excludeSemantics: true,
+            child: Material(
+              color: on ? r.ink : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                onTap: () => onSelected(d),
+                child: SizedBox(
+                  width: 56 * k,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        AppDates.weekdayShort(context, d),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelSmall?.copyWith(color: on ? r.onInk : r.muted, letterSpacing: 0),
+                      ),
+                      Text(
+                        '${d.day}',
+                        style: ScoreText.time.copyWith(color: fg),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One class: time in numerals, name and coach, seats or price, then the
+/// action (Book) or the state (Booked, You're in, Full).
+class ClassSlotRow extends StatelessWidget {
+  const ClassSlotRow({super.key, required this.slot, this.busy = false, required this.onBook, required this.onCancel});
+  final ScheduleSlot slot;
+  final bool busy;
+  final VoidCallback onBook;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final r = FormaRoles.of(context);
+    final text = Theme.of(context).textTheme;
+    final minutes = slot.endAt.difference(slot.startAt).inMinutes;
+    final who = [
+      if (slot.coaches.isNotEmpty) AppDates.list(context, slot.coaches),
+      if (slot.branch.name.isNotEmpty) slot.branch.name,
+    ].join(' · ');
+    final terms = [
+      if (!slot.isBooked && !slot.mine && !slot.isFull) l10n.seatsLeft(slot.seatsLeft),
+      if (slot.bookable == 'package')
+        l10n.inYourPackage
+      else if (slot.dropInPrice != null && !slot.isBooked)
+        l10n.dropInPrice(formatAmount(slot.dropInPrice!)),
+    ].join(' · ');
+    final dimmed = slot.isFull && !slot.isBooked && !slot.mine;
+
+    final Widget trailing;
+    if (busy) {
+      trailing = const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2));
+    } else if (slot.isBooked) {
+      final reserved = slot.bookingStatus == 'reserved';
+      trailing = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusChip(
+            label: reserved ? l10n.bookedPayAtGym : l10n.bookedLabel,
+            tone: reserved ? Tone.warning : Tone.success,
+            icon: reserved ? null : Icons.check,
+          ),
+          TextButton(
+            onPressed: onCancel,
+            style: TextButton.styleFrom(foregroundColor: r.error, minimumSize: const Size(48, 48)),
+            child: Text(l10n.cancelBooking, textAlign: TextAlign.end),
+          ),
+        ],
+      );
+    } else if (slot.mine) {
+      trailing = StatusChip(label: l10n.youreIn, tone: Tone.success, icon: Icons.check);
+    } else if (slot.isFull) {
+      trailing = StatusChip(label: l10n.classFull);
+    } else if (slot.bookable != null) {
+      trailing = FilledButton.tonal(
+        onPressed: onBook,
+        style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+        child: Text(l10n.bookClass),
+      );
+    } else {
+      trailing = const SizedBox.shrink();
+    }
+
+    final clock = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: AppDates.clock(context, slot.startAt), style: ScoreText.time.copyWith(color: r.ink)),
+          TextSpan(
+            text: ' ${AppDates.dayPeriod(context, slot.startAt)}',
+            style: text.labelSmall?.copyWith(color: r.muted, letterSpacing: 0, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+      maxLines: 1,
+    );
+    final length = minutes > 0
+        ? Text(
+            l10n.minutesShort(minutes),
+            style: text.labelSmall?.copyWith(color: r.muted, letterSpacing: 0, fontWeight: FontWeight.w600),
+          )
+        : null;
+    // Large text: time on its own line, then the class, then the action, so nothing is squeezed.
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final Widget time = big
+        ? Wrap(
+            spacing: AppSpace.s8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [clock, ?length],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              clock,
+              if (length != null) ...[const SizedBox(height: AppSpace.s2), length],
+            ],
+          );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(slot.name, style: text.titleSmall),
+        if (who.isNotEmpty) Text(who, style: text.bodySmall?.copyWith(color: r.muted)),
+        if (terms.isNotEmpty) Text(terms, style: text.bodySmall?.copyWith(color: r.muted)),
+      ],
+    );
+
+    return Opacity(
+      opacity: dimmed ? .6 : 1,
+      child: Container(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
+        decoration: BoxDecoration(
+          color: r.surface,
+          border: Border.all(color: r.border),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: big
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [time, const SizedBox(height: AppSpace.s8), details, const SizedBox(height: AppSpace.s8), trailing],
+              )
+            : Row(
+                children: [
+                  SizedBox(width: 72, child: time),
+                  const SizedBox(width: AppSpace.s12),
+                  Expanded(child: details),
+                  const SizedBox(width: AppSpace.s8),
+                  // A long label ("Cancel booking" in big fonts) wraps instead of pushing the row wide.
+                  ConstrainedBox(constraints: const BoxConstraints(maxWidth: 136), child: trailing),
+                ],
+              ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,723 @@
+{
+  "@@locale": "en",
+  "platformTagline": "Gym & Fitness Management Platform",
+  "memberSignIn": "Member sign in",
+  "signInHint": "Use the username and password your gym sent you on WhatsApp.",
+  "usernameLabel": "Username",
+  "usernameRequired": "Username is required",
+  "usernameFormat": "Use the username from your WhatsApp message, like gym.1024 or gym.g512",
+  "passwordLabel": "Password",
+  "passwordHint": "Enter your password",
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "passwordRequired": "Password is required",
+  "signIn": "Sign In",
+  "forgotPassword": "Forgot your password? Ask the gym reception to send a new one.",
+  "copyright": "© {year} Forma. All rights reserved.",
+  "@copyright": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "wrongCredentials": "Wrong username or password",
+  "tabHome": "Home",
+  "tabWelcome": "Welcome",
+  "tabPackages": "Packages",
+  "tabCheckIns": "Check-ins",
+  "tabAccount": "Account",
+  "greeting": "Hi, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipOnHold": "Your membership is on hold. Please talk to reception.",
+  "suspendedUntil": "Suspended until {date}.",
+  "@suspendedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "frozenUntil": "Membership frozen until {date}.",
+  "@frozenUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "frozen": "Membership frozen.",
+  "showAtReception": "Show this at reception",
+  "noMemberIdYet": "No member ID yet",
+  "memberNumber": "Member #{code}",
+  "@memberNumber": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "noActivePackage": "No active package. Ask reception about memberships.",
+  "sessionsLeftOf": "{left} of {total} sessions left",
+  "@sessionsLeftOf": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startsOn": "Starts {date}",
+  "@startsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endsOnDaysLeft": "Ends {date} · {days, plural, =0{last day} =1{1 day left} other{{days} days left}}",
+  "@endsOnDaysLeft": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "personalTraining": "Personal training",
+  "expiresOn": "Expires {date}",
+  "@expiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Try again",
+  "guestWelcomeTitle": "Welcome to {gym}",
+  "@guestWelcomeTitle": {
+    "placeholders": {
+      "gym": {
+        "type": "String"
+      }
+    }
+  },
+  "guestBadge": "Guest account",
+  "guestWelcomeBody": "You are registered with the gym as a guest. Visit reception to choose a package and become a member.",
+  "messageGymWhatsapp": "Message the gym on WhatsApp",
+  "noPackages": "No packages yet.",
+  "start": "Start",
+  "end": "End",
+  "sessions": "Sessions",
+  "sessionsUsedLeft": "{used} used · {left} left",
+  "@sessionsUsedLeft": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionCredits": "Session credits",
+  "countOfTotal": "{count} of {total}",
+  "@countOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "freezeAllowance": "Freeze allowance",
+  "daysCount": "{days, plural, =1{1 day} other{{days} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "invitations": "Invitations",
+  "noCheckIns": "No check-ins yet.",
+  "checkInSession": "Session",
+  "checkInGym": "Gym visit",
+  "memberIdLabel": "Member ID",
+  "guestIdLabel": "System ID",
+  "phone": "Phone",
+  "birthdate": "Birthdate",
+  "branch": "Branch",
+  "coach": "Coach",
+  "changePassword": "Change password",
+  "signOut": "Sign out",
+  "poweredBy": "Powered by Forma",
+  "signOutQuestion": "Sign out?",
+  "signOutBody": "You will need your username and password to sign in again.",
+  "cancel": "Cancel",
+  "language": "Language",
+  "languagePhone": "Phone language",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "appearance": "Appearance",
+  "appearancePhone": "Same as phone",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "useAtLeast8": "Use at least 8 characters",
+  "useLetterAndNumber": "Use at least one letter and one number",
+  "differentPassword": "Choose a password different from the current one",
+  "passwordChanged": "Password changed",
+  "welcomeChoosePassword": "Welcome! Choose your own password to replace the one your gym sent you.",
+  "currentPassword": "Current password",
+  "currentPasswordRequired": "Current password is required",
+  "newPassword": "New password",
+  "newPasswordHelper": "8+ characters, a letter and a number",
+  "confirmNewPassword": "Confirm new password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "savePassword": "Save password",
+  "statusActive": "Active",
+  "statusUpcoming": "Upcoming",
+  "statusExpired": "Expired",
+  "statusCompleted": "Completed",
+  "statusUsedUp": "Used up",
+  "statusClosed": "Closed",
+  "statusCancelled": "Cancelled",
+  "statusRefunded": "Refunded",
+  "statusTransferred": "Transferred",
+  "tabShop": "Shop",
+  "tabSchedule": "Schedule",
+  "tabActivity": "My activity",
+  "visitReception": "To subscribe or book, visit reception.",
+  "priceEgp": "{amount} EGP",
+  "@priceEgp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@durationMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gymVisits": "{count, plural, =1{1 gym visit} other{{count} gym visits}}",
+  "@gymVisits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unlimitedGym": "Unlimited gym access",
+  "allClasses": "All classes",
+  "classesList": "Classes: {names}",
+  "@classesList": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "classCredits": "{count, plural, =1{1 class credit} other{{count} class credits}}",
+  "@classCredits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freePtSessions": "{count, plural, =1{1 free PT session} other{{count} free PT sessions}}",
+  "@freePtSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freezeUpTo": "Freeze up to {count} days",
+  "@freezeUpTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestInvitations": "{count, plural, =1{1 guest invitation} other{{count} guest invitations}}",
+  "@guestInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedBy": "Shared by {count} people",
+  "@sharedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftFreezeDays": "Gift: {count} extra freeze days",
+  "@giftFreezeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftInvitations": "Gift: {count} extra invitations",
+  "@giftInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftPtSessions": "Gift: {count} PT sessions",
+  "@giftPtSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftClassCredits": "Gift: {count} class credits",
+  "@giftClassCredits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giftItem": "Gift: {name}",
+  "@giftItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "branchesList": "Branches: {names}",
+  "@branchesList": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "dropInsTitle": "Drop-ins",
+  "dropInsHint": "Pay for one visit, no membership needed.",
+  "gymDayPass": "Gym day pass",
+  "gymDayPassBranch": "Gym day pass · {branch}",
+  "@gymDayPassBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogLoadFailed": "Could not load the gym's offers. Pull to try again.",
+  "noPackagesYet": "No packages to show yet.",
+  "youreIn": "You're in",
+  "seatsLeft": "{count, plural, =1{1 seat left} other{{count} seats left}}",
+  "@seatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classFull": "Full",
+  "dropInPrice": "Drop-in {amount} EGP",
+  "@dropInPrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleLoadFailed": "Could not load the class schedule. Pull to try again.",
+  "noClassesNextDays": "No classes in the next {count} days.",
+  "@noClassesNextDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allBranches": "All branches",
+  "bookClass": "Book",
+  "bookDropIn": "Book · pay at the gym",
+  "bookingConfirmTitle": "Book this class?",
+  "bookingIncluded": "Included in your package. Show your check-in code when you arrive.",
+  "bookingDropInBody": "This class is not in your package. Pay {amount} EGP at reception when you arrive.",
+  "@bookingDropInBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingDropInBodyNoPrice": "This class is not in your package. Pay at reception when you arrive.",
+  "confirmBooking": "Book it",
+  "bookingDone": "You're booked. See you there!",
+  "cancelBooking": "Cancel booking",
+  "cancelBookingConfirm": "Cancel your place in this class?",
+  "bookingCancelled": "Booking cancelled.",
+  "cancelUntil": "You can cancel up to {hours} hours before the class.",
+  "@cancelUntil": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "keepIt": "Keep it",
+  "bookedLabel": "Booked",
+  "bookedPayAtGym": "Booked · pay at the gym",
+  "inYourPackage": "In your package",
+  "orderPayAtGym": "Order, pay at the gym",
+  "payAtGymHint": "Order here, then pay at reception.",
+  "orderConfirmTitle": "Order {name}?",
+  "@orderConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderConfirmBody": "Reception will have it ready. Pay {amount} EGP at the gym within {hours} hours.",
+  "@orderConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "orderConfirmBodyNoPrice": "Reception will have it ready. Pay at the gym within {hours} hours.",
+  "@orderConfirmBodyNoPrice": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "placeOrder": "Place order",
+  "orderPlacedTitle": "Order placed",
+  "orderPlacedBody": "Show this number at reception to pay:",
+  "done": "Done",
+  "tabBookings": "Bookings",
+  "tabOrders": "Orders",
+  "tabRequests": "Requests",
+  "upcomingLabel": "Upcoming",
+  "pastLabel": "Past",
+  "noBookings": "No bookings yet. Book a class from the schedule.",
+  "noOrders": "No orders yet.",
+  "loadFailed": "Could not load this. Pull to try again.",
+  "bookingAttended": "Attended",
+  "bookingCancelledStatus": "Cancelled",
+  "bookingMissed": "Missed",
+  "orderStatusPending": "Pay at reception",
+  "orderStatusDone": "Done",
+  "orderStatusExpired": "Expired",
+  "orderStatusCancelled": "Cancelled",
+  "orderHeldUntil": "Held until {when}",
+  "@orderHeldUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNumber": "Order {number}",
+  "@orderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "classDropIn": "Class drop-in · {name}",
+  "@classDropIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelOrder": "Cancel order",
+  "cancelOrderConfirm": "Cancel this order?",
+  "orderCancelled": "Order cancelled.",
+  "askFreeze": "Ask for a freeze",
+  "askPt": "Ask for a PT session",
+  "freezeDaysLeft": "{count, plural, =0{No freeze days left} =1{1 freeze day left} other{{count} freeze days left}}",
+  "@freezeDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "needPackageToFreeze": "You need an active package to ask for a freeze.",
+  "freezeStartLabel": "Start date",
+  "freezeDaysLabel": "Days",
+  "noteOptional": "Note (optional)",
+  "sendRequest": "Send request",
+  "ptPreferredTime": "When suits you?",
+  "ptPreferredHint": "e.g. weekday evenings",
+  "ptDetailsRequired": "Tell the gym when suits you.",
+  "requestSent": "Request sent. The gym will answer here.",
+  "requestFreezeTitle": "Freeze {days} days from {date}",
+  "@requestFreezeTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "requestPtTitle": "PT session",
+  "requestPending": "Waiting",
+  "requestApproved": "Approved",
+  "requestDeclined": "Declined",
+  "requestCancelled": "Cancelled",
+  "gymReply": "Gym: {note}",
+  "@gymReply": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRequest": "Cancel request",
+  "noRequests": "No requests yet.",
+  "requestWaiting": "You already have a request like this waiting.",
+  "errSlotFull": "This class is full.",
+  "errAlreadyBooked": "You're already on this class.",
+  "errBookingLimit": "You can hold up to {count} upcoming bookings.",
+  "@errBookingLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errNotCovered": "Your package doesn't include this class. Please ask reception.",
+  "errTooLateToCancel": "It's too late to cancel in the app. Please contact the gym.",
+  "errSlotStarted": "This class has already started.",
+  "errOutsideWindow": "You can book up to {count} days ahead.",
+  "@errOutsideWindow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errOrderOpen": "You already have a package order in progress. Finish or cancel it first.",
+  "errPackageGone": "This package is no longer offered.",
+  "errFreezeLimit": "You don't have enough freeze days left.",
+  "errAccountOnHold": "Your account is on hold. Please ask reception.",
+  "errNotAvailable": "This is not available at your gym right now.",
+  "payByInstapay": "Pay by InstaPay",
+  "buyWithInstapay": "Buy with InstaPay",
+  "buyPackage": "Buy",
+  "payInstapayHint": "Buy here and pay by InstaPay.",
+  "payBothHint": "Buy here, then pay at reception or by InstaPay.",
+  "choosePaymentTitle": "How do you want to pay?",
+  "payAtGymOption": "Pay at the gym",
+  "payAtGymOptionHint": "Reception holds it for {hours} hours.",
+  "@payAtGymOptionHint": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "payInstapayOptionHint": "Transfer now and send the screenshot here.",
+  "instapayConfirmBody": "You'll transfer {amount} EGP by InstaPay, then send the screenshot within {hours} hours.",
+  "@instapayConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "continueLabel": "Continue",
+  "instapayAmount": "Amount to transfer",
+  "instapayReference": "Reference",
+  "instapayReferenceHint": "Write this in the transfer note so the gym can find your payment.",
+  "instapaySendTo": "Send to",
+  "instapayAddress": "InstaPay address",
+  "instapayMobile": "Mobile number",
+  "instapayAccountName": "Account name",
+  "openInstapay": "Open InstaPay",
+  "copyLabel": "Copy",
+  "copiedLabel": "Copied",
+  "instapaySteps": "Transfer the exact amount, take a screenshot of the confirmation, then send it here.",
+  "sendScreenshot": "Send screenshot",
+  "sendNewScreenshot": "Send a new screenshot",
+  "sendingScreenshot": "Sending…",
+  "proofDueBy": "Send the screenshot by {when}",
+  "@proofDueBy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "proofRejected": "The gym could not accept your screenshot: {reason}",
+  "@proofRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "proofSent": "Screenshot sent. The gym is checking your payment.",
+  "paymentConfirmed": "Payment confirmed. Reception is adding your package.",
+  "orderClosedNote": "This order is closed.",
+  "orderStatusSendProof": "Send screenshot",
+  "orderStatusChecking": "Being checked",
+  "orderStatusPaid": "Paid",
+  "viewPayment": "Payment details",
+  "errProofLimit": "Please contact the gym about this payment.",
+  "errProofClosed": "This order can no longer take a screenshot.",
+  "errImageUnreadable": "Could not open that image. Try another screenshot.",
+  "payByCard": "Pay by card",
+  "payByCardOption": "Pay by card now",
+  "payByCardOptionHint": "On the gym's secure payment page. Done in a minute.",
+  "payManyHint": "Buy here: pay by card, or choose another way.",
+  "payCardHint": "Buy here and pay by card.",
+  "buyWithCard": "Buy with card",
+  "cardChecking": "Checking your payment…",
+  "cardDeclined": "The payment did not go through: {reason}",
+  "@cardDeclined": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPackageHint": "Your package is added as soon as the payment goes through.",
+  "cardClassHint": "Your place is confirmed as soon as the payment goes through.",
+  "cardHeldUntil": "Pay by {when} to keep this order.",
+  "@cardHeldUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "payAmountByCard": "Pay {amount} EGP by card",
+  "@payAmountByCard": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNotPayable": "This order can no longer be paid here.",
+  "cardSecureNote": "Your card details go to the gym's payment provider, never to this app.",
+  "cardPaidTitle": "Payment received",
+  "cardPaidNeedsGym": "Payment received. The gym will finish adding your package. You do not need to pay again.",
+  "cardPaidPackage": "Your package has been added.",
+  "cardPaidClass": "Your place in the class is booked.",
+  "cardPaidFinishing": "The gym is finishing your order.",
+  "cardFailedTitle": "Payment not completed",
+  "cardPendingTitle": "Still waiting for the bank",
+  "cardPendingBody": "If you paid, your order updates in a minute. Check My orders.",
+  "cardClosedTitle": "Order closed",
+  "cardEnding": "Card ending {last4}",
+  "@cardEnding": {
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingPayByCard": "Pay to confirm",
+  "bookedPaid": "Booked · paid",
+  "paidClassCancelHint": "Paid by card. To cancel, contact the gym.",
+  "payNow": "Pay now",
+  "orderStatusPayByCard": "Waiting for card payment",
+  "orderStatusPaidCard": "Paid",
+  "orderStatusRefunded": "Refunded",
+  "bookingDropInCardBody": "This class is not in your package. Pay {amount} EGP by card now to book your place.",
+  "@bookingDropInCardBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "continueToPayment": "Continue to payment",
+  "errPaidBooking": "You paid for this class. Please contact the gym to cancel it.",
+  "errPaymentPage": "The payment page could not open. Try again in a moment.",
+  "statSessionsLeft": "Sessions left",
+  "statDaysLeft": "Days left",
+  "endsOn": "Ends {date}",
+  "@endsOn": {"placeholders": {"date": {"type": "String"}}},
+  "nextClass": "Next class",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {"placeholders": {"minutes": {"type": "int"}}},
+  "qrFullScreen": "Show the QR code full screen",
+  "homeLoadFailed": "Could not load your membership.",
+  "currencyEgp": "EGP",
+  "packageOverline": "Package",
+  "whatsIncluded": "What's included",
+  "howToPay": "How to pay",
+  "giftLabel": "Gift",
+  "packageDetails": "Details",
+  "moreCount": "+{count} more",
+  "@moreCount": {"placeholders": {"count": {"type": "int"}}},
+  "noClassesThisDay": "No classes on this day.",
+  "stepPlaced": "Placed",
+  "stepPay": "Pay",
+  "stepGymChecks": "Gym checks",
+  "uploadScreenshotHint": "Pick the transfer receipt from your photos.",
+  "accountProfile": "Your details",
+  "accountSettings": "Settings",
+  "guestWelcomeBodyShop": "You are registered with the gym as a guest. Pick a package to become a member.",
+  "guestBrowsePackages": "Browse packages",
+  "guestOtherWays": "Other ways to join",
+  "guestVisitReception": "Visit reception",
+  "guestVisitReceptionHint": "The team can help you choose a package.",
+  "guestSeeSchedule": "See the class schedule",
+  "guestHowToJoin": "How to join",
+  "shopCategoriesTitle": "Browse by category",
+  "shopAllPackages": "All packages",
+  "shopOtherCategory": "Other packages",
+  "shopPackagesCount": "{count, plural, =1{1 package} other{{count} packages}}",
+  "@shopPackagesCount": {"placeholders": {"count": {"type": "int"}}},
+  "shopFrom": "From",
+  "shopSearchHint": "Search packages",
+  "shopNoMatches": "No packages match your search.",
+  "shopLoadMoreFailed": "Couldn't load more packages.",
+  "shopShowingCount": "Showing {shown} of {total}",
+  "@shopShowingCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}}
+}

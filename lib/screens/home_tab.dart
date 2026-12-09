@@ -1,0 +1,467 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../l10n/l10n.dart';
+import '../models/member_actions.dart';
+import '../models/member_profile.dart';
+import '../state/session_scope.dart';
+import '../theme/app_tokens.dart';
+import '../theme/app_type.dart';
+import '../theme/forma_roles.dart';
+import '../ui/ui.dart';
+import '../widgets/action_feedback.dart';
+
+/// Greeting, the brand block (current package scoreboard + check-in pass),
+/// the next booked class and the PT balance.
+class HomeTab extends StatefulWidget {
+  const HomeTab({super.key});
+
+  @override
+  State<HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends State<HomeTab> {
+  String? _error;
+  MyBooking? _nextClass;
+  bool _bookingsLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_bookingsLoaded) {
+      _bookingsLoaded = true;
+      _loadNextClass();
+    }
+  }
+
+  bool get _bookingOn {
+    final config = SessionScope.read(context).appConfig;
+    return config.modules.booking && !config.isGuest;
+  }
+
+  /// The next class the member is booked into. Failures only hide the row.
+  Future<void> _loadNextClass() async {
+    if (!_bookingOn) {
+      if (_nextClass != null) setState(() => _nextClass = null);
+      return;
+    }
+    try {
+      final bookings = await SessionScope.read(context).myBookings();
+      final upcoming = bookings.upcoming.where((b) => b.isActive).toList()
+        ..sort((a, b) => a.startAt.compareTo(b.startAt));
+      if (mounted) setState(() => _nextClass = upcoming.isEmpty ? null : upcoming.first);
+    } catch (_) {
+      if (mounted) setState(() => _nextClass = null);
+    }
+  }
+
+  Future<void> _refresh() async {
+    try {
+      await Future.wait([SessionScope.read(context).refreshProfile(), _loadNextClass()]);
+      if (mounted) setState(() => _error = null);
+    } catch (e) {
+      if (mounted) setState(() => _error = actionErrorText(context, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = SessionScope.of(context);
+    final profile = session.profile;
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final roles = FormaRoles.of(context);
+
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s24),
+        children: [
+          if (profile == null)
+            _error == null
+                ? const _HomeSkeleton()
+                : AppAlert(
+                    tone: Tone.error,
+                    message: l10n.homeLoadFailed,
+                    actionLabel: l10n.tryAgain,
+                    onAction: _refresh,
+                  )
+          else ...[
+            Text(
+              l10n.greeting(profile.member.firstName),
+              style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            if (profile.member.branch != null)
+              Text(profile.member.branch!, style: text.bodySmall?.copyWith(color: roles.muted)),
+            const SizedBox(height: AppSpace.gapSection),
+            ..._alerts(profile.member),
+            _BrandBlock(member: profile.member, subscription: profile.currentSubscription),
+            if (_nextClass != null) ...[SectionHeader(l10n.nextClass), _NextClassRow(booking: _nextClass!)],
+            if (profile.member.pt != null) ...[SectionHeader(l10n.personalTraining), _PtRow(pt: profile.member.pt!)],
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _alerts(Member m) {
+    final l10n = context.l10n;
+    Widget alert(Tone tone, IconData icon, String text) => Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s12),
+      child: AppAlert(tone: tone, icon: icon, message: text),
+    );
+    return [
+      if (m.blocked) alert(Tone.error, Icons.block, l10n.membershipOnHold),
+      if (m.suspendedUntil != null)
+        alert(Tone.warning, Icons.pause_circle_outline, l10n.suspendedUntil(AppDates.date(context, m.suspendedUntil!))),
+      if (m.freeze != null)
+        alert(
+          Tone.info,
+          Icons.ac_unit,
+          m.freeze!.endDate != null ? l10n.frozenUntil(AppDates.date(context, m.freeze!.endDate!)) : l10n.frozen,
+        ),
+    ];
+  }
+}
+
+/// The one seed-coloured block on Home: package scoreboard on top, check-in pass below.
+class _BrandBlock extends StatelessWidget {
+  const _BrandBlock({required this.member, required this.subscription});
+  final Member member;
+  final Subscription? subscription;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = FormaRoles.of(context);
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final sub = subscription;
+    final soft = r.onPrimary.withValues(alpha: .8);
+    final hasSessions = sub != null && sub.isSessionBased && (sub.sessionLimit ?? 0) > 0;
+    final upcoming = sub?.status == SubscriptionStatus.upcoming;
+    final showDays = sub?.endDate != null && !upcoming;
+
+    return Container(
+      padding: const EdgeInsetsDirectional.all(AppSpace.s20),
+      decoration: BoxDecoration(color: r.primary, borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: r.onPrimary),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (sub == null)
+              Text(
+                l10n.noActivePackage,
+                style: text.bodyMedium?.copyWith(color: r.onPrimary, fontWeight: FontWeight.w600),
+              )
+            else ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      sub.packageName,
+                      style: text.titleMedium?.copyWith(color: r.onPrimary, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                  SubscriptionStatusChip(status: sub.status),
+                ],
+              ),
+              if (hasSessions || showDays) ...[
+                const SizedBox(height: AppSpace.s16),
+                Wrap(
+                  spacing: AppSpace.s24,
+                  runSpacing: AppSpace.s12,
+                  children: [
+                    if (hasSessions)
+                      Stat(
+                        value: '${sub.sessionsLeft ?? 0}',
+                        total: '${sub.sessionLimit}',
+                        label: l10n.statSessionsLeft,
+                      ),
+                    if (showDays) Stat(value: '${sub.daysLeft ?? 0}', label: l10n.statDaysLeft),
+                  ],
+                ),
+              ],
+              if (hasSessions) ...[
+                const SizedBox(height: AppSpace.s12),
+                SegmentedBar(
+                  total: sub.sessionLimit!,
+                  filled: sub.sessionsLeft ?? 0,
+                  onBrand: true,
+                  semanticLabel: l10n.statSessionsLeft,
+                ),
+              ],
+              if (sub.endDate != null || (upcoming && sub.startDate != null)) ...[
+                const SizedBox(height: AppSpace.s8),
+                Text(
+                  upcoming && sub.startDate != null
+                      ? l10n.startsOn(AppDates.date(context, sub.startDate!))
+                      : l10n.endsOn(AppDates.date(context, sub.endDate!)),
+                  style: text.bodySmall?.copyWith(color: soft),
+                ),
+              ],
+            ],
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s16),
+              child: Divider(height: 1, thickness: 1, color: r.onPrimary.withValues(alpha: .22)),
+            ),
+            _PassRow(member: member),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// QR tile (tap for full screen), name, member number and the hint.
+class _PassRow extends StatelessWidget {
+  const _PassRow({required this.member});
+  final Member member;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = FormaRoles.of(context);
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final code = member.checkInCode;
+    final soft = r.onPrimary.withValues(alpha: .85);
+    return Row(
+      children: [
+        if (code != null)
+          Semantics(
+            button: true,
+            label: l10n.qrFullScreen,
+            child: GestureDetector(
+              onTap: () => _openFullScreenQr(context, member),
+              child: Container(
+                width: 112,
+                height: 112,
+                padding: const EdgeInsetsDirectional.all(AppSpace.s8),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md)),
+                child: _Qr(code: code, color: r.bar),
+              ),
+            ),
+          ),
+        if (code != null) const SizedBox(width: AppSpace.s16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                member.name,
+                style: text.titleSmall?.copyWith(color: r.onPrimary, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: AppSpace.s4),
+              if (code != null)
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text('#$code', style: ScoreText.num.copyWith(color: soft, letterSpacing: 2)),
+                )
+              else
+                Text(l10n.noMemberIdYet, style: text.bodyMedium?.copyWith(color: soft)),
+              if (code != null) ...[
+                const SizedBox(height: AppSpace.s8),
+                Row(
+                  children: [
+                    Icon(Icons.qr_code_2, size: 18, color: soft),
+                    const SizedBox(width: AppSpace.s4),
+                    Flexible(
+                      child: Text(
+                        l10n.showAtReception,
+                        style: text.bodySmall?.copyWith(color: soft, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Qr extends StatelessWidget {
+  const _Qr({required this.code, required this.color, this.size});
+  final String code;
+  final Color color;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => QrImageView(
+    data: code,
+    size: size,
+    padding: EdgeInsets.zero,
+    version: QrVersions.auto,
+    eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: color),
+    dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: color),
+  );
+}
+
+/// A large QR on plain white, for scanners at the front desk.
+void _openFullScreenQr(BuildContext context, Member member) {
+  final r = FormaRoles.of(context);
+  final code = member.checkInCode!;
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (ctx) {
+        final text = Theme.of(ctx).textTheme;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark,
+          child: Scaffold(
+            backgroundColor: Colors.white, // scanner-safe in every theme
+            appBar: AppBar(
+              backgroundColor: Colors.white,
+              foregroundColor: r.bar,
+              shape: const Border(),
+              systemOverlayStyle: SystemUiOverlayStyle.dark,
+              // The page is white in every theme: a solid bar-coloured button keeps the X visible in dark mode too.
+              iconTheme: IconThemeData(color: r.bar),
+              leadingWidth: 64,
+              leading: Padding(
+                padding: const EdgeInsetsDirectional.only(start: AppSpace.s12),
+                child: Center(
+                  child: IconButton.filled(
+                    icon: const Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
+                    style: IconButton.styleFrom(
+                      backgroundColor: r.bar,
+                      foregroundColor: r.onBar,
+                      minimumSize: const Size.square(48),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ),
+              ),
+            ),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Qr(code: code, color: r.bar, size: 260),
+                  const SizedBox(height: AppSpace.s24),
+                  Text(member.name, style: text.titleLarge?.copyWith(color: r.bar)),
+                  const SizedBox(height: AppSpace.s4),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text('#$code', style: ScoreText.code.copyWith(color: r.bar)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _NextClassRow extends StatelessWidget {
+  const _NextClassRow({required this.booking});
+  final MyBooking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = FormaRoles.of(context);
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final minutes = booking.endAt.difference(booking.startAt).inMinutes;
+    final awaitingCard = booking.order?.awaitingCard ?? false;
+    final (String label, Tone tone) = switch (booking.status) {
+      'reserved' when awaitingCard => (l10n.bookingPayByCard, Tone.warning),
+      'reserved' => (l10n.bookedPayAtGym, Tone.warning),
+      _ => (l10n.bookedLabel, Tone.success),
+    };
+    return SurfaceCard(
+      child: Row(
+        children: [
+          SizedBox(
+            width: 64,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(AppDates.time(context, booking.startAt), style: ScoreText.num.copyWith(color: r.ink)),
+                if (minutes > 0) Text(l10n.minutesShort(minutes), style: text.bodySmall?.copyWith(color: r.muted)),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(booking.name, style: text.titleSmall),
+                Text(AppDates.day(context, booking.startAt), style: text.bodySmall?.copyWith(color: r.muted)),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpace.s8),
+          Flexible(
+            child: StatusChip(label: label, tone: tone),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PtRow extends StatelessWidget {
+  const _PtRow({required this.pt});
+  final PtSummary pt;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = FormaRoles.of(context);
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return SurfaceCard(
+      child: Row(
+        children: [
+          DefaultTextStyle.merge(
+            style: TextStyle(color: r.ink),
+            child: Stat(value: '${pt.left}', total: '${pt.total}', size: StatSize.sm),
+          ),
+          const SizedBox(width: AppSpace.s16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.sessionsLeftOf(pt.left, pt.total), style: text.titleSmall),
+                if (pt.expiresAt != null)
+                  Text(
+                    l10n.expiresOn(AppDates.date(context, pt.expiresAt!)),
+                    style: text.bodySmall?.copyWith(color: r.muted),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Content-shaped placeholder while the profile loads.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Skeleton.line(width: 160),
+      SizedBox(height: AppSpace.s8),
+      Skeleton.line(width: 90),
+      SizedBox(height: AppSpace.gapSection),
+      Skeleton.block(height: 320),
+      SizedBox(height: AppSpace.gapMajor),
+      Skeleton.line(width: 110),
+      SizedBox(height: AppSpace.s8),
+      Skeleton.block(height: 72),
+    ],
+  );
+}

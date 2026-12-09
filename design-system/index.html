@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Scoreboard · Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
+<style>
+/* page chrome (style-guide layout only; components/tokens live in styles.css) */
+body{display:flex;min-height:100vh}
+nav.side{position:sticky;top:0;align-self:flex-start;height:100vh;width:220px;flex:0 0 220px;background:var(--surface);border-inline-end:var(--hairline);padding:20px 14px;overflow:auto}
+nav.side .brand{font:800 20px var(--font-display);margin-bottom:2px}
+nav.side .brand-sub{font:600 12px var(--font-body);color:var(--muted);margin-bottom:16px}
+nav.side a{display:block;padding:5px 10px;border-radius:6px;font-size:13px;color:var(--muted);text-decoration:none}
+nav.side a:hover{background:var(--surface-sunken);color:var(--ink)}
+nav.side a.concept-link{margin:0 0 6px;padding:11px 12px;font-weight:800;color:var(--on-primary);background:var(--primary);border-radius:var(--r-md)}
+nav.side a.concept-link:hover{color:var(--on-primary);filter:brightness(1.05)}
+nav.side a.plan-link{margin:0 0 6px;padding:9px 12px;font-weight:700;color:var(--ink);border:var(--hairline);border-radius:var(--r-md)}
+nav.side .grp{font:700 10px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);margin:16px 0 4px 10px}
+main{flex:1;padding:84px 44px 120px;max-width:1080px;min-width:0}
+section{margin-bottom:56px;scroll-margin-top:72px}
+h2.sec{font:800 24px var(--font-display);margin-bottom:4px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+h2.sec .tag{font:700 10px var(--font-body);letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--surface-sunken);color:var(--muted)}
+.sec-desc{color:var(--muted);font-size:14px;margin-bottom:18px;max-width:720px;line-height:1.65}
+.stage{background:var(--surface);border:var(--hairline);border-radius:var(--r-lg);padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.stage.bgd{background:var(--bg)}
+.stage.col{flex-direction:column;align-items:stretch}
+.cell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cell.l{align-items:flex-start}
+.spec{font:11px var(--font-mono);color:var(--subtle)}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{border:var(--hairline);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.sw .c{height:54px;display:flex;align-items:flex-end;padding:6px 8px;font:800 13px var(--font-num)}
+.sw .m{padding:7px 9px}.sw .n{font:700 12px var(--font-mono)}.sw .v{font:11px var(--font-mono);color:var(--subtle)}
+.typerow{display:flex;align-items:baseline;gap:18px;padding:10px 0;border-bottom:var(--hairline)}
+.typerow .tk{width:150px;flex:0 0 150px;font:11px var(--font-mono);color:var(--subtle)}
+.sprow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sprow .bar{background:var(--primary-ink);height:12px;border-radius:2px}.sprow .lbl{width:170px;font:12px var(--font-mono);color:var(--muted)}
+.shapes{display:flex;gap:16px;flex-wrap:wrap}.shapes .s{width:84px;height:84px;background:var(--primary-container);border:1.5px solid var(--primary-ink);display:flex;align-items:flex-end;padding:6px;font:11px var(--font-mono);color:var(--on-primary-container)}
+.iconGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.iconGrid .it{background:var(--surface);border:var(--hairline);border-radius:var(--r-md);padding:14px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.iconGrid .it .nm{font:10px var(--font-mono);color:var(--subtle)}
+.callout{border-inline-start:3px solid var(--primary-ink);background:var(--surface);padding:14px 16px;border-radius:0 var(--r-md) var(--r-md) 0;font-size:14px;line-height:1.65;max-width:760px}
+.callout b{font-weight:800}
+.mini{width:300px}
+code{font:12px var(--font-mono);background:var(--surface-sunken);padding:1px 5px;border-radius:4px}
+/* top controls + Dev Mode + Inspector + Copy-as-prompt */
+#topctl{position:fixed;top:0;inset-inline:220px 0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:12px 20px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:var(--hairline);backdrop-filter:blur(6px)}
+#topctl select{font:600 12px var(--font-body);border:var(--hairline);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink)}
+.ds-btn{font:700 12px var(--font-body);background:var(--surface);border:1.5px solid var(--ink);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+#devToggle{font:700 12px var(--font-body);background:var(--surface);border:var(--hairline);border-radius:8px;padding:8px 14px;cursor:pointer;color:var(--muted)}
+#devToggle.on{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.sec-prompt{font:700 11px var(--font-body);border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);border-radius:6px;padding:3px 9px;cursor:pointer}
+body.dev [data-insp]:hover{outline:2px dashed var(--primary-ink);outline-offset:3px;cursor:pointer}
+.insp-sel{outline:2px solid var(--primary-ink)!important;outline-offset:3px}
+#inspector{position:fixed;top:0;right:0;width:340px;height:100vh;background:var(--surface);border-left:var(--hairline);box-shadow:var(--elev-2);transform:translateX(100%);transition:transform .28s var(--ease);z-index:49;overflow:auto;padding:70px 20px 40px}
+body.inspecting #inspector{transform:translateX(0)}
+body.inspecting main{margin-right:340px}
+#inspector .iclose{position:absolute;top:62px;right:16px;border:none;background:none;color:var(--muted);cursor:pointer}
+#inspector .nm{font:800 20px var(--font-display)}
+#inspector .file{font:12px var(--font-mono);color:var(--subtle);margin-top:2px}
+#inspector .desc{font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
+#inspector h4{font:700 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--subtle);margin:20px 0 8px}
+.prop{padding:8px 0;border-bottom:var(--hairline)}.prop .pn{font:600 13px var(--font-mono)}.prop .pt{font:11px var(--font-mono);color:var(--primary-ink)}.prop .pdef{font:11px var(--font-mono);color:var(--subtle)}
+.tok{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer}.tok:hover{background:var(--surface-sunken)}
+.tok .tsw{width:22px;height:22px;border-radius:5px;border:var(--hairline);flex:0 0 22px}.tok .tn{font:600 12px var(--font-mono)}.tok .tr{font-size:11px;color:var(--muted)}.tok .tv{margin-inline-start:auto;font:11px var(--font-mono);color:var(--subtle)}
+.metric{display:flex;justify-content:space-between;font:12px var(--font-mono);padding:5px 0;border-bottom:1px dashed var(--border)}.metric .mk{color:var(--muted)}
+.copyprompt{width:100%;margin-top:16px;font:700 13px var(--font-body);background:var(--ink);color:var(--on-ink);border:none;border-radius:var(--r-md);padding:12px;cursor:pointer}
+.copied{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--on-ink);font-size:12px;padding:8px 16px;border-radius:8px;opacity:0;transition:.2s;z-index:60;pointer-events:none}.copied.show{opacity:.95}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- navigation -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4.5h4V20"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2M14 14h2M8 17h2"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18"/><path d="M7 14h4M7 16.5h2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.9-6 7.5-6s6.7 2.3 7.5 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <!-- actions -->
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14 8 3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M15 16l4-4-4-4M19 12H9"/></symbol>
+  <!-- gym domain -->
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.3 3.3-5.5 6.5-5.5s5.9 2.2 6.5 5.5"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c1.8.8 3.1 2.6 3.5 5.2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1-3-5-4-5.5-1.5S9.5 8 12 8c2.5 0 5.5-1 5-1.5S13 5 12 8z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 7a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3.5h14v17l-2.5-1.5-2.3 1.5-2.2-1.5-2.2 1.5-2.3-1.5L5 20.5z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><circle cx="9" cy="9" r="1.8"/><path d="m20.5 15-5-5L4 20.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20.5l1.3-4A8 8 0 1 1 8.6 19.6z"/><path d="M9 10h6M9 13.5h4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+  <!-- account / system -->
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10 5.7a9.6 9.6 0 0 1 2-.2c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.5 7.2A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1"/><path d="M3.5 3.5l17 17"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.7 5.5 3.7 9s-1.2 6.5-3.7 9c-2.5-2.5-3.7-5.5-3.7-9S9.5 5.5 12 3z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <!-- status -->
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+</svg>
+
+
+<div id="topctl">
+  <button class="ds-btn" onclick="copyFullSystem()" title="Copy a prompt to install or update the whole design system">⤓ Install design system</button>
+  <select id="gymSel" title="Sample gym palette" aria-label="Gym palette"><option value="">Gym: Forma default (navy / cream)</option><option value="ember">Gym: Ember (orange / white)</option><option value="volt">Gym: Volt (yellow / off-white)</option></select>
+  <select id="themeSel" title="Preview theme" aria-label="Theme"><option value="">Light</option><option value="dark">Dark</option></select>
+  <select id="langSel" title="Copy-as-prompt target" aria-label="Prompt language"></select>
+  <button id="devToggle" onclick="toggleDev()">◧ Dev Mode</button>
+</div>
+<aside id="inspector"><button class="iclose" onclick="closeInspector()" aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button><div id="inspectorBody"></div></aside>
+<div class="copied" id="copied">Copied</div>
+
+<nav class="side">
+  <div class="brand">Scoreboard</div>
+  <div class="brand-sub">Forma member app · DS v1</div>
+  <a class="concept-link" href="concept.html">Concept preview →</a>
+  <a class="plan-link" href="UI_PLAN.md">UI plan (UI_PLAN.md)</a>
+  <div class="grp">Foundations</div>
+  <a href="#derivation">Gym colour model</a><a href="#colors">Palette</a><a href="#type">Typography</a><a href="#spacing">Spacing</a><a href="#shape">Shape</a><a href="#elevation">Shadows</a><a href="#states">State layers</a><a href="#motion">Motion</a><a href="#system">Breakpoints · z-index</a><a href="#icons">Icons</a>
+  <div class="grp">Inputs</div>
+  <a href="#button">Button</a><a href="#buttongroup">Button group</a><a href="#iconbutton">Icon button</a><a href="#fab">FAB</a><a href="#checkbox">Checkbox</a><a href="#radio">Radio group</a><a href="#switch">Switch</a><a href="#select">Select</a><a href="#autocomplete">Autocomplete</a><a href="#slider">Slider</a><a href="#textfield">Text field</a><a href="#togglebutton">Toggle button</a><a href="#rating">Rating</a>
+  <div class="grp">Data display</div>
+  <a href="#avatar">Avatar</a><a href="#badge">Badge</a><a href="#chip">Chip</a><a href="#divider">Divider</a><a href="#list">List</a><a href="#table">Table</a><a href="#tooltip">Tooltip</a><a href="#typography">Typography</a><a href="#icon">Icon</a>
+  <div class="grp">Feedback</div>
+  <a href="#alert">Alert</a><a href="#dialog">Dialog</a><a href="#snackbar">Snackbar</a><a href="#progress">Progress</a><a href="#skeleton">Skeleton</a><a href="#backdrop">Backdrop</a>
+  <div class="grp">Surfaces</div>
+  <a href="#appbar">App bar</a><a href="#card">Card</a><a href="#paper">Paper</a><a href="#accordion">Accordion</a>
+  <div class="grp">Navigation</div>
+  <a href="#bottomnav">Bottom navigation</a><a href="#drawer">Drawer</a><a href="#tabs">Tabs</a><a href="#menu">Menu</a><a href="#link">Link</a><a href="#stepper">Stepper</a><a href="#speeddial">Speed dial</a>
+  <div class="grp">Layout primitives</div>
+  <a href="#layout">Box · Stack · Grid</a>
+  <div class="grp">Forma extensions</div>
+  <a href="#stat">Stat</a><a href="#pass">Check-in pass</a><a href="#offer">Package offer</a><a href="#slot">Class slot</a><a href="#ordercode">Order code</a><a href="#payopt">Pay option + sheet</a><a href="#empty">Empty state</a>
+</nav>
+
+<main>
+  <header style="margin-bottom:36px">
+    <div class="t-overline">Forma member app</div>
+    <div class="t-h1" style="margin-top:6px">Scoreboard design system</div>
+    <p class="sec-desc" style="margin-top:10px">For members checking progress between sets, oversized condensed numerals make progress readable at a glance. Cross-platform: Material token model + MUI component breakdown. Use the <b>Gym</b>, <b>Light/Dark</b> switches above to see the same catalogue under different gym palettes. Toggle <b>Dev Mode</b> to inspect any component; <b>Copy as prompt</b> writes a Flutter (or other) implementation brief.</p>
+  </header>
+
+  <!-- ================= FOUNDATIONS ================= -->
+  <section id="derivation"><h2 class="sec">Gym colour model</h2>
+    <p class="sec-desc">Each gym chooses <b>two</b> colours in the dashboard: a <b>seed</b> (brand/primary) and a <b>background</b>. Everything else is derived in OKLCH and checked by WCAG maths, so no gym can ship an unreadable app. Neutrals take the background's hue when it's tinted (Forma cream), otherwise a faint tint of the seed.</p>
+    <div class="callout">
+      <b>Rules (light):</b> <code>primary</code> = the seed, unchanged; <code>on-primary</code> = white or ink, whichever contrasts more (≥ 4.5:1, else the seed is nudged). <code>primary-ink</code> = seed darkened until ≥ 4.5:1 on bg <i>and</i> surface; it's used for text, progress, focus and selected outlines. <code>bar</code> (navigation) is always a dark ink band; <code>bar-sel</code> = seed lifted until ≥ 4.5:1 on the bar.<br>
+      <b>Dark:</b> a dark gym background is used as-is, otherwise a near-black tinted with the seed; the seed is lifted to tone ≥ 0.74 and paired with dark text.<br>
+      <b>Status</b> colours (success/warning/error/info) are fixed hues, re-toned per background, so "Active" reads the same in every gym. Generator: <code>design-system/derive.mjs</code> (150/150 pairs pass for the three sample gyms).
+    </div>
+  </section>
+
+  <section id="colors"><h2 class="sec">Palette</h2><p class="sec-desc">Live values for the selected gym + mode, read from <code>styles.css</code>. Swatch label = sample text in its paired <code>on-*</code> colour.</p><div class="colors" id="colorGrid"></div></section>
+
+  <section id="type"><h2 class="sec">Typography</h2><p class="sec-desc"><b>Cairo</b> is the one reading face (Arabic + Latin, 400–800) for every label, body, button and price label. <b>Barlow Condensed</b> 700/800 appears only on numerals (sessions, days, prices, times, codes) — digits are Latin in both languages, so it works in RTL too.</p><div id="typeList"></div></section>
+
+  <section id="spacing"><h2 class="sec">Spacing</h2><p class="sec-desc">4px-based scale plus semantic roles. Screens use <code>--layout-gutter</code> 16 at the edges, <code>--gap-related</code> 8 inside a group, <code>--gap-section</code> 16 between cards, <code>--gap-major</code> 32 between sections.</p><div id="spacingList"></div></section>
+
+  <section id="shape"><h2 class="sec">Shape</h2><p class="sec-desc">Tight, athletic corners. Cards 12, buttons/fields 8, chips 6, checkboxes 4. Pills only for counters and the switch track.</p>
+    <div class="shapes" id="shapeList"></div></section>
+
+  <section id="elevation"><h2 class="sec">Shadows</h2><p class="sec-desc">Flat + hairline. In-page surfaces never cast shadows; they separate with a 1px <code>--border</code>. Only floating layers use <code>--elev-2</code> (menu, snackbar, FAB, tooltip) or <code>--elev-3</code> (dialog, sheet).</p>
+    <div class="stage bgd"><div class="cell"><div class="card" style="width:150px;height:80px"></div><div class="spec">elev-0 · hairline</div></div><div class="cell"><div class="paper elev" style="width:150px;height:80px"></div><div class="spec">elev-2 · floating</div></div><div class="cell"><div class="dialog" style="width:150px;height:80px;padding:0"></div><div class="spec">elev-3 · modal</div></div></div></section>
+
+  <section id="states"><h2 class="sec">State layers</h2><p class="sec-desc">Content-colour overlay at hover .08 · focus .12 · pressed .14; disabled = 38% ink on a 12% ink fill. Focus = 2px ring in <code>primary-ink</code> with a 2px gap.</p>
+    <div class="stage"><div class="cell"><div class="btn btn-contained">Enabled</div><div class="spec">enabled</div></div><div class="cell"><div class="btn btn-contained is-hover">Hover</div><div class="spec">hover .08</div></div><div class="cell"><div class="btn btn-contained is-focus">Focus</div><div class="spec">focus ring</div></div><div class="cell"><div class="btn btn-contained is-pressed">Pressed</div><div class="spec">pressed .14 · 0.98</div></div><div class="cell"><div class="btn btn-contained is-disabled">Disabled</div><div class="spec">disabled</div></div></div></section>
+
+  <section id="motion"><h2 class="sec">Motion</h2><p class="sec-desc"><code>--dur-fast</code> 120ms (press), <code>--dur-base</code> 220ms (selection, tabs), <code>--dur-slow</code> 360ms (sheets, page). <code>--ease</code> for movement; <code>--ease-spring</code> (small overshoot) for selection: switch thumb, nav pill, segmented toggle. Respect the OS "reduce motion" setting.</p></section>
+
+  <section id="system"><h2 class="sec">Breakpoints · z-index</h2><p class="sec-desc">Phone-first. <code>--bp-compact</code> 600 / <code>--bp-medium</code> 840 (tablets keep one column, max content width 560). Z-order: app bar 10 · nav 20 · FAB 30 · sheet 40 · dialog 50 · snackbar 60 · tooltip 70.</p></section>
+
+  <section id="icons"><h2 class="sec">Icons</h2>
+    <p class="sec-desc">Outlined, 2px stroke, Material Symbols-style geometry drawn for this set (Flutter: map to <code>Icons.*_outlined</code> or bundle these SVGs). Directional glyphs (back, chevrons) mirror in Arabic. Never emoji.</p>
+    <div class="iconGrid" id="iconGrid"></div></section>
+
+  <!-- ================= INPUTS ================= -->
+  <section id="button"><h2 class="sec">Button</h2><p class="sec-desc">One main action per screen = <b>contained</b> in the gym seed. Secondary = outlined; tertiary = text. <code>c-ink</code> is the neutral strong button for when the seed is already on screen in a block.</p>
+    <div class="stage">
+      <div class="cell"><div class="btn btn-contained" data-insp="button">Buy with card</div><div class="spec">contained</div></div>
+      <div class="cell"><div class="btn btn-contained c-ink" data-insp="button">Book slot</div><div class="spec">contained · ink</div></div>
+      <div class="cell"><div class="btn btn-outlined" data-insp="button">Pay at the gym</div><div class="spec">outlined</div></div>
+      <div class="cell"><div class="btn btn-text" data-insp="button">See all</div><div class="spec">text</div></div>
+      <div class="cell"><div class="btn btn-outlined c-error" data-insp="button">Cancel booking</div><div class="spec">outlined · error</div></div>
+      <div class="cell"><div class="btn btn-contained" data-insp="button"><span class="spin"></span>Placing order</div><div class="spec">loading</div></div>
+      <div class="cell"><div class="btn btn-contained is-disabled" data-insp="button">Order</div><div class="spec">disabled</div></div>
+      <div class="cell"><div class="btn btn-contained btn-sm" data-insp="button">Small</div><div class="spec">size sm (36)</div></div>
+      <div class="cell"><div class="btn btn-contained btn-lg" data-insp="button"><svg class="ico"><use href="#i-card"/></svg>Large with icon</div><div class="spec">size lg (56)</div></div>
+    </div></section>
+
+  <section id="buttongroup"><h2 class="sec">Button group</h2><p class="sec-desc">Joined outlined buttons for 2–3 equal choices (e.g. week / month view).</p>
+    <div class="stage"><div class="btn-group" data-insp="buttongroup"><div class="btn btn-outlined">Today</div><div class="btn btn-outlined">This week</div><div class="btn btn-outlined">Month</div></div></div></section>
+
+  <section id="iconbutton"><h2 class="sec">Icon button</h2><p class="sec-desc">24px glyph inside a 48px target.</p>
+    <div class="stage">
+      <div class="cell"><div class="icon-btn" data-insp="iconbutton"><svg class="ico"><use href="#i-refresh"/></svg></div><div class="spec">standard</div></div>
+      <div class="cell"><div class="icon-btn is-hover" data-insp="iconbutton"><svg class="ico"><use href="#i-copy"/></svg></div><div class="spec">hover</div></div>
+      <div class="cell"><div class="icon-btn v-filled" data-insp="iconbutton"><svg class="ico"><use href="#i-qr"/></svg></div><div class="spec">filled</div></div>
+      <div class="cell"><div class="icon-btn v-outlined" data-insp="iconbutton"><svg class="ico"><use href="#i-filter"/></svg></div><div class="spec">outlined</div></div>
+      <div class="cell"><div class="icon-btn is-selected" data-insp="iconbutton"><svg class="ico"><use href="#i-eye"/></svg></div><div class="spec">toggle · on</div></div>
+      <div class="cell"><div class="icon-btn is-disabled" data-insp="iconbutton"><svg class="ico"><use href="#i-trash"/></svg></div><div class="spec">disabled</div></div>
+    </div></section>
+
+  <section id="fab"><h2 class="sec">Floating action button</h2><p class="sec-desc">Ink by default, so it never competes with a seed-coloured block. Candidate use: "Show QR" on long screens.</p>
+    <div class="stage">
+      <div class="cell"><div class="fab" data-insp="fab"><svg class="ico"><use href="#i-qr"/></svg></div><div class="spec">regular</div></div>
+      <div class="cell"><div class="fab s-sm" data-insp="fab"><svg class="ico ico--sm"><use href="#i-plus"/></svg></div><div class="spec">small</div></div>
+      <div class="cell"><div class="fab extended" data-insp="fab"><svg class="ico"><use href="#i-qr"/></svg>Show my QR</div><div class="spec">extended</div></div>
+      <div class="cell"><div class="fab c-primary" data-insp="fab"><svg class="ico"><use href="#i-plus"/></svg></div><div class="spec">color primary</div></div>
+    </div></section>
+
+  <section id="checkbox"><h2 class="sec">Checkbox</h2><p class="sec-desc">Square 20px box, 4px corner, 48px row.</p>
+    <div class="stage">
+      <div class="check" data-insp="checkbox"><span class="box"></span>Remind me</div>
+      <div class="check is-on" data-insp="checkbox"><span class="box"><svg class="ico"><use href="#i-check"/></svg></span>I agree to the gym's freeze rules</div>
+      <div class="check is-mixed" data-insp="checkbox"><span class="box"><svg class="ico"><use href="#i-minus"/></svg></span>Indeterminate</div>
+      <div class="check is-disabled" data-insp="checkbox"><span class="box"></span>Disabled</div>
+    </div></section>
+
+  <section id="radio"><h2 class="sec">Radio group</h2>
+    <div class="stage"><div class="stack" data-insp="radio">
+      <div class="check radio is-on"><span class="box"></span>Freeze for 7 days</div>
+      <div class="check radio"><span class="box"></span>Freeze for 14 days</div>
+      <div class="check radio is-disabled"><span class="box"></span>Freeze for 30 days (over your limit)</div></div></div></section>
+
+  <section id="switch"><h2 class="sec">Switch</h2><p class="sec-desc">Thumb grows on → spring ease.</p>
+    <div class="stage">
+      <div class="switch" data-insp="switch"><span class="track"></span>Class reminders</div>
+      <div class="switch is-on" data-insp="switch"><span class="track"></span>Dark theme</div>
+      <div class="switch is-disabled" data-insp="switch"><span class="track"></span>Disabled</div>
+    </div></section>
+
+  <section id="select"><h2 class="sec">Select</h2><p class="sec-desc">Outlined field + chevron opening a <a class="link quiet" href="#menu">Menu</a> (or a bottom sheet for &gt; 6 options).</p>
+    <div class="stage"><div class="field select" data-insp="select"><span class="lbl">Branch</span><div class="ctl"><span class="grow">Nasr City</span><svg class="ico"><use href="#i-chevron-down"/></svg></div></div>
+    <div class="field select is-focus" data-insp="select"><span class="lbl">Language</span><div class="ctl"><svg class="ico"><use href="#i-globe"/></svg><span class="grow">العربية</span><svg class="ico"><use href="#i-chevron-down"/></svg></div></div></div></section>
+
+  <section id="autocomplete"><h2 class="sec">Autocomplete <span class="tag">not yet used</span></h2><p class="sec-desc">Text field + filtered option list. Reserved for coach or class search.</p>
+    <div class="stage"><div class="field autocomplete is-focus mini" data-insp="autocomplete"><span class="lbl">Class</span><div class="ctl"><svg class="ico"><use href="#i-search"/></svg><span class="grow">Cro</span><svg class="ico"><use href="#i-close"/></svg></div>
+      <div class="menu opts"><div class="mi is-hover">CrossFit Fundamentals</div><div class="mi">Cross Training · Women</div></div></div></div></section>
+
+  <section id="slider"><h2 class="sec">Slider</h2><p class="sec-desc">Continuous and discrete. Candidate use: freeze-day request.</p>
+    <div class="stage">
+      <div class="cell l"><div class="slider" data-insp="slider"><div class="rail"><div class="fill" style="width:40%"></div><div class="thumb" style="inset-inline-start:40%"></div></div></div><div class="spec">continuous</div></div>
+      <div class="cell l"><div class="slider" data-insp="slider"><div class="rail"><div class="fill" style="width:50%"></div><span class="tick" style="inset-inline-start:25%"></span><span class="tick" style="inset-inline-start:75%;background:var(--border-strong)"></span><div class="thumb" style="inset-inline-start:50%"></div></div></div><div class="spec">discrete · 7 / 14 / 21 / 28</div></div>
+    </div></section>
+
+  <section id="textfield"><h2 class="sec">Text field</h2><p class="sec-desc">Outlined is the default (sign-in, change password). Label above, helper/error below; 52px control.</p>
+    <div class="stage">
+      <div class="field" data-insp="textfield"><span class="lbl">Username</span><div class="ctl"><svg class="ico"><use href="#i-user"/></svg><span class="ph">gymname.1042</span></div><span class="help">Your gym name, a dot, then your member ID</span></div>
+      <div class="field is-focus" data-insp="textfield"><span class="lbl">Password</span><div class="ctl"><svg class="ico"><use href="#i-lock"/></svg><span class="grow">••••••••</span><svg class="ico"><use href="#i-eye"/></svg></div><span class="help">focused</span></div>
+      <div class="field is-error" data-insp="textfield"><span class="lbl">Password</span><div class="ctl"><svg class="ico"><use href="#i-lock"/></svg><span class="grow">•••</span></div><span class="help">Wrong username or password</span></div>
+      <div class="field v-filled" data-insp="textfield"><span class="lbl">Note to reception</span><div class="ctl"><span class="ph">Optional</span></div><span class="help">filled</span></div>
+      <div class="field v-standard" data-insp="textfield"><span class="lbl">Transfer reference</span><div class="ctl"><span>AO-20431</span></div><span class="help">standard</span></div>
+      <div class="field is-disabled" data-insp="textfield"><span class="lbl">Member ID</span><div class="ctl"><span>1042</span></div><span class="help">disabled</span></div>
+    </div></section>
+
+  <section id="togglebutton"><h2 class="sec">Toggle button</h2><p class="sec-desc">Segmented choice; selected = ink block. Schedule day strip uses the numeral variant.</p>
+    <div class="stage">
+      <div class="toggle" data-insp="togglebutton"><span class="opt is-on">All</span><span class="opt">Booked</span><span class="opt is-disabled">Waitlist</span></div>
+      <div class="toggle" data-insp="togglebutton"><span class="opt" style="flex-direction:column;gap:0;min-height:56px">Mon<span class="num">8</span></span><span class="opt is-on" style="flex-direction:column;gap:0;min-height:56px">Tue<span class="num">9</span></span><span class="opt" style="flex-direction:column;gap:0;min-height:56px">Wed<span class="num">10</span></span></div>
+    </div></section>
+
+  <section id="rating"><h2 class="sec">Rating <span class="tag">not yet used</span></h2><p class="sec-desc">Kept for a future class-feedback feature. Never shown with invented scores.</p>
+    <div class="stage"><div class="rating" data-insp="rating"><svg class="ico on"><use href="#i-star"/></svg><svg class="ico on"><use href="#i-star"/></svg><svg class="ico on"><use href="#i-star"/></svg><svg class="ico off"><use href="#i-star"/></svg><svg class="ico off"><use href="#i-star"/></svg></div></div></section>
+
+  <!-- ================= DATA DISPLAY ================= -->
+  <section id="avatar"><h2 class="sec">Avatar</h2><p class="sec-desc">Initials on the primary container; squared like the rest of the system. Gym logo fallback = <code>on-ink</code> variant inside dark bars.</p>
+    <div class="stage">
+      <div class="cell"><span class="avatar s-sm" data-insp="avatar">AM</span><div class="spec">sm 28</div></div>
+      <div class="cell"><span class="avatar" data-insp="avatar">AM</span><div class="spec">md 40</div></div>
+      <div class="cell"><span class="avatar s-lg" data-insp="avatar">AM</span><div class="spec">lg 64</div></div>
+      <div class="cell"><span class="avatar round" data-insp="avatar">SK</span><div class="spec">round (coach)</div></div>
+      <div class="cell" style="background:var(--bar);padding:10px;border-radius:8px"><span class="avatar on-ink" data-insp="avatar">IG</span></div>
+    </div></section>
+
+  <section id="badge"><h2 class="sec">Badge</h2>
+    <div class="stage">
+      <div class="cell"><span class="badge-wrap" data-insp="badge"><span class="icon-btn"><svg class="ico"><use href="#i-activity"/></svg></span><span class="badge">2</span></span><div class="spec">count</div></div>
+      <div class="cell"><span class="badge-wrap" data-insp="badge"><span class="icon-btn"><svg class="ico"><use href="#i-bell"/></svg></span><span class="badge dot"></span></span><div class="spec">dot</div></div>
+    </div></section>
+
+  <section id="chip"><h2 class="sec">Chip</h2><p class="sec-desc">Square-ish tags. Status chips use fixed status hues (container + on-container), so "Active" reads the same in every gym.</p>
+    <div class="stage">
+      <span class="chip st-success" data-insp="chip">Active</span><span class="chip st-info" data-insp="chip">Upcoming</span><span class="chip st-warning" data-insp="chip">Used up</span><span class="chip st-error" data-insp="chip">Cancelled</span><span class="chip st-neutral" data-insp="chip">Expired</span>
+      <span class="chip" data-insp="chip"><svg class="ico"><use href="#i-dumbbell"/></svg>Unlimited gym</span><span class="chip v-outlined" data-insp="chip">Freeze up to 14 days</span><span class="chip is-selected" data-insp="chip"><svg class="ico"><use href="#i-check"/></svg>Yoga</span><span class="chip v-outlined" data-insp="chip">Spinning<svg class="ico"><use href="#i-close"/></svg></span><span class="chip is-disabled" data-insp="chip">Full</span>
+    </div></section>
+
+  <section id="divider"><h2 class="sec">Divider</h2>
+    <div class="stage col" data-insp="divider"><div class="spec">full</div><hr class="divider"><div class="spec">inset (72)</div><hr class="divider inset"></div></section>
+
+  <section id="list"><h2 class="sec">List</h2><p class="sec-desc">Grouped in a hairline container. One/two/three-line rows; leading tile; trailing meta or chevron.</p>
+    <div class="stage bgd"><div class="list mini" style="width:360px" data-insp="list">
+      <div class="list-subheader">Check-ins</div>
+      <div class="li"><span class="lead"><svg class="ico"><use href="#i-check-circle"/></svg></span><div class="txt"><div class="pri">Tue 9 Dec</div></div><div class="trail t-num">07:42</div></div>
+      <div class="li is-clickable"><span class="lead"><svg class="ico"><use href="#i-ticket"/></svg></span><div class="txt"><div class="pri">Spinning · Coach Salma</div><div class="sec">Wed 10 Dec · 18:30</div></div><div class="trail"><span class="chip st-success s-sm">Booked</span></div></div>
+      <div class="li three is-clickable"><span class="lead"><svg class="ico"><use href="#i-snow"/></svg></span><div class="txt"><div class="pri">Freeze request</div><div class="sec">14 days from 15 Dec. Waiting for the gym to approve; you'll see it here.</div></div><div class="trail"><svg class="ico ico--flip"><use href="#i-chevron-right"/></svg></div></div>
+    </div></div></section>
+
+  <section id="table"><h2 class="sec">Table <span class="tag">not yet used</span></h2><p class="sec-desc">For receipts or a price list on tablets; numerals right-aligned in the numeral face.</p>
+    <div class="stage bgd"><table class="table" style="max-width:420px" data-insp="table"><tr><th>Drop-in</th><th style="text-align:end">EGP</th></tr><tr><td>Gym day pass</td><td class="num">250</td></tr><tr><td>Single class</td><td class="num">300</td></tr></table></div></section>
+
+  <section id="tooltip"><h2 class="sec">Tooltip</h2>
+    <div class="stage"><span class="tooltip" data-insp="tooltip">Copy order number</span><span class="tooltip rich" data-insp="tooltip"><b>InstaPay</b><br><span class="muted">Send the transfer, then upload the screenshot within 24 hours.</span></span></div></section>
+
+  <section id="typography"><h2 class="sec">Typography component</h2><p class="sec-desc">MUI variant names map to Flutter <code>TextTheme</code> (h1→displaySmall … caption→bodySmall, overline→labelSmall) plus a <code>ScoreText</code> for numerals.</p>
+    <div class="stage col" data-insp="typography"><div class="t-h4">Pro 3 months</div><div class="t-body2 muted">Unlimited gym · All classes · Freeze up to 14 days</div><div class="t-score">12</div></div></section>
+
+  <section id="icon"><h2 class="sec">Icon</h2>
+    <div class="stage" data-insp="icon"><svg class="ico ico--sm"><use href="#i-dumbbell"/></svg><svg class="ico"><use href="#i-dumbbell"/></svg><svg class="ico ico--lg"><use href="#i-dumbbell"/></svg><span class="spec">inline 18 · 24 · large 28</span></div></section>
+
+  <!-- ================= FEEDBACK ================= -->
+  <section id="alert"><h2 class="sec">Alert</h2><p class="sec-desc">Membership states on Home (blocked, suspended, frozen) and payment outcomes. Tonal by default; filled for blocking errors.</p>
+    <div class="stage col">
+      <div class="alert st-error" data-insp="alert"><svg class="ico"><use href="#i-block"/></svg><span>Your membership is on hold. Please contact reception.</span></div>
+      <div class="alert st-warning" data-insp="alert"><svg class="ico"><use href="#i-pause"/></svg><span>Suspended until 20 Dec 2026</span></div>
+      <div class="alert st-info" data-insp="alert"><svg class="ico"><use href="#i-snow"/></svg><span>Frozen until 28 Dec 2026</span></div>
+      <div class="alert st-success" data-insp="alert"><svg class="ico"><use href="#i-check-circle"/></svg><span>Payment received. Your package is active.</span></div>
+      <div class="alert v-filled st-error" data-insp="alert"><svg class="ico"><use href="#i-x-circle"/></svg><span>Couldn't load your profile.</span><span class="act">Try again</span></div>
+    </div></section>
+
+  <section id="dialog"><h2 class="sec">Dialog</h2><p class="sec-desc">Confirmations only (order, cancel booking). Body states the amount and the hold time. Destructive confirm uses the error colour.</p>
+    <div class="stage bgd">
+      <div class="dialog" data-insp="dialog"><div class="d-title">Order Pro 3 months?</div><div class="d-body">You'll pay 2,400 EGP at reception. We hold the order for 48 hours.</div><div class="d-actions"><div class="btn btn-text">Not now</div><div class="btn btn-contained">Place order</div></div></div>
+      <div class="dialog" data-insp="dialog"><div class="d-title">Cancel this booking?</div><div class="d-body">Spinning · Wed 10 Dec, 18:30. Your class credit comes back.</div><div class="d-actions"><div class="btn btn-text">Keep</div><div class="btn btn-contained c-error">Cancel booking</div></div></div>
+    </div></section>
+
+  <section id="snackbar"><h2 class="sec">Snackbar</h2><p class="sec-desc">Floating, ink. One line, optional action.</p>
+    <div class="stage col" style="align-items:flex-start">
+      <div class="snackbar" data-insp="snackbar">Booking confirmed</div>
+      <div class="snackbar" data-insp="snackbar">Order AO-20431 copied<span class="act">Undo</span></div>
+      <div class="snackbar st-error" data-insp="snackbar">No connection. Pull down to retry.</div>
+    </div></section>
+
+  <section id="progress"><h2 class="sec">Progress</h2><p class="sec-desc">Linear, <b>segmented</b> (one tick per session — the scoreboard bar, up to 30 sessions; above that use linear) and circular.</p>
+    <div class="stage col">
+      <div data-insp="progress"><div class="spec">linear · determinate 40%</div><div class="progress" style="margin-top:6px"><div class="val" style="width:40%"></div></div></div>
+      <div data-insp="progress"><div class="spec">linear · indeterminate</div><div class="progress indet" style="margin-top:6px"><div class="val"></div></div></div>
+      <div data-insp="progress"><div class="spec">segmented · 8 of 20 used</div><div class="segbar" style="margin-top:6px" id="segDemo"></div></div>
+      <div class="row" data-insp="progress"><div class="circ"></div><div class="circ det" style="--v:65"></div><span class="spec">circular · indeterminate / 65%</span></div>
+    </div></section>
+
+  <section id="skeleton"><h2 class="sec">Skeleton</h2><p class="sec-desc">Replaces the centred spinners: content-shaped placeholders while Home, Shop and Schedule load.</p>
+    <div class="stage col" style="max-width:380px" data-insp="skeleton"><div class="skeleton block" style="height:150px"></div><div class="skeleton line" style="width:60%"></div><div class="skeleton line" style="width:90%"></div><div class="skeleton line" style="width:40%"></div></div></section>
+
+  <section id="backdrop"><h2 class="sec">Backdrop</h2>
+    <div class="stage"><div class="backdrop" style="width:300px;height:140px;border-radius:8px" data-insp="backdrop"><div class="circ" style="border-color:rgb(255 255 255 / .3);border-top-color:#fff"></div></div><span class="spec">--scrim 48% · behind dialogs, sheets and the payment web view</span></div></section>
+
+  <!-- ================= SURFACES ================= -->
+  <section id="appbar"><h2 class="sec">App bar</h2><p class="sec-desc">Calm: the app bar sits on the background with a hairline, title left-aligned, gym logo + name on Home. Detail screens use a clear bar over the hero. The ink bar is for the payment web view only.</p>
+    <div class="stage col" style="max-width:400px">
+      <div class="appbar" data-insp="appbar"><div class="ttl" style="padding-inline-start:12px"><span class="avatar s-sm">IG</span>Iron Gym · Nasr City</div><div class="icon-btn"><svg class="ico"><use href="#i-bell"/></svg></div></div>
+      <div class="appbar" data-insp="appbar"><div class="icon-btn"><svg class="ico ico--flip"><use href="#i-back"/></svg></div><div class="ttl">Change password</div></div>
+      <div class="appbar large" data-insp="appbar"><div class="icon-btn"><svg class="ico ico--flip"><use href="#i-back"/></svg></div><div class="ttl"></div><div class="icon-btn"><svg class="ico"><use href="#i-more-v"/></svg></div><div class="big">My activity</div></div>
+      <div class="appbar v-ink" data-insp="appbar"><div class="icon-btn" style="color:inherit"><svg class="ico"><use href="#i-close"/></svg></div><div class="ttl">Secure payment</div><div class="icon-btn" style="color:inherit"><svg class="ico"><use href="#i-lock"/></svg></div></div>
+    </div></section>
+
+  <section id="card"><h2 class="sec">Card</h2><p class="sec-desc">Hairline outlined (default), filled (sunken), <b>brand</b> (flat seed block — at most one per screen) and ink.</p>
+    <div class="stage bgd">
+      <div class="card" style="width:220px" data-insp="card"><div class="t-overline">Personal training</div><div class="stat sm" style="margin-top:8px"><span class="v">4<small>/10</small></span><span class="k">sessions left</span></div></div>
+      <div class="card v-filled" style="width:220px" data-insp="card"><div class="t-subtitle1">Pay at reception</div><div class="t-body2 muted">Order here, then pay at the desk within 48 hours.</div></div>
+      <div class="card v-brand" style="width:220px" data-insp="card"><div class="stat"><span class="v">18</span><span class="k">days left</span></div></div>
+      <div class="card v-ink" style="width:220px" data-insp="card"><div class="t-subtitle1">Iron Gym on WhatsApp</div><div class="t-num" style="margin-top:6px;direction:ltr">+20 100 123 4567</div></div>
+    </div></section>
+
+  <section id="paper"><h2 class="sec">Paper</h2><p class="sec-desc">Raw surface primitive behind cards, menus and sheets.</p>
+    <div class="stage bgd"><div class="paper" style="width:180px;height:70px" data-insp="paper"></div><div class="paper square" style="width:180px;height:70px" data-insp="paper"></div><div class="paper elev" style="width:180px;height:70px" data-insp="paper"></div></div></section>
+
+  <section id="accordion"><h2 class="sec">Accordion</h2><p class="sec-desc">Package details and FAQs ("What happens if I freeze?").</p>
+    <div class="stage bgd"><div class="accordion" style="width:380px" data-insp="accordion">
+      <div class="acc-item is-open"><div class="acc-sum"><svg class="ico"><use href="#i-snow"/></svg>Freezing<svg class="ico"><use href="#i-chevron-down"/></svg></div><div class="acc-det">Freeze up to 14 days in one go. Your end date moves by the days you freeze.</div></div>
+      <div class="acc-item"><div class="acc-sum"><svg class="ico"><use href="#i-users"/></svg>Guest invitations<svg class="ico"><use href="#i-chevron-down"/></svg></div></div>
+    </div></div></section>
+
+  <!-- ================= NAVIGATION ================= -->
+  <section id="bottomnav"><h2 class="sec">Bottom navigation</h2><p class="sec-desc">Always a dark <code>--bar</code> band (never the raw gym colour — so a pale or loud seed can't break it). Selected = seed-lifted pill. Max 5 destinations; label always visible.</p>
+    <div class="stage bgd"><div class="bottomnav" style="width:380px" data-insp="bottomnav">
+      <div class="ni is-sel"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span>Home</div>
+      <div class="ni"><span class="pill"><svg class="ico"><use href="#i-shop"/></svg></span>Shop</div>
+      <div class="ni"><span class="pill"><svg class="ico"><use href="#i-calendar"/></svg></span>Schedule</div>
+      <div class="ni"><span class="pill badge-wrap"><svg class="ico"><use href="#i-activity"/></svg><span class="badge" style="border-color:var(--bar)">2</span></span>My activity</div>
+      <div class="ni"><span class="pill"><svg class="ico"><use href="#i-user"/></svg></span>Account</div>
+    </div></div></section>
+
+  <section id="drawer"><h2 class="sec">Drawer <span class="tag">not yet used</span></h2><p class="sec-desc">Reserved for a tablet layout.</p>
+    <div class="stage bgd"><div class="drawer" data-insp="drawer"><div class="di is-sel"><svg class="ico"><use href="#i-home"/></svg>Home</div><div class="di"><svg class="ico"><use href="#i-shop"/></svg>Shop</div><div class="di"><svg class="ico"><use href="#i-user"/></svg>Account</div></div></div></section>
+
+  <section id="tabs"><h2 class="sec">Tabs</h2><p class="sec-desc">My activity's inner tabs. Fixed for ≤ 3, scrollable above. 3px indicator in <code>primary-ink</code>; optional count.</p>
+    <div class="stage col" style="max-width:420px">
+      <div class="tabs" data-insp="tabs"><div class="tab is-sel">Packages</div><div class="tab">Check-ins</div><div class="tab">Bookings</div></div>
+      <div class="tabs scroll" data-insp="tabs"><div class="tab">Packages</div><div class="tab">Check-ins</div><div class="tab is-sel">Bookings <span class="cnt">2</span></div><div class="tab">Orders</div><div class="tab">Requests</div></div>
+    </div></section>
+
+  <section id="menu"><h2 class="sec">Menu</h2>
+    <div class="stage bgd"><div class="menu" data-insp="menu"><div class="mi"><svg class="ico"><use href="#i-copy"/></svg>Copy order number</div><div class="mi is-sel"><svg class="ico"><use href="#i-globe"/></svg>English</div><div class="mi is-disabled"><svg class="ico"><use href="#i-edit"/></svg>Edit (not allowed)</div><hr class="divider"><div class="mi danger"><svg class="ico"><use href="#i-x-circle"/></svg>Cancel order</div></div></div></section>
+
+  <section id="link"><h2 class="sec">Link</h2>
+    <div class="stage"><span class="link" data-insp="link">Open payment link</span><span class="link quiet" data-insp="link">See all packages</span></div></section>
+
+  <section id="stepper"><h2 class="sec">Stepper</h2><p class="sec-desc">Order progress — makes InstaPay and pay-at-gym states legible (placed → paid → active).</p>
+    <div class="stage col" style="max-width:420px">
+      <div class="stepper" data-insp="stepper"><div class="step is-done"><span class="dot"><svg class="ico ico--sm" style="--icon-stroke:3"><use href="#i-check"/></svg></span>Placed</div><div class="step is-active"><span class="dot">2</span>Send transfer</div><div class="step"><span class="dot">3</span>Gym checks</div><div class="step"><span class="dot">4</span>Active</div></div>
+      <div class="stepper" data-insp="stepper"><div class="step is-done"><span class="dot"><svg class="ico ico--sm" style="--icon-stroke:3"><use href="#i-check"/></svg></span>Placed</div><div class="step is-error"><span class="dot">!</span>Screenshot rejected</div><div class="step"><span class="dot">3</span>Active</div></div>
+    </div></section>
+
+  <section id="speeddial"><h2 class="sec">Speed dial <span class="tag">not yet used</span></h2>
+    <div class="stage"><div class="speeddial" data-insp="speeddial"><div class="sd-act"><span class="sd-lbl">Freeze</span><span class="fab s-sm"><svg class="ico ico--sm"><use href="#i-snow"/></svg></span></div><div class="sd-act"><span class="sd-lbl">Book PT</span><span class="fab s-sm"><svg class="ico ico--sm"><use href="#i-dumbbell"/></svg></span></div><span class="fab"><svg class="ico"><use href="#i-close"/></svg></span></div></div></section>
+
+  <section id="layout"><h2 class="sec">Layout primitives</h2><p class="sec-desc">Utilities, not components: <code>.stack</code> (gap-related / section / major), <code>.row</code>, <code>.grid2</code>, <code>.container</code> (gutter), <code>.bleed</code> + <code>.inset</code> for a full-width band. Flutter: <code>Gap</code>, <code>Column</code> with <code>AppSpace</code> constants, <code>EdgeInsetsDirectional</code> only (RTL-safe).</p></section>
+
+  <!-- ================= FORMA EXTENSIONS ================= -->
+  <section id="stat"><h2 class="sec">Stat <span class="tag">extension</span></h2><p class="sec-desc">The signature: a condensed numeral + small overline label. Use for counts that change (sessions left, days left, PT left). One large stat group per screen.</p>
+    <div class="stage">
+      <div class="stat" data-insp="stat"><span class="v">12<small>/20</small></span><span class="k">sessions left</span></div>
+      <div class="stat" data-insp="stat"><span class="v">18</span><span class="k">days left</span></div>
+      <div class="stat sm" data-insp="stat"><span class="v">4</span><span class="k">PT sessions</span></div>
+      <div class="card v-brand" data-insp="stat"><div class="stat"><span class="v">∞</span><span class="k">gym visits</span></div></div>
+    </div></section>
+
+  <section id="pass"><h2 class="sec">Check-in pass <span class="tag">extension</span></h2><p class="sec-desc">Home's focal point. The only full seed block on Home: flat (the old primary→secondary gradient goes), QR on a pure-white tile for scanners, member number in numerals. QR modules use <code>#0D1624</code>-ish ink in every theme for scan reliability.</p>
+    <div class="stage bgd"><div class="pass" style="width:360px" data-insp="pass"><div class="qr qr-fake"></div><div><div class="who">Ahmed Mostafa</div><div class="id">#1042</div><span class="chip st-success s-sm" style="margin-top:10px">Active</span></div><div class="hint"><svg class="ico ico--sm"><use href="#i-qr"/></svg>Show this at reception</div></div></div></section>
+
+  <section id="offer"><h2 class="sec">Package offer <span class="tag">extension</span></h2><p class="sec-desc">Shop row. Name + price in numerals; includes as chips; one action in the footer. Shared/gift lines become chips with an icon.</p>
+    <div class="stage bgd"><div class="offer" style="width:360px" data-insp="offer">
+      <div class="o-top"><div class="o-name">Pro 3 months</div><div class="o-price"><div class="amt">2,400</div><div class="cur">EGP</div></div></div>
+      <div class="o-feats"><span class="chip s-sm"><svg class="ico"><use href="#i-dumbbell"/></svg>Unlimited gym</span><span class="chip s-sm">All classes</span><span class="chip s-sm">Freeze up to 14 days</span><span class="chip s-sm st-info"><svg class="ico"><use href="#i-gift"/></svg>+2 PT sessions</span></div>
+      <div class="o-foot"><span class="t-caption grow">Card, InstaPay or at the gym</span><div class="btn btn-contained btn-sm">Buy</div></div>
+    </div></div></section>
+
+  <section id="slot"><h2 class="sec">Class slot <span class="tag">extension</span></h2><p class="sec-desc">Schedule row: time in numerals, class + coach + spots, one trailing action.</p>
+    <div class="stage bgd col" style="max-width:400px">
+      <div class="slot" data-insp="slot"><div class="time">18:30<small>60 min</small></div><div><div class="s-name">Spinning</div><div class="s-meta">Coach Salma · 6 spots left</div></div><div class="btn btn-contained c-ink btn-sm">Book</div></div>
+      <div class="slot" data-insp="slot"><div class="time">19:45<small>45 min</small></div><div><div class="s-name">HIIT Circuit</div><div class="s-meta">Coach Omar · Booked</div></div><span class="chip st-success s-sm"><svg class="ico"><use href="#i-check"/></svg>Booked</span></div>
+      <div class="slot is-full" data-insp="slot"><div class="time">21:00<small>60 min</small></div><div><div class="s-name">Yoga Flow</div><div class="s-meta">Coach Nour · Full</div></div><span class="chip is-disabled s-sm">Full</span></div>
+    </div></section>
+
+  <section id="ordercode"><h2 class="sec">Order code <span class="tag">extension</span></h2><p class="sec-desc">The AO-number members read to reception or use as the InstaPay reference. Always LTR, numerals face, copy button.</p>
+    <div class="stage"><div class="ordercode" style="width:320px" data-insp="ordercode"><div><div class="t-overline">Order</div><div class="code">AO-20431</div></div><div class="icon-btn"><svg class="ico"><use href="#i-copy"/></svg></div></div></div></section>
+
+  <section id="payopt"><h2 class="sec">Pay option + bottom sheet <span class="tag">extension</span></h2><p class="sec-desc">Replaces the payment-choice dialog with a sheet: one row per enabled mode, the gym's order of preference, one confirm button.</p>
+    <div class="stage bgd"><div class="sheet" style="width:360px" data-insp="payopt"><div class="grab"></div><div class="t-h5" style="margin-bottom:12px">How do you want to pay?</div>
+      <div class="stack">
+        <div class="payopt is-sel"><svg class="ico"><use href="#i-card"/></svg><div><div class="po-t">Card</div><div class="po-s">Pay now on the gym's secure page</div></div><span class="mark"></span></div>
+        <div class="payopt"><svg class="ico"><use href="#i-transfer"/></svg><div><div class="po-t">InstaPay</div><div class="po-s">Transfer, then upload the screenshot</div></div><span class="mark"></span></div>
+        <div class="payopt"><svg class="ico"><use href="#i-cash"/></svg><div><div class="po-t">At the gym</div><div class="po-s">We hold your order for 48 hours</div></div><span class="mark"></span></div>
+      </div><div class="btn btn-contained btn-block" style="margin-top:16px">Continue · 2,400 EGP</div></div></div></section>
+
+  <section id="empty"><h2 class="sec">Empty state <span class="tag">extension</span></h2><p class="sec-desc">Replaces plain centred text: icon tile, title, one line, at most one action.</p>
+    <div class="stage bgd"><div class="card empty" style="width:340px" data-insp="empty"><div class="e-ico"><svg class="ico ico--lg"><use href="#i-calendar"/></svg></div><div class="e-t">No bookings yet</div><div class="e-b">Book a class from the Schedule and it shows up here.</div><div class="btn btn-outlined">Open schedule</div></div></div></section>
+</main>
+
+<script>
+/* ===== Foundations (read LIVE from styles.css so gym/theme switches update them) ===== */
+const ROLE_PAIRS=[['primary','on-primary'],['primary-ink','surface'],['primary-container','on-primary-container'],['bg','ink'],['surface','ink'],['surface-sunken','ink'],['ink','on-ink'],['bar','on-bar'],['bar-sel','on-bar-sel'],['muted','surface'],['subtle','surface'],['border','ink'],['border-strong','surface'],['success','on-success'],['success-container','on-success-container'],['warning','on-warning'],['warning-container','on-warning-container'],['error','on-error'],['error-container','on-error-container'],['info','on-info'],['info-container','on-info-container']];
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();}
+function renderColors(){colorGrid.innerHTML=ROLE_PAIRS.map(([n,on])=>{const fg=['primary-ink','muted','subtle','border-strong'].includes(n);
+  return `<div class="sw"><div class="c" style="background:${fg?`var(--${on})`:`var(--${n})`};color:${fg?`var(--${n})`:`var(--${on})`}">Aa 12</div><div class="m"><div class="n">${n}</div><div class="v">${cssv(n)} · ${fg?'on':'text'} ${on}</div></div></div>`;}).join('');}
+renderColors();
+['gymSel','themeSel'].forEach(id=>document.getElementById(id).addEventListener('change',()=>setTimeout(renderColors)));
+const TYPE=[['t-h1','Cairo 800 / 34 · 1.1','h1 · displaySmall'],['t-h2','Cairo 800 / 28','h2 · headlineMedium'],['t-h3','Cairo 700 / 24','h3 · headlineSmall'],['t-h4','Cairo 700 / 20','h4 · titleLarge'],['t-h5','Cairo 700 / 18','h5 · titleMedium'],['t-h6','Cairo 700 / 16','h6 · titleSmall'],['t-subtitle1','Cairo 600 / 16','subtitle1'],['t-subtitle2','Cairo 600 / 14','subtitle2'],['t-body1','Cairo 400 / 16 · 1.6','body1 · bodyLarge'],['t-body2','Cairo 400 / 14','body2 · bodyMedium'],['t-button','Cairo 700 / 15','button · labelLarge'],['t-caption','Cairo 400 / 12','caption · bodySmall'],['t-overline','Cairo 700 / 11 · +.12em caps','overline · labelSmall'],['t-score','Barlow Cond. 800 / 64','score (extension)'],['t-score-sm','Barlow Cond. 800 / 40','score-sm'],['t-num','Barlow Cond. 700 / 18','num (prices, times)']];
+const SAMPLE={'t-score':'12','t-score-sm':'2,400','t-num':'18:30 · AO-20431','t-overline':'Sessions left'};
+typeList.innerHTML=TYPE.map(([n,m,r])=>`<div class="typerow"><div class="tk">${r}<br>${m}</div><div class="${n}">${SAMPLE[n]||'Pro 3 months — باقة برو ٣ شهور'}</div></div>`).join('');
+const SPACING=[['sp-4',4],['sp-8',8,'gap-related'],['sp-12',12],['sp-16',16,'gutter · gap-section'],['sp-20',20],['sp-24',24],['sp-32',32,'gap-major'],['sp-48',48,'target-min'],['sp-64',64]];
+spacingList.innerHTML=SPACING.map(([n,v,r])=>`<div class="sprow"><div class="lbl">${n} · ${v}px${r?` · ${r}`:''}</div><div class="bar" style="width:${v*4}px"></div></div>`).join('');
+shapeList.innerHTML=[['r-xs','4'],['r-sm','6'],['r-md','8'],['r-lg','12'],['r-full','999']].map(([n,v])=>`<div class="s" style="border-radius:var(--${n})">${n} ${v}</div>`).join('');
+const ICONS=[...document.querySelectorAll('symbol')].map(s=>s.id.slice(2));
+iconGrid.innerHTML=ICONS.map(n=>`<div class="it"><svg class="ico ico--lg"><use href="#i-${n}"/></svg><div class="nm">i-${n}</div></div>`).join('');
+segDemo.innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<8?'on':''}"></i>`).join('');
+/* placeholder QR (not a real code): finder squares + seeded modules */
+function fakeQr(el){const n=25;let r=7,s='';const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const inF=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);if(!inF&&rnd()>.52)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;}
+ el.innerHTML=`<svg viewBox="0 0 ${n} ${n}" fill="#0D1624" shape-rendering="crispEdges">${s}${fin(0,0)}${fin(n-7,0)}${fin(0,n-7)}</svg>`;}
+document.querySelectorAll('.qr-fake').forEach(fakeQr);
+
+/* ===== SPECS: one entry per component (drives Inspector + Copy-as-prompt) ===== */
+const F='lib/ui/'; // proposed Flutter location for the shared widgets
+const T=(r,n)=>({r,n});
+const SPECS={
+ button:{name:'Button',file:F+'buttons.dart (FilledButton / OutlinedButton / TextButton themes)',desc:'Variants contained / outlined / text; colors primary (gym seed), ink, error; sizes sm 36, md 48, lg 56; states enabled, hover, focus, pressed (scale .98 + .14 overlay), loading (spinner + label), disabled. One contained-primary per screen.',
+  props:[{n:'label',t:'String'},{n:'onPressed',t:'VoidCallback?'},{n:'variant',t:'contained|outlined|text',def:'contained'},{n:'color',t:'primary|ink|error',def:'primary'},{n:'size',t:'sm|md|lg',def:'md'},{n:'icon',t:'IconData?'},{n:'loading',t:'bool',def:'false'},{n:'fullWidth',t:'bool',def:'false'}],
+  tokens:[T('fill (contained)','primary'),T('label (contained)','on-primary'),T('fill (ink)','ink'),T('label (outlined/text)','primary-ink'),T('outline','border-strong'),T('disabled fill','disabled-fill'),T('disabled label','disabled-ink'),T('focus','focus-ring')],metrics:[['radius','--r-md 8'],['height','36 / 48 / 56'],['padding','h 12 / 20 / 24'],['border','1.5'],['label','Cairo 700 15']]},
+ buttongroup:{name:'Button group',file:F+'button_group.dart',desc:'2–3 joined outlined buttons; only outer corners rounded.',props:[{n:'labels',t:'List<String>'},{n:'onSelected',t:'ValueChanged<int>'}],tokens:[T('outline','border-strong'),T('label','primary-ink')],metrics:[['radius','outer --r-md 8'],['height','48']]},
+ iconbutton:{name:'Icon button',file:F+'icon_buttons.dart',desc:'Standard / filled / outlined; toggle selected; disabled. 24 glyph in 48 target.',props:[{n:'icon',t:'IconData'},{n:'onPressed',t:'VoidCallback?'},{n:'variant',t:'standard|filled|outlined',def:'standard'},{n:'selected',t:'bool?'},{n:'tooltip',t:'String'}],tokens:[T('glyph','ink'),T('selected glyph','primary-ink'),T('filled bg','primary'),T('outline','border')],metrics:[['target','48'],['glyph','24'],['radius','--r-md 8']]},
+ fab:{name:'Floating action button',file:F+'fab.dart',desc:'Ink by default; sizes small 40 / regular 56; extended with label; color primary allowed only when no seed block is on screen.',props:[{n:'icon',t:'IconData'},{n:'label',t:'String?'},{n:'size',t:'small|regular',def:'regular'},{n:'color',t:'ink|primary',def:'ink'}],tokens:[T('fill','ink'),T('glyph','on-ink'),T('shadow','elev-2')],metrics:[['size','40 / 56'],['radius','--r-md / --r-lg 12']]},
+ checkbox:{name:'Checkbox',file:F+'checkbox.dart (CheckboxThemeData)',desc:'Unchecked / checked / indeterminate / disabled; whole row tappable (48).',props:[{n:'value',t:'bool?'},{n:'onChanged',t:'ValueChanged<bool?>?'},{n:'label',t:'String'}],tokens:[T('box border','border-strong'),T('checked fill','primary-ink'),T('check mark','surface')],metrics:[['box','20'],['radius','--r-xs 4'],['row','48']]},
+ radio:{name:'Radio group',file:F+'radio_group.dart',desc:'Vertical list of options; disabled option shows why.',props:[{n:'options',t:'List<T>'},{n:'value',t:'T?'},{n:'onChanged',t:'ValueChanged<T>'}],tokens:[T('ring','border-strong'),T('selected','primary-ink')],metrics:[['size','20'],['row','48']]},
+ switch:{name:'Switch',file:F+'switch.dart (SwitchThemeData)',desc:'Off / on / disabled; thumb grows 16→20 on with --ease-spring.',props:[{n:'value',t:'bool'},{n:'onChanged',t:'ValueChanged<bool>?'},{n:'label',t:'String'}],tokens:[T('track off','surface-sunken'),T('track on','primary-ink'),T('thumb on','surface')],metrics:[['track','46 × 28'],['thumb','16 / 20']]},
+ select:{name:'Select',file:F+'select_field.dart',desc:'Outlined field with chevron; opens Menu (≤ 6 options) or bottom sheet.',props:[{n:'label',t:'String'},{n:'value',t:'T?'},{n:'options',t:'List<T>'},{n:'onChanged',t:'ValueChanged<T>'}],tokens:[T('border','border-strong'),T('focus','primary-ink')],metrics:[['height','52'],['radius','--r-md 8']]},
+ autocomplete:{name:'Autocomplete',file:F+'autocomplete_field.dart',desc:'Not yet used. Text field + filtered Menu.',props:[{n:'options',t:'List<T>'},{n:'displayString',t:'String Function(T)'}],tokens:[T('menu','surface'),T('hover','ink @ .06')],metrics:[['height','52']]},
+ slider:{name:'Slider',file:F+'slider.dart (SliderThemeData)',desc:'Continuous / discrete (ticks).',props:[{n:'value',t:'double'},{n:'min/max',t:'double'},{n:'divisions',t:'int?'}],tokens:[T('rail','surface-sunken'),T('active','primary-ink'),T('thumb','surface + primary-ink 3px')],metrics:[['rail','6'],['thumb','22']]},
+ textfield:{name:'Text field',file:F+'text_field.dart (InputDecorationTheme)',desc:'Outlined (default) / filled / standard; label above; helper / error below; leading + trailing icons; states empty, focused, filled, error, disabled.',props:[{n:'label',t:'String'},{n:'helper',t:'String?'},{n:'error',t:'String?'},{n:'prefixIcon',t:'IconData?'},{n:'suffix',t:'Widget?'},{n:'variant',t:'outlined|filled|standard',def:'outlined'}],tokens:[T('fill','surface'),T('border','border-strong'),T('focus','primary-ink'),T('error','error'),T('label','muted'),T('placeholder','subtle')],metrics:[['height','52'],['radius','--r-md 8'],['border','1.5 (+1 ring on focus)']]},
+ togglebutton:{name:'Toggle button',file:F+'segmented.dart (SegmentedButton theme)',desc:'Segmented single-select; selected = ink block; numeral variant for the schedule day strip.',props:[{n:'segments',t:'List<Segment>'},{n:'selected',t:'T'},{n:'onChanged',t:'ValueChanged<T>'}],tokens:[T('track','surface-sunken'),T('selected','ink'),T('selected label','on-ink'),T('label','muted')],metrics:[['height','40 / 56 (day)'],['radius','--r-md / --r-sm']]},
+ rating:{name:'Rating',file:F+'rating.dart',desc:'Not yet used. Read-only or input; never show invented scores.',props:[{n:'value',t:'int'},{n:'onChanged',t:'ValueChanged<int>?'}],tokens:[T('on','primary-ink'),T('off','border-strong')],metrics:[['star','24']]},
+ avatar:{name:'Avatar',file:F+'avatar.dart (+ widgets/gym_logo.dart)',desc:'Initials on primary-container; sizes 28/40/64; square-ish (round for people photos). Gym logo fallback in bars uses the on-ink variant.',props:[{n:'name',t:'String'},{n:'imageUrl',t:'String?'},{n:'size',t:'sm|md|lg',def:'md'},{n:'round',t:'bool',def:'false'}],tokens:[T('bg','primary-container'),T('text','on-primary-container')],metrics:[['size','28 / 40 / 64'],['radius','6 / 8 / 12']]},
+ badge:{name:'Badge',file:F+'badge.dart (Badge theme)',desc:'Dot or count on an icon; 2px ring in the surface colour behind it.',props:[{n:'count',t:'int?'},{n:'child',t:'Widget'}],tokens:[T('fill','error'),T('text','on-error')],metrics:[['size','18 / dot 10']]},
+ chip:{name:'Chip',file:F+'chips.dart (+ widgets/status_chip.dart)',desc:'Filled / outlined; selected (ink); deletable; disabled; status variants success/warning/error/info/neutral using container roles; sm 24 / md 32.',props:[{n:'label',t:'String'},{n:'icon',t:'IconData?'},{n:'variant',t:'filled|outlined',def:'filled'},{n:'status',t:'success|warning|error|info|neutral?'},{n:'selected',t:'bool',def:'false'},{n:'onDeleted',t:'VoidCallback?'}],tokens:[T('fill','surface-sunken'),T('selected','ink / on-ink'),T('active','success-container / on-success-container'),T('outline','border')],metrics:[['height','24 / 32'],['radius','--r-sm 6'],['label','Cairo 700 12–13']]},
+ divider:{name:'Divider',file:F+'(DividerThemeData)',desc:'Full or inset (72); 1px border colour.',props:[{n:'indent',t:'double',def:'0'}],tokens:[T('line','border')],metrics:[['thickness','1']]},
+ list:{name:'List',file:F+'list_group.dart',desc:'Hairline container with subheader; rows one/two/three-line; leading 40 tile; trailing meta, chip or chevron (mirrors in RTL).',props:[{n:'title',t:'String'},{n:'subtitle',t:'String?'},{n:'leading',t:'IconData?'},{n:'trailing',t:'Widget?'},{n:'onTap',t:'VoidCallback?'}],tokens:[T('container','surface'),T('separator','border'),T('secondary','muted'),T('leading tile','surface-sunken')],metrics:[['row','≥ 56'],['padding','h 16'],['radius','--r-lg 12']]},
+ table:{name:'Table',file:F+'data_table.dart',desc:'Not yet used. Head on sunken surface; numerals end-aligned.',props:[{n:'columns',t:'List<String>'},{n:'rows',t:'List<List>'}],tokens:[T('head','surface-sunken'),T('line','border')],metrics:[['cell','12 × 16']]},
+ tooltip:{name:'Tooltip',file:F+'(TooltipThemeData)',desc:'Plain (ink) and rich (surface with title).',props:[{n:'message',t:'String'}],tokens:[T('plain','ink / on-ink'),T('rich','surface + border')],metrics:[['radius','--r-sm 6']]},
+ typography:{name:'Typography',file:'lib/theme/app_type.dart',desc:'Cairo TextTheme mapped from MUI variants + ScoreText (Barlow Condensed, tabular figures) for numerals.',props:[{n:'variant',t:'h1…h6|subtitle1|subtitle2|body1|body2|button|caption|overline|score|num'}],tokens:[T('body face','font-body'),T('numerals','font-num')],metrics:[['scale','34/28/24/20/18/16/16/14/16/14/15/12/11 · score 64/40']]},
+ icon:{name:'Icon',file:'lib/ui/app_icons.dart',desc:'Outlined 2px set; inline 18, default 24, large 28. Directional glyphs mirror in RTL (matchTextDirection).',props:[{n:'icon',t:'IconData'},{n:'size',t:'18|24|28',def:'24'}],tokens:[T('colour','currentColor (ink / muted)')],metrics:[['stroke','2']]},
+ alert:{name:'Alert',file:F+'alert_banner.dart (replaces home_tab _Alert)',desc:'Tonal success/warning/error/info + filled error; icon, message, optional action.',props:[{n:'status',t:'success|warning|error|info'},{n:'message',t:'String'},{n:'action',t:'(String, VoidCallback)?'},{n:'filled',t:'bool',def:'false'}],tokens:[T('bg','*-container'),T('text','on-*-container'),T('filled','error / on-error')],metrics:[['radius','--r-md 8'],['padding','12 × 16']]},
+ dialog:{name:'Dialog',file:F+'(DialogThemeData) + action_feedback.dart',desc:'Confirmation only. Title, body with the amount and hold time, text + contained actions; destructive confirm uses error.',props:[{n:'title',t:'String'},{n:'body',t:'String'},{n:'confirmLabel',t:'String'},{n:'destructive',t:'bool',def:'false'}],tokens:[T('surface','surface'),T('body','muted'),T('shadow','elev-3'),T('scrim','scrim')],metrics:[['width','312'],['radius','--r-lg 12'],['padding','24']]},
+ snackbar:{name:'Snackbar',file:F+'(SnackBarThemeData) + action_feedback.dart',desc:'Floating ink; optional action; error variant.',props:[{n:'message',t:'String'},{n:'action',t:'SnackBarAction?'},{n:'error',t:'bool',def:'false'}],tokens:[T('bg','ink'),T('text','on-ink'),T('error','error / on-error')],metrics:[['radius','--r-md 8'],['minHeight','48']]},
+ progress:{name:'Progress',file:F+'progress.dart (+ SegmentedBar)',desc:'Linear determinate/indeterminate, segmented (one tick per session, ≤ 30), circular determinate/indeterminate; on-primary variant inside the brand block.',props:[{n:'value',t:'double?'},{n:'segments',t:'int?'},{n:'onBrand',t:'bool',def:'false'}],tokens:[T('track','surface-sunken'),T('value','primary-ink'),T('on brand','on-primary @ 22% / 100%')],metrics:[['linear','8'],['segment','10 × gap 3'],['circular','40 / stroke 4–5']]},
+ skeleton:{name:'Skeleton',file:F+'skeleton.dart',desc:'Content-shaped shimmer blocks while loading; replaces centred spinners.',props:[{n:'shape',t:'line|block|circle'},{n:'width',t:'double?'}],tokens:[T('fill','surface-sunken'),T('sheen','surface @ 60%')],metrics:[['line','12'],['radius','--r-sm / --r-lg']]},
+ backdrop:{name:'Backdrop',file:F+'(barrierColor)',desc:'48% black scrim behind modal layers and the payment web view loader.',props:[{n:'child',t:'Widget?'}],tokens:[T('scrim','scrim')],metrics:[['opacity','.48']]},
+ appbar:{name:'App bar',file:F+'(AppBarTheme) + screens/home_shell.dart',desc:'Default: background colour + hairline, start-aligned title, gym logo + name on Home. Large (collapsing) for My activity. Clear over detail heroes. Ink only for the payment web view.',props:[{n:'title',t:'Widget'},{n:'leading',t:'Widget?'},{n:'actions',t:'List<Widget>'},{n:'variant',t:'standard|large|clear|ink',def:'standard'}],tokens:[T('bg','bg'),T('fg','ink'),T('line','border'),T('ink variant','bar / on-bar')],metrics:[['height','56 (large 112)'],['title','Cairo 800 18']]},
+ card:{name:'Card',file:F+'(CardThemeData)',desc:'Outlined hairline (default) / filled / brand (flat seed block, max one per screen) / ink; clickable state darkens the border.',props:[{n:'variant',t:'outlined|filled|brand|ink',def:'outlined'},{n:'onTap',t:'VoidCallback?'},{n:'child',t:'Widget'}],tokens:[T('surface','surface'),T('border','border'),T('brand','primary / on-primary'),T('filled','surface-sunken')],metrics:[['radius','--r-lg 12'],['padding','16'],['elevation','0']]},
+ paper:{name:'Paper',file:F+'(Material)',desc:'Surface primitive: rounded / square / floating.',props:[{n:'square',t:'bool'},{n:'elevated',t:'bool'}],tokens:[T('surface','surface'),T('border','border'),T('shadow','elev-2')],metrics:[['radius','--r-md 8']]},
+ accordion:{name:'Accordion',file:F+'(ExpansionTile theme)',desc:'Grouped expandable rows; chevron rotates 180°.',props:[{n:'title',t:'String'},{n:'icon',t:'IconData?'},{n:'initiallyOpen',t:'bool'}],tokens:[T('container','surface'),T('details','muted')],metrics:[['summary','56'],['radius','--r-lg 12']]},
+ bottomnav:{name:'Bottom navigation',file:'lib/screens/home_shell.dart (NavigationBarThemeData)',desc:'Dark --bar band in every gym and mode; selected destination = bar-sel pill + on-bar label 800; unselected 66% on-bar; ≤ 5 destinations; badge allowed.',props:[{n:'destinations',t:'List<ShellTab>'},{n:'selectedIndex',t:'int'}],tokens:[T('bar','bar'),T('label','on-bar'),T('indicator','bar-sel'),T('selected glyph','on-bar-sel')],metrics:[['height','68'],['pill','56 × 30, --r-md']]},
+ drawer:{name:'Drawer',file:F+'(DrawerThemeData)',desc:'Not yet used (tablet).',props:[{n:'items',t:'List'}],tokens:[T('selected','ink / on-ink')],metrics:[['width','280']]},
+ tabs:{name:'Tabs',file:'lib/screens/home_shell.dart ActivityTab (TabBarTheme)',desc:'Fixed ≤ 3, scrollable above; 3px primary-ink indicator; optional count pill.',props:[{n:'tabs',t:'List<String>'},{n:'counts',t:'List<int?>'}],tokens:[T('selected','ink'),T('unselected','muted'),T('indicator','primary-ink'),T('line','border')],metrics:[['height','48'],['indicator','3']]},
+ menu:{name:'Menu',file:F+'(MenuThemeData / PopupMenuTheme)',desc:'Items with icon; selected, disabled, destructive.',props:[{n:'items',t:'List<MenuItem>'}],tokens:[T('surface','surface'),T('border','border'),T('shadow','elev-2'),T('danger','error')],metrics:[['item','48'],['radius','--r-md 8']]},
+ link:{name:'Link',file:F+'link_text.dart',desc:'Underlined primary-ink; quiet variant without underline for "See all".',props:[{n:'text',t:'String'},{n:'onTap',t:'VoidCallback'}],tokens:[T('colour','link = primary-ink')],metrics:[['underline','1.5, offset 3']]},
+ stepper:{name:'Stepper',file:F+'order_stepper.dart',desc:'Horizontal order progress: done (filled), active (ring), pending, error.',props:[{n:'steps',t:'List<String>'},{n:'current',t:'int'},{n:'errorAt',t:'int?'}],tokens:[T('done','primary-ink'),T('pending','surface-sunken'),T('error','error')],metrics:[['dot','28, --r-sm'],['line','2']]},
+ speeddial:{name:'Speed dial',file:F+'speed_dial.dart',desc:'Not yet used.',props:[{n:'actions',t:'List'}],tokens:[T('fab','ink')],metrics:[['action','40']]},
+ stat:{name:'Stat',file:F+'stat.dart',desc:'Signature numeral (Barlow Condensed 800, tabular) + overline label; optional "/total". Sizes 56 / 36. One large group per screen.',props:[{n:'value',t:'String'},{n:'total',t:'String?'},{n:'label',t:'String'},{n:'size',t:'lg|sm',def:'lg'}],tokens:[T('numerals','font-num'),T('colour','inherit (ink or on-primary)')],metrics:[['value','56 / 36, line .88'],['label','Cairo 700 11 caps']]},
+ pass:{name:'Check-in pass',file:'lib/screens/home_tab.dart _CheckInCard',desc:'Flat seed block; QR on pure white tile (scanner-safe, modules in fixed dark ink); name, #member number in numerals, status chip, hint row.',props:[{n:'member',t:'Member'},{n:'status',t:'SubscriptionStatus?'}],tokens:[T('block','primary'),T('text','on-primary'),T('qr tile','#FFFFFF (fixed)'),T('divider','on-primary @ 22%')],metrics:[['qr','124 (tap → full-screen 260)'],['radius','--r-lg 12'],['padding','20']]},
+ offer:{name:'Package offer',file:'lib/widgets/catalog_widgets.dart PackageOfferCard',desc:'Name, price in numerals + EGP, includes as chips, footer hint + one Buy button.',props:[{n:'pkg',t:'CatalogPackage'},{n:'orderLabel',t:'String'},{n:'onOrder',t:'VoidCallback?'},{n:'busy',t:'bool'}],tokens:[T('surface','surface'),T('price','ink · font-num'),T('chips','surface-sunken')],metrics:[['price','30'],['radius','--r-lg 12']]},
+ slot:{name:'Class slot',file:'lib/screens/schedule_tab.dart',desc:'Time + duration, class name, coach + spots, trailing Book / Booked / Full.',props:[{n:'slot',t:'ClassSlot'},{n:'onBook',t:'VoidCallback?'}],tokens:[T('time','font-num'),T('meta','muted')],metrics:[['time col','56'],['radius','--r-lg 12']]},
+ ordercode:{name:'Order code',file:F+'order_code.dart',desc:'Dashed sunken box, AO-number LTR in numerals, copy button.',props:[{n:'orderNo',t:'String'}],tokens:[T('bg','surface-sunken'),T('dash','border-strong')],metrics:[['code','28 Barlow 800']]},
+ payopt:{name:'Pay option + sheet',file:'lib/widgets/payment_choice.dart',desc:'Bottom sheet listing enabled payment modes as selectable rows; confirm shows the amount.',props:[{n:'modes',t:'List<String>'},{n:'holdHours',t:'int'},{n:'amount',t:'num?'}],tokens:[T('row','surface + border'),T('selected','primary-ink ring'),T('sheet','surface · elev-3')],metrics:[['row','≥ 64'],['sheet radius','12 top']]},
+ empty:{name:'Empty state',file:F+'empty_state.dart (replaces CatalogMessage)',desc:'Icon tile, title, one line, optional single action.',props:[{n:'icon',t:'IconData'},{n:'title',t:'String'},{n:'body',t:'String'},{n:'action',t:'(String, VoidCallback)?'}],tokens:[T('tile','surface-sunken'),T('body','muted')],metrics:[['tile','64'],['padding','32 × 24']]},
+};
+/* resolve token values + swatches live from :root */
+function liveTokens(s){return s.tokens.map(t=>{const base=t.n.split(/[ /@]/)[0];const v=cssv(base);return {...t,v:v||t.n,c:v&&/^#|rgb/.test(v)?v:null};});}
+
+/* ===== Copy-as-prompt — per component + one "Install design system" prompt ===== */
+const LANGS=['Flutter (Dart)','React (TypeScript + CSS)','SwiftUI','Jetpack Compose (Kotlin)','React Native','HTML + CSS'];
+let promptLang=LANGS[0];
+langSel.innerHTML=LANGS.map(l=>`<option${l===promptLang?' selected':''}>${l}</option>`).join('');
+langSel.onchange=()=>promptLang=langSel.value;
+const varGroups={
+ 'Colour roles — DERIVED per gym from seed + background (see derive.mjs); values below are the currently previewed gym/mode':['--primary','--on-primary','--primary-ink','--primary-container','--on-primary-container','--bg','--surface','--surface-sunken','--ink','--on-ink','--muted','--subtle','--border','--border-strong','--bar','--on-bar','--bar-sel','--on-bar-sel','--success','--on-success','--success-container','--on-success-container','--warning','--on-warning','--warning-container','--on-warning-container','--error','--on-error','--error-container','--on-error-container','--info','--on-info','--info-container','--on-info-container','--scrim'],
+ 'Spacing':['--gap-related','--gap-section','--gap-major','--layout-gutter','--target-min','--sp-2','--sp-4','--sp-8','--sp-12','--sp-16','--sp-20','--sp-24','--sp-32','--sp-48','--sp-64'],
+ 'Radius':['--r-xs','--r-sm','--r-md','--r-lg','--r-full'],
+ 'Elevation (flat + hairline; shadows only on floating layers)':['--elev-0','--elev-2','--elev-3'],
+ 'State layers':['--state-hover','--state-focus','--state-pressed','--state-disabled'],
+ 'Type families':['--font-body','--font-num'],
+ 'Motion':['--dur-fast','--dur-base','--dur-slow','--ease','--ease-spring'],
+ 'Icons':['--icon-size','--icon-inline','--icon-large','--icon-stroke']};
+function tokenLines(){const cs=getComputedStyle(document.documentElement);const out=[];
+ for(const[grp,names]of Object.entries(varGroups)){const rows=names.map(n=>{const v=cs.getPropertyValue(n).trim();return v?`- ${n} = ${v}`:null;}).filter(Boolean);if(rows.length)out.push(`### ${grp}`,...rows,'');}
+ return out;}
+function foundationsBody(){const L=[`## Foundations — design tokens (single source of truth)`,`Define these in ONE theme layer idiomatic to ${promptLang}. In Flutter: lib/theme/ — AppSpace/AppRadius/AppMotion constants, a FormaRoles ThemeExtension for colour roles, and TenantTheme.build(seed, background, brightness) that DERIVES the roles with the algorithm in design-system/derive.mjs (OKLCH tone fitting + WCAG checks). Components reference tokens by name — never inline raw values.`,'',...tokenLines(),`### Type scale`];
+ TYPE.forEach(([n,m,r])=>L.push(`- ${r}: ${m}`));
+ L.push('',`### Rules`,`- Gym input is only seed + background. Every other role is derived; every fill keeps its on-* pair (≥ 4.5:1 text, ≥ 3:1 UI).`,`- primary = the gym seed (brand blocks, contained buttons). primary-ink = text-safe seed for text, progress, focus, selection.`,`- Navigation bar is always the dark --bar band; selected uses bar-sel.`,`- Flat + hairline: no shadows on in-page surfaces; at most one brand (seed) block per screen.`,`- Cairo for all text; Barlow Condensed only for numerals. RTL: use start/end (EdgeInsetsDirectional, AlignmentDirectional), mirror directional icons.`);
+ return L.join('\n');}
+function buildPrompt(key){const s=SPECS[key];const L=[`# Add or update the \`${s.name}\` component — ${promptLang}`,'',`Part of the Forma member app "Scoreboard" design system. If a widget/component with this role ALREADY EXISTS (see file hint: ${s.file}), modify it IN PLACE to match this spec — don't duplicate; note breaking changes. Otherwise create it, reusing the shared token layer.`,'',`## What it is`,s.desc,'',`## Props`];
+ s.props.forEach(p=>L.push(`- \`${p.n}\`: ${p.t}${p.def?` (default ${p.def})`:''}`));
+ L.push('',`## Design tokens (reference by role; values are derived per gym — current preview shown)`);liveTokens(s).forEach(t=>L.push(`- ${t.n} = ${t.v}   // ${t.r}`));
+ L.push('',`## Metrics`);s.metrics.forEach(([k,v])=>L.push(`- ${k}: ${v}`));
+ L.push('',`## Requirements`,`- Implement every variant/state listed.`,`- Reference tokens by role; never hardcode colours (the gym palette changes them at runtime).`,`- Works in English (LTR) and Arabic (RTL); touch targets ≥ 48.`,`- Output complete, compilable ${promptLang} code + a short usage example.`);
+ return L.join('\n');}
+function fullSystemPrompt(){const keys=Object.keys(SPECS);const L=[`# Install or update the ENTIRE design system — ${promptLang}`,'',`Apply the Forma "Scoreboard" design system to the existing member app. Update existing theme code and widgets IN PLACE (lib/theme/forma_palette.dart, lib/theme/tenant_theme.dart, lib/widgets/*, lib/screens/*); scaffold what's missing. Follow design-system/UI_PLAN.md phase order.`,'',`## Build order`,`1. Foundation token layer + TenantTheme derivation (below).`,`2. Components — independent, may be split across workers, but every one imports the shared token layer; never redefine colours/sizes locally.`,`3. Reconcile: one lib/ui/ barrel; a pass confirming no Color(0x…), raw fontSize or EdgeInsets literals remain in screens.`,'','---','',foundationsBody(),'','---','',`## Components (${keys.length})`];
+ keys.forEach(k=>{const s=SPECS[k];L.push('',`### ${s.name} — \`${s.file}\``,s.desc,`- props: ${s.props.map(p=>p.n+':'+p.t).join(', ')}`,`- tokens: ${s.tokens.map(t=>t.n).join(', ')}`,`- metrics: ${s.metrics.map(m=>m[0]+' '+m[1]).join(', ')}`);});
+ return L.join('\n');}
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t);}
+function copyPrompt(key){copyText(buildPrompt(key));toast(`Copied: ${SPECS[key].name} → ${promptLang}`);}
+function copyFullSystem(){copyText(fullSystemPrompt());toast(`Copied: Install design system (${Object.keys(SPECS).length} components) → ${promptLang}`);}
+document.querySelectorAll('main section[id]').forEach(sec=>{const key=sec.id;if(!SPECS[key])return;const h=sec.querySelector('h2.sec');if(!h||h.querySelector('.sec-prompt'))return;
+ const b=document.createElement('button');b.className='sec-prompt';b.type='button';b.textContent='Copy as prompt';b.addEventListener('click',()=>copyPrompt(key));h.appendChild(b);});
+
+/* ===== Dev Mode + Inspector ===== */
+function toggleDev(){const on=document.body.classList.toggle('dev');devToggle.classList.toggle('on',on);devToggle.textContent=on?'◧ Dev Mode · ON':'◧ Dev Mode';if(!on)closeInspector();}
+function closeInspector(){document.body.classList.remove('inspecting');document.querySelectorAll('.insp-sel').forEach(e=>e.classList.remove('insp-sel'));}
+document.addEventListener('click',e=>{if(e.target.closest('#inspector')||e.target.closest('#topctl'))return;if(!document.body.classList.contains('dev'))return;
+ const el=e.target.closest('[data-insp]');if(el&&SPECS[el.dataset.insp]){e.preventDefault();selectComp(el,el.dataset.insp);}});
+function selectComp(el,key){document.querySelectorAll('.insp-sel').forEach(x=>x.classList.remove('insp-sel'));el.classList.add('insp-sel');document.body.classList.add('inspecting');const s=SPECS[key];
+ const props=s.props.map(p=>`<div class="prop"><span class="pn">${p.n}</span> <span class="pt">${p.t}</span>${p.def?` <span class="pdef">= ${p.def}</span>`:''}</div>`).join('');
+ const toks=liveTokens(s).map(t=>`<div class="tok" onclick="copyVal('${t.v}')"><div class="tsw" style="background:${t.c||'var(--surface-sunken)'}"></div><div><div class="tn">${t.n}</div><div class="tr">${t.r}</div></div><div class="tv">${t.c?t.v:''}</div></div>`).join('');
+ const mets=s.metrics.map(([k,v])=>`<div class="metric"><span class="mk">${k}</span><span>${v}</span></div>`).join('');
+ inspectorBody.innerHTML=`<div class="nm">${s.name}</div><div class="file">${s.file}</div><div class="desc">${s.desc}</div><h4>Properties</h4>${props}<h4>Design tokens · click to copy</h4>${toks}<h4>Metrics</h4>${mets}<button class="copyprompt" onclick="copyPrompt('${key}')">Copy as prompt</button>`;}
+function copyVal(v){copyText(v);toast('Copied '+v);}
+function toast(msg){const c=document.getElementById('copied');c.textContent=msg;c.classList.add('show');setTimeout(()=>c.classList.remove('show'),1400);}
+</script>
+</body>
+</html>

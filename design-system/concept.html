@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma Scoreboard · Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="theme.js"></script>
+<style>
+/* concept-page chrome + layout glue only — the screens are built from styles.css classes */
+body{padding:84px 24px 80px;display:flex;flex-direction:column;align-items:center}
+.bar-top{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;gap:8px;align-items:center;padding:12px 18px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:var(--hairline);backdrop-filter:blur(6px)}
+.bar-top select{font:600 12px var(--font-body);border:var(--hairline);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink)}
+.backlink{display:inline-flex;align-items:center;gap:6px;font:700 13px var(--font-body);text-decoration:none;color:var(--ink);border:var(--hairline);background:var(--surface);border-radius:8px;padding:7px 12px;margin-inline-end:auto}
+.head{max-width:720px;text-align:center;margin-bottom:28px}
+.head h1{font:800 26px var(--font-display)}
+.head p{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.6}
+.two{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.col .label{font:700 11px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--subtle)}
+/* square presentation frame — not a device */
+.device{position:relative;width:380px;height:800px;background:var(--bg);border:var(--hairline);overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.scrollbody{flex:1;overflow:auto;padding:var(--sp-16) var(--layout-gutter) var(--sp-24);scrollbar-width:none}
+.secthead{display:flex;align-items:baseline;justify-content:space-between;margin:var(--gap-major) 0 var(--gap-related)}
+.hero-stats{display:flex;align-items:flex-end;gap:var(--sp-24);margin:var(--sp-16) 0 var(--sp-12)}
+.hero-sep{height:1px;background:color-mix(in srgb,var(--on-primary) 22%,transparent);margin:var(--sp-16) 0}
+.qrrow{display:flex;align-items:center;gap:var(--sp-16)}
+.qrrow .qr{width:96px;height:96px;background:#FFFFFF;border-radius:var(--r-md);padding:6px;flex:0 0 96px}
+.qrrow .qr svg{width:100%;height:100%}
+.cta{border-top:var(--hairline);background:var(--surface);padding:var(--sp-12) var(--layout-gutter) var(--sp-16)}
+.price-hero{display:flex;align-items:baseline;gap:var(--sp-8);margin-top:var(--sp-12)}
+.legend{max-width:720px;margin-top:22px;font:13px/1.7 var(--font-body);color:var(--muted);text-align:center}
+.legend b{color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- navigation -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4.5h4V20"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2M14 14h2M8 17h2"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18"/><path d="M7 14h4M7 16.5h2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.7 3.9-6 7.5-6s6.7 2.3 7.5 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <!-- actions -->
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14 8 3 3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M15 16l4-4-4-4M19 12H9"/></symbol>
+  <!-- gym domain -->
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.3 3.3-5.5 6.5-5.5s5.9 2.2 6.5 5.5"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.8c1.8.8 3.1 2.6 3.5 5.2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1-3-5-4-5.5-1.5S9.5 8 12 8c2.5 0 5.5-1 5-1.5S13 5 12 8z"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 7a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3.5h14v17l-2.5-1.5-2.3 1.5-2.2-1.5-2.2 1.5-2.3-1.5L5 20.5z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><circle cx="9" cy="9" r="1.8"/><path d="m20.5 15-5-5L4 20.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20.5l1.3-4A8 8 0 1 1 8.6 19.6z"/><path d="M9 10h6M9 13.5h4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+  <!-- account / system -->
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10 5.7a9.6 9.6 0 0 1 2-.2c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.5 7.2A16 16 0 0 0 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1"/><path d="M3.5 3.5l17 17"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.7 5.5 3.7 9s-1.2 6.5-3.7 9c-2.5-2.5-3.7-5.5-3.7-9S9.5 5.5 12 3z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <!-- status -->
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+</svg>
+
+
+<div class="bar-top">
+  <a class="backlink" href="index.html"><svg class="ico ico--sm ico--flip"><use href="#i-back"/></svg> Back to style guide</a>
+  <select id="gymSel" aria-label="Gym palette"><option value="">Gym: Forma default (navy / cream)</option><option value="ember">Gym: Ember (orange / white)</option><option value="volt">Gym: Volt (yellow / off-white)</option></select>
+  <select id="themeSel" aria-label="Theme"><option value="">Light</option><option value="dark">Dark</option></select>
+  <select id="langSel2" aria-label="Language"><option value="en">English</option><option value="ar">العربية (RTL)</option></select>
+</div>
+
+<div class="head">
+  <h1>Scoreboard — Home + Package detail</h1>
+  <p>Two static specimens built only from the design-system classes. Flip the gym, theme and language above: the same screens re-derive from each gym's seed + background. Member, gym and class names are sample data; the QR is a placeholder pattern.</p>
+</div>
+
+<div class="two">
+  <!-- ═════ SCREEN 1 · HOME (first view): one brand block as the focal point, quiet neighbours ═════ -->
+  <div class="col">
+    <div class="label">First view · Home</div>
+    <div class="device">
+      <div class="appbar">
+        <div class="ttl" style="padding-inline-start:12px"><span class="avatar s-sm">IG</span><span data-ar="آيرون جيم">Iron Gym</span></div>
+        <div class="icon-btn"><svg class="ico"><use href="#i-bell"/></svg></div>
+      </div>
+      <div class="scrollbody">
+        <div class="t-h3" data-ar="أهلًا، أحمد">Hi, Ahmed</div>
+        <div class="t-caption" data-ar="فرع مدينة نصر">Nasr City branch</div>
+
+        <!-- brand block: package scoreboard + check-in pass, the one seed block on this screen -->
+        <div class="card v-brand" style="margin-top:var(--gap-section);padding:var(--sp-20)">
+          <div class="row"><span class="t-subtitle1 grow" data-ar="باقة برو ٣ شهور">Pro 3 months</span><span class="chip st-success s-sm" data-ar="نشطة">Active</span></div>
+          <div class="hero-stats">
+            <div class="stat"><span class="v">12<small>/20</small></span><span class="k" data-ar="حصة متبقية">sessions left</span></div>
+            <div class="stat"><span class="v">18</span><span class="k" data-ar="يوم متبقٍ">days left</span></div>
+          </div>
+          <div class="segbar on-primary" id="seg1"></div>
+          <div class="t-caption" style="color:inherit;opacity:.8;margin-top:var(--sp-8)" data-ar="تنتهي في 26 ديسمبر 2026">Ends 26 Dec 2026</div>
+          <div class="hero-sep"></div>
+          <div class="qrrow">
+            <div class="qr qr-fake"></div>
+            <div>
+              <div class="t-h6" data-ar="أحمد مصطفى">Ahmed Mostafa</div>
+              <div class="t-num" style="letter-spacing:.12em;opacity:.85;margin-top:4px">#1042</div>
+              <div class="row" style="margin-top:var(--sp-8);opacity:.85;font:600 13px var(--font-body)"><svg class="ico ico--sm"><use href="#i-qr"/></svg><span data-ar="اعرض هذا في الاستقبال">Show this at reception</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="secthead"><span class="t-overline" data-ar="الحصة القادمة">Next class</span><span class="link quiet t-subtitle2" data-ar="الجدول">Schedule</span></div>
+        <div class="slot"><div class="time">18:30<small data-ar="60 دقيقة">60 min</small></div><div><div class="s-name" data-ar="سبينينج">Spinning</div><div class="s-meta" data-ar="الكوتش سلمى · غدًا">Coach Salma · Tomorrow</div></div><span class="chip st-success s-sm"><svg class="ico"><use href="#i-check"/></svg><span data-ar="محجوز">Booked</span></span></div>
+
+        <div class="secthead"><span class="t-overline" data-ar="التدريب الشخصي">Personal training</span></div>
+        <div class="card row" style="gap:var(--sp-16)">
+          <div class="stat sm"><span class="v">4<small>/10</small></span></div>
+          <div class="grow"><div class="t-subtitle2" data-ar="متبقٍ 4 من 10 حصص">4 of 10 sessions left</div><div class="t-caption" data-ar="تنتهي في 31 يناير 2027">Expires 31 Jan 2027</div></div>
+          <svg class="ico ico--flip muted"><use href="#i-chevron-right"/></svg>
+        </div>
+      </div>
+      <div class="bottomnav">
+        <div class="ni is-sel"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span><span data-ar="الرئيسية">Home</span></div>
+        <div class="ni"><span class="pill"><svg class="ico"><use href="#i-shop"/></svg></span><span data-ar="المتجر">Shop</span></div>
+        <div class="ni"><span class="pill"><svg class="ico"><use href="#i-calendar"/></svg></span><span data-ar="الجدول">Schedule</span></div>
+        <div class="ni"><span class="pill badge-wrap"><svg class="ico"><use href="#i-activity"/></svg><span class="badge" style="border-color:var(--bar)">1</span></span><span data-ar="نشاطي">My activity</span></div>
+        <div class="ni"><span class="pill"><svg class="ico"><use href="#i-user"/></svg></span><span data-ar="الحساب">Account</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════ SCREEN 2 · PACKAGE DETAIL (from Shop): big-type price, includes list, pay choice, sticky CTA; no bottom nav ═════ -->
+  <div class="col">
+    <div class="label">Detail · Package + pay</div>
+    <div class="device">
+      <div class="appbar v-clear"><div class="icon-btn"><svg class="ico ico--flip"><use href="#i-back"/></svg></div><div class="ttl"></div></div>
+      <div class="scrollbody" style="padding-top:0">
+        <div class="t-overline" data-ar="باقة">Package</div>
+        <div class="t-h2" style="margin-top:4px" data-ar="باقة برو ٣ شهور">Pro 3 months</div>
+        <div class="price-hero"><span class="t-score">2,400</span><span class="t-subtitle1 muted">EGP</span></div>
+        <div class="t-body2 muted" style="margin-top:var(--sp-4)" data-ar="تبدأ من يوم التفعيل وتستمر 90 يومًا.">Starts the day it's activated and runs for 90 days.</div>
+
+        <div class="secthead"><span class="t-overline" data-ar="ماذا تشمل">What's included</span></div>
+        <div class="list">
+          <div class="li"><span class="lead"><svg class="ico"><use href="#i-dumbbell"/></svg></span><div class="txt"><div class="pri" data-ar="دخول غير محدود للجيم">Unlimited gym</div></div></div>
+          <div class="li"><span class="lead"><svg class="ico"><use href="#i-calendar"/></svg></span><div class="txt"><div class="pri" data-ar="كل الحصص">All classes</div><div class="sec" data-ar="سبينينج، يوجا، HIIT، كروس فيت">Spinning, Yoga, HIIT, CrossFit</div></div></div>
+          <div class="li"><span class="lead"><svg class="ico"><use href="#i-snow"/></svg></span><div class="txt"><div class="pri" data-ar="تجميد حتى 14 يوم">Freeze up to 14 days</div></div></div>
+          <div class="li"><span class="lead"><svg class="ico"><use href="#i-users"/></svg></span><div class="txt"><div class="pri" data-ar="دعوتان لضيوف">2 guest invitations</div></div></div>
+          <div class="li"><span class="lead"><svg class="ico"><use href="#i-gift"/></svg></span><div class="txt"><div class="pri" data-ar="حصتان تدريب شخصي هدية">2 free PT sessions</div></div><div class="trail"><span class="chip st-info s-sm" data-ar="هدية">Gift</span></div></div>
+        </div>
+
+        <div class="secthead"><span class="t-overline" data-ar="طريقة الدفع">How to pay</span></div>
+        <div class="stack">
+          <div class="payopt is-sel"><svg class="ico"><use href="#i-card"/></svg><div><div class="po-t" data-ar="بطاقة">Card</div><div class="po-s" data-ar="ادفع الآن على صفحة الدفع الخاصة بالجيم">Pay now on the gym's secure page</div></div><span class="mark"></span></div>
+          <div class="payopt"><svg class="ico"><use href="#i-transfer"/></svg><div><div class="po-t">InstaPay</div><div class="po-s" data-ar="حوّل المبلغ ثم ارفع صورة الإيصال">Transfer, then upload the screenshot</div></div><span class="mark"></span></div>
+          <div class="payopt"><svg class="ico"><use href="#i-cash"/></svg><div><div class="po-t" data-ar="في الجيم">At the gym</div><div class="po-s" data-ar="نحجز طلبك لمدة 48 ساعة">We hold your order for 48 hours</div></div><span class="mark"></span></div>
+        </div>
+      </div>
+      <div class="cta">
+        <div class="btn btn-contained btn-lg btn-block"><svg class="ico"><use href="#i-lock"/></svg><span data-ar="ادفع 2,400 EGP">Pay 2,400 EGP</span></div>
+        <div class="t-caption" style="text-align:center;margin-top:var(--sp-8)" data-ar="الدفع لدى الجيم مباشرةً. الباقة تتفعّل فور نجاح الدفع.">You pay the gym directly. The package starts as soon as payment goes through.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Home</b> — app bar · card (brand) · stat · segmented progress · status chip · class slot · card + stat (sm) · bottom navigation (ink bar).<br>
+  <b>Package detail</b> — clear app bar · overline + h2 · score numeral price · list (leading tiles, gift chip) · pay option rows · contained lg button in a sticky footer.<br>
+  One seed-coloured block on Home, one seed-coloured action on the detail screen; everything else stays neutral so any gym colour works.
+</div>
+
+<script>
+document.getElementById('seg1').innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<8?'on':''}"></i>`).join('');
+function fakeQr(el){const n=25;let r=7,s='';const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const inF=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);if(!inF&&rnd()>.52)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;}
+ el.innerHTML=`<svg viewBox="0 0 ${n} ${n}" fill="#0D1624" shape-rendering="crispEdges">${s}${fin(0,0)}${fin(n-7,0)}${fin(0,n-7)}</svg>`;}
+document.querySelectorAll('.qr-fake').forEach(fakeQr);
+</script>
+</body>
+</html>
