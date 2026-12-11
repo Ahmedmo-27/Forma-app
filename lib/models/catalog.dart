@@ -211,6 +211,11 @@ class ScheduleSlot {
     this.bookingStatus,
     this.bookingCoveredBy,
     this.bookable,
+    this.waitlistCount = 0,
+    this.waitlistJoinable = false,
+    this.waitlistStatus,
+    this.waitlistPosition,
+    this.reservationExpiresAt,
   });
 
   final String id;
@@ -236,7 +241,21 @@ class ScheduleSlot {
   /// How the viewer could book it now: "package", "drop_in", or null (cannot).
   final String? bookable;
 
+  /// People waiting for a seat on this (full) class.
+  final int waitlistCount;
+
+  /// The viewer can join this class's waitlist now.
+  final bool waitlistJoinable;
+
+  /// The viewer's place on the waitlist: "WAITING", "NOTIFIED" (a seat is held
+  /// for them until [reservationExpiresAt]), or null.
+  final String? waitlistStatus;
+  final int? waitlistPosition;
+  final DateTime? reservationExpiresAt;
+
   bool get isFull => seatsLeft <= 0;
+  bool get isWaiting => waitlistStatus == 'WAITING';
+  bool get hasHeldSpot => waitlistStatus == 'NOTIFIED' && reservationExpiresAt != null;
   bool get isBooked => bookingId != null;
 
   factory ScheduleSlot.fromJson(Map<String, dynamic> j) {
@@ -261,6 +280,13 @@ class ScheduleSlot {
       bookingStatus: booking == null ? null : _str(booking['status']),
       bookingCoveredBy: booking == null ? null : _str(booking['coveredBy']),
       bookable: bookable == 'package' || bookable == 'drop_in' ? bookable as String : null,
+      waitlistCount: _int(j['waitlistCount']),
+      waitlistJoinable: j['waitlistJoinable'] == true,
+      waitlistStatus: _str(j['waitlistStatus']),
+      waitlistPosition: j['waitlistPosition'] == null ? null : _int(j['waitlistPosition']),
+      reservationExpiresAt: j['reservationExpiresAt'] == null
+          ? null
+          : DateTime.tryParse('${j['reservationExpiresAt']}')?.toLocal(),
     );
   }
 }

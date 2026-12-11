@@ -27,6 +27,13 @@ class Env {
     return 'http://$host:$_devPort/api';
   }
 
+  /// Public Forma site, home of the privacy policy linked from the store listings.
+  static const String siteOrigin = 'https://www.forma-official.com';
+
+  /// Privacy policy in the app's language (Arabic has its own page).
+  static Uri privacyPolicyUri(String? languageCode) =>
+      Uri.parse(languageCode == 'ar' ? '$siteOrigin/ar/privacy' : '$siteOrigin/privacy');
+
   /// Origin without the /api suffix, for public files such as /uploads/logo-*.
   static String get apiOrigin {
     final uri = Uri.parse(apiBaseUrl);

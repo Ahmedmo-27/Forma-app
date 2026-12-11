@@ -6,6 +6,7 @@ import 'package:forma_member/l10n/l10n.dart';
 import 'package:forma_member/models/member_profile.dart';
 import 'package:forma_member/screens/account_tab.dart';
 import 'package:forma_member/screens/change_password_screen.dart';
+import 'package:forma_member/screens/delete_account_screen.dart';
 import 'package:forma_member/screens/login_screen.dart';
 import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
@@ -16,6 +17,8 @@ import 'package:forma_member/ui/ui.dart';
 class _Session extends SessionController {
   final logins = <(String, String)>[];
   final changes = <(String, String)>[];
+  final deletions = <String>[];
+  String? deleteNotice;
   String? pickedLocale = 'unset';
   bool loggedOut = false;
 
@@ -29,6 +32,14 @@ class _Session extends SessionController {
   Future<void> changePassword(String current, String next) async {
     changes.add((current, next));
     if (current == 'wrong') throw ApiException(400, 'Current password is wrong');
+  }
+
+  @override
+  Future<void> deleteAccount(String password, {String? notice}) async {
+    deletions.add(password);
+    if (password == 'wrong') throw ApiException(400, 'Password is wrong');
+    deleteNotice = notice;
+    await logout(notice: notice);
   }
 
   @override
@@ -116,7 +127,7 @@ void main() {
   });
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('account is list groups: details, settings, sign out ($lang)', (t) async {
+    testWidgets('account is list groups: details, settings, privacy, sign out ($lang)', (t) async {
       _tall(t);
       final s = _Session()
         ..status = SessionStatus.signedIn
@@ -129,7 +140,10 @@ void main() {
 
       expect(find.text('AM'), findsOneWidget);
       expect(find.text('mindgym.1024'), findsOneWidget);
-      expect(find.byType(ListGroup), findsNWidgets(3));
+      expect(find.byType(ListGroup), findsNWidgets(4));
+      final l10n = lookupAppLocalizations(Locale(lang));
+      expect(find.text(l10n.privacyPolicy), findsOneWidget);
+      expect(find.text(l10n.deleteAccount), findsOneWidget);
       final phone = t.widget<ListRow>(find.widgetWithText(ListRow, '01012345678'));
       expect(phone.titleLtr, isTrue);
     });
@@ -147,5 +161,51 @@ void main() {
     await t.tap(find.text('العربية'));
     await t.pumpAndSettle();
     expect(s.pickedLocale, 'ar');
+  });
+
+  testWidgets('sign-in screen links the privacy policy', (t) async {
+    _tall(t);
+    await t.pumpWidget(_app(_Session(), const LoginScreen()));
+    await t.pumpAndSettle();
+    expect(find.widgetWithText(TextButton, 'Privacy policy'), findsOneWidget);
+  });
+
+  testWidgets('delete account asks for the password and a confirmation, then signs out', (t) async {
+    _tall(t);
+    final s = _Session()..status = SessionStatus.signedIn;
+    await t.pumpWidget(_app(s, const DeleteAccountScreen()));
+    await t.pumpAndSettle();
+
+    // No password: nothing is sent.
+    await t.tap(find.widgetWithText(FilledButton, 'Delete account'));
+    await t.pumpAndSettle();
+    expect(s.deletions, isEmpty);
+
+    // Wrong password: confirmed, sent, shown as an alert, still signed in.
+    await t.enterText(find.byType(TextFormField), 'wrong');
+    await t.tap(find.widgetWithText(FilledButton, 'Delete account'));
+    await t.pumpAndSettle();
+    expect(find.text('Delete your account?'), findsOneWidget);
+    await t.tap(find.widgetWithText(TextButton, 'Delete account'));
+    await t.pumpAndSettle();
+    expect(s.deletions, ['wrong']);
+    expect(find.widgetWithText(AppAlert, 'Password is wrong'), findsOneWidget);
+    expect(s.loggedOut, isFalse);
+
+    // Cancel in the dialog sends nothing.
+    await t.enterText(find.byType(TextFormField), 'gym2026pass');
+    await t.tap(find.widgetWithText(FilledButton, 'Delete account'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(s.deletions, ['wrong']);
+
+    await t.tap(find.widgetWithText(FilledButton, 'Delete account'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(TextButton, 'Delete account'));
+    await t.pumpAndSettle();
+    expect(s.deletions, ['wrong', 'gym2026pass']);
+    expect(s.loggedOut, isTrue);
+    expect(s.deleteNotice, 'Your account was deleted.');
   });
 }

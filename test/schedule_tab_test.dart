@@ -17,7 +17,9 @@ DateTime _at(int dayOffset, int hour) {
   return DateTime(now.year, now.month, now.day + dayOffset, hour);
 }
 
-Map<String, dynamic> _slot(String id, String name, DateTime start, {int seats = 5, Map<String, dynamic>? booking, String? bookable = 'package'}) => {
+Map<String, dynamic> _slot(String id, String name, DateTime start,
+        {int seats = 5, Map<String, dynamic>? booking, String? bookable = 'package', Map<String, dynamic> extra = const {}}) =>
+    {
       'id': id,
       'name': name,
       'location': {'id': 'l1', 'name': 'Maadi'},
@@ -28,6 +30,7 @@ Map<String, dynamic> _slot(String id, String name, DateTime start, {int seats = 
       'seatsLeft': seats,
       'booking': ?booking,
       'bookable': bookable,
+      ...extra,
     };
 
 class _Session extends SessionController {
@@ -35,6 +38,14 @@ class _Session extends SessionController {
   final List<Map<String, dynamic>> slots;
   final bool fail;
   final booked = <String>[];
+  final joined = <String>[];
+  final left = <String>[];
+
+  @override
+  Future<void> joinWaitlist(String slotId) async => joined.add(slotId);
+
+  @override
+  Future<void> leaveWaitlist(String slotId) async => left.add(slotId);
 
   @override
   Future<Schedule> catalogSchedule({String? branchId}) async {
@@ -116,6 +127,40 @@ void main() {
     await t.tap(find.text('Book it'));
     await t.pumpAndSettle();
     expect(session.booked, ['s1']);
+  });
+
+  testWidgets('full classes offer the waitlist, a place in line, and a held spot to claim', (t) async {
+    final held = DateTime.now().add(const Duration(minutes: 20));
+    final session = _session([
+      _slot('s1', 'Spinning', _at(1, 7), seats: 0, bookable: null, extra: {'waitlistJoinable': true, 'waitlistCount': 3}),
+      _slot('s2', 'Yoga', _at(1, 9), seats: 0, bookable: null, extra: {'waitlistStatus': 'WAITING', 'waitlistPosition': 2}),
+      _slot('s3', 'HIIT', _at(1, 11), seats: 0, extra: {
+        'waitlistStatus': 'NOTIFIED',
+        'reservationExpiresAt': held.toUtc().toIso8601String(),
+      }),
+    ]);
+    await t.pumpWidget(_app(session));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+
+    expect(find.widgetWithText(OutlinedButton, 'Join waitlist'), findsOneWidget);
+    expect(find.textContaining('3 waiting'), findsOneWidget);
+    expect(find.widgetWithText(StatusChip, '#2 on waitlist'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Claim spot'), findsOneWidget);
+    expect(find.textContaining('Held for you · '), findsOneWidget);
+    expect(find.text('Leave waitlist'), findsNWidgets(2));
+
+    await t.tap(find.widgetWithText(OutlinedButton, 'Join waitlist'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('Join waitlist').last);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(session.joined, ['s1']);
+
+    await t.tap(find.widgetWithText(FilledButton, 'Claim spot'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('Book it'));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(session.booked, ['s3']);
   });
 
   testWidgets('a failed load offers to try again', (t) async {

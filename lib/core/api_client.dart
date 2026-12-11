@@ -7,11 +7,14 @@ import '../config/env.dart';
 
 /// Error from the member portal API, carrying the backend's `code` when present.
 class ApiException implements Exception {
-  ApiException(this.statusCode, this.message, {this.code});
+  ApiException(this.statusCode, this.message, {this.code, this.sentToken});
 
   final int statusCode;
   final String message;
   final String? code;
+
+  /// The session token the failed request carried, so a late answer for an old session can be told apart.
+  final String? sentToken;
 
   /// The gym does not (or no longer) have the `mobile_app` entitlement.
   bool get isMobileAppDisabled => code == 'MOBILE_APP_NOT_ENABLED';
@@ -73,6 +76,11 @@ class ApiClient {
   Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) =>
       _send(() => _http.post(_uri(path), headers: _headers, body: jsonEncode(body ?? const {})));
 
+  Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) =>
+      _send(() => _http.put(_uri(path), headers: _headers, body: jsonEncode(body ?? const {})));
+
+  Future<Map<String, dynamic>> delete(String path) => _send(() => _http.delete(_uri(path), headers: _headers));
+
   /// Uploads one file as multipart form data under [field].
   Future<Map<String, dynamic>> postFile(String path, {required String field, required List<int> bytes, required String filename}) =>
       _send(() async {
@@ -83,6 +91,7 @@ class ApiClient {
       }, timeout: _uploadTimeout);
 
   Future<Map<String, dynamic>> _send(Future<http.Response> Function() request, {Duration timeout = _timeout}) async {
+    final sentToken = token;
     http.Response res;
     try {
       res = await request().timeout(timeout);
@@ -111,6 +120,6 @@ class ApiClient {
             (error is Map ? error['message'] : null) ??
             'Something went wrong (${res.statusCode}). Try again.')
         .toString();
-    throw ApiException(res.statusCode, message, code: data['code']?.toString());
+    throw ApiException(res.statusCode, message, code: data['code']?.toString(), sentToken: sentToken);
   }
 }

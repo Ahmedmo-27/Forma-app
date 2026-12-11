@@ -1,0 +1,400 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../core/coaching_api.dart';
+import '../../l10n/l10n.dart';
+import '../../models/coaching.dart';
+import '../../theme/app_tokens.dart';
+import '../../theme/forma_roles.dart';
+import '../../ui/ui.dart';
+import '../../widgets/action_feedback.dart';
+import 'coaching_screen.dart';
+import 'meal_card.dart';
+import 'workout_card.dart';
+
+/// Today's workout and meals with ticks. The member can step back up to 7 days to fill in what they missed.
+/// Ticks save on their own a moment after the last change, and wait on the phone when there is no signal.
+class TodayView extends StatefulWidget {
+  const TodayView({super.key, required this.api});
+
+  final CoachingApi api;
+
+  @override
+  State<TodayView> createState() => _TodayViewState();
+}
+
+class _TodayViewState extends State<TodayView> {
+  static const _saveDelay = Duration(milliseconds: 700);
+
+  CoachingToday? _data;
+  bool _offline = false;
+  bool _loading = true;
+  Object? _error;
+
+  /// The day shown ("YYYY-MM-DD"), or null for the gym's today.
+  String? _date;
+
+  /// A workout day picked on a rest day.
+  String? _dayKey;
+
+  Timer? _workoutSave;
+  Timer? _mealSave;
+  bool _toldOffline = false;
+
+  /// Bumped on every load, so set rows rebuild their text fields from fresh data.
+  int _generation = 0;
+
+  // Rest timer.
+  Timer? _restTicker;
+  int _restLeft = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _saveWaiting();
+    _restTicker?.cancel();
+    super.dispose();
+  }
+
+  /// Sends ticks still waiting for their delay, for the day on screen now (before it is left).
+  void _saveWaiting() {
+    if (_workoutSave?.isActive ?? false) _saveWorkout();
+    if (_mealSave?.isActive ?? false) _saveMeals();
+    _workoutSave?.cancel();
+    _mealSave?.cancel();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = _data == null;
+      _error = null;
+    });
+    try {
+      final result = await widget.api.today(date: _date, dayKey: _dayKey);
+      if (!mounted) return;
+      setState(() {
+        _data = result.today;
+        _generation++;
+        _offline = result.offline;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e;
+        _loading = false;
+      });
+    }
+  }
+
+  void _goTo(String? date) {
+    _saveWaiting();
+    setState(() {
+      _date = date;
+      _dayKey = null;
+      _data = null;
+    });
+    _load();
+  }
+
+  void _pickDay(String key) {
+    _saveWaiting();
+    setState(() => _dayKey = key);
+    _load();
+  }
+
+  void _workoutChanged() {
+    setState(() {});
+    _workoutSave?.cancel();
+    _workoutSave = Timer(_saveDelay, _saveWorkout);
+  }
+
+  void _mealsChanged() {
+    setState(() {});
+    _mealSave?.cancel();
+    _mealSave = Timer(_saveDelay, _saveMeals);
+  }
+
+  Future<void> _saveWorkout() async {
+    final d = _data;
+    final w = d?.workout;
+    if (d == null || w == null || w.plan == null || w.day == null) return;
+    await _handle(widget.api.saveWorkout(plan: w.plan!, dayKey: w.day!.key, date: d.date, ticks: w.ticks));
+  }
+
+  Future<void> _saveMeals() async {
+    final d = _data;
+    final n = d?.nutrition;
+    if (d == null || n == null || n.plan == null || n.dayType == null) return;
+    await _handle(widget.api.saveNutrition(plan: n.plan!, dayTypeKey: n.dayType!.key, date: d.date, ticks: n.ticks));
+  }
+
+  Future<void> _handle(Future<SaveOutcome> save) async {
+    try {
+      final outcome = await save;
+      if (!mounted) return;
+      if (outcome == SaveOutcome.queued && !_toldOffline) {
+        _toldOffline = true;
+        showActionSnack(context, context.l10n.coachingSavedOffline);
+      } else if (outcome == SaveOutcome.rejected) {
+        showActionSnack(context, context.l10n.coachingPlanUpdated);
+        _load();
+      } else if (outcome == SaveOutcome.saved) {
+        _toldOffline = false;
+      }
+    } catch (e) {
+      if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
+    }
+  }
+
+  void _startRest(PlanExercise exercise) {
+    final secs = exercise.restSec ?? 0;
+    if (secs <= 0) return;
+    _restTicker?.cancel();
+    setState(() => _restLeft = secs);
+    _restTicker = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _restLeft = _restLeft - 1);
+      if (_restLeft <= 0) t.cancel();
+    });
+  }
+
+  void _stopRest() {
+    _restTicker?.cancel();
+    setState(() => _restLeft = 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final d = _data;
+    Widget body;
+    if (_loading && d == null) {
+      body = ListView(padding: const EdgeInsetsDirectional.all(AppSpace.gutter), children: const [SkeletonList()]);
+    } else if (d == null) {
+      body = ListView(children: [
+        EmptyState(icon: Icons.cloud_off_outlined, message: _error == null ? l10n.loadFailed : actionErrorText(context, _error!), actionLabel: l10n.tryAgain, onAction: _load),
+      ]);
+    } else if (!d.hasAnyPlan) {
+      body = ListView(children: [
+        EmptyState(icon: Icons.fitness_center, title: l10n.coachingTab, message: planReasonText(l10n, d.workout.reason)),
+      ]);
+    } else {
+      body = _content(context, d);
+    }
+    return Stack(
+      children: [
+        RefreshIndicator(onRefresh: _load, child: body),
+        if (_restLeft > 0)
+          PositionedDirectional(
+            start: AppSpace.gutter,
+            end: AppSpace.gutter,
+            bottom: AppSpace.gutter,
+            child: _RestBar(secondsLeft: _restLeft, onSkip: _stopRest),
+          ),
+      ],
+    );
+  }
+
+  Widget _content(BuildContext context, CoachingToday d) {
+    final l10n = context.l10n;
+    final w = d.workout;
+    final n = d.nutrition;
+    final earliest = DateKey.add(d.today, -CoachingLimits.pastDays);
+    return ListView(
+      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s64 + AppSpace.s32),
+      children: [
+        _DayStrip(
+          date: d.date,
+          isToday: d.date == d.today,
+          onPrevious: d.date.compareTo(earliest) > 0 ? () => _goTo(DateKey.add(d.date, -1)) : null,
+          onNext: d.date.compareTo(d.today) < 0 ? () => _goTo(DateKey.add(d.date, 1) == d.today ? null : DateKey.add(d.date, 1)) : null,
+          onToday: d.date == d.today ? null : () => _goTo(null),
+        ),
+        if (_offline) ...[
+          const SizedBox(height: AppSpace.s8),
+          AppAlert(tone: Tone.info, icon: Icons.cloud_off_outlined, message: l10n.coachingOfflineData),
+        ],
+        SectionHeader(l10n.coachingWorkout),
+        ..._workout(context, d, w),
+        SectionHeader(l10n.coachingMeals),
+        ..._meals(context, n),
+      ],
+    );
+  }
+
+  List<Widget> _workout(BuildContext context, CoachingToday d, WorkoutToday w) {
+    final l10n = context.l10n;
+    if (!w.available) return [AppAlert(tone: Tone.neutral, message: planReasonText(l10n, w.reason))];
+    final day = w.day;
+    if (day == null) {
+      return [
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.coachingRestDay, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: AppSpace.s4),
+              Text(l10n.coachingRestDayHint),
+              if (w.days.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.s12),
+                Text(l10n.coachingPickDay, style: Theme.of(context).textTheme.labelLarge),
+                const SizedBox(height: AppSpace.s8),
+                Wrap(
+                  spacing: AppSpace.s8,
+                  runSpacing: AppSpace.s8,
+                  children: [for (final s in w.days) OutlinedButton(onPressed: () => _pickDay(s.key), child: Text(s.name))],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ];
+    }
+    final done = w.ticks.doneCount(day);
+    final total = day.setCount;
+    return [
+      Text(day.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      if (day.notes.isNotEmpty) Text(day.notes, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: AppSpace.s8),
+      Stat(value: '$done', total: '$total', label: l10n.coachingSetsDone, size: StatSize.sm),
+      const SizedBox(height: AppSpace.s8),
+      SegmentedBar(total: total, filled: done, semanticLabel: l10n.coachingSetsDone),
+      if (total > 0 && done == total) ...[
+        const SizedBox(height: AppSpace.s12),
+        AppAlert(tone: Tone.success, icon: Icons.emoji_events_outlined, message: l10n.coachingWorkoutDone),
+      ],
+      for (var i = 0; i < day.exercises.length; i++) ...[
+        const SizedBox(height: AppSpace.s12),
+        ExerciseCard(
+          key: ValueKey('ex-$_generation-${d.date}-${day.key}-$i'),
+          index: i,
+          exercise: day.exercises[i],
+          ticks: w.ticks,
+          onChanged: _workoutChanged,
+          onSetDone: _startRest,
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _meals(BuildContext context, NutritionToday n) {
+    final l10n = context.l10n;
+    if (!n.available) return [AppAlert(tone: Tone.neutral, message: planReasonText(l10n, n.reason))];
+    final day = n.dayType;
+    if (day == null) return [AppAlert(tone: Tone.neutral, message: l10n.coachingPlanHidden)];
+    final eaten = n.ticks.eaten(day);
+    return [
+      Text(day.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: AppSpace.s8),
+      SurfaceCard(child: MacroRings(eaten: eaten, targets: day.targets, tolerancePct: n.tolerancePct)),
+      const SizedBox(height: AppSpace.s8),
+      Stat(value: '${n.ticks.mealsDone(day)}', total: '${day.meals.length}', label: l10n.coachingMealsDone, size: StatSize.sm),
+      for (var i = 0; i < day.meals.length; i++) ...[
+        const SizedBox(height: AppSpace.s12),
+        MealCard(index: i, meal: day.meals[i], ticks: n.ticks, onChanged: _mealsChanged),
+      ],
+    ];
+  }
+}
+
+/// How far back the member may tick (the server enforces the same).
+abstract final class CoachingLimits {
+  static const pastDays = 7;
+}
+
+class _DayStrip extends StatelessWidget {
+  const _DayStrip({required this.date, required this.isToday, this.onPrevious, this.onNext, this.onToday});
+
+  final String date;
+  final bool isToday;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final VoidCallback? onToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final r = FormaRoles.of(context);
+    return Row(
+      children: [
+        IconButton(
+          tooltip: l10n.coachingPreviousDay,
+          onPressed: onPrevious,
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              Text(
+                isToday ? l10n.coachingToday : AppDates.day(context, DateKey.parse(date)),
+                textAlign: TextAlign.center,
+                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              if (isToday)
+                Text(AppDates.day(context, DateKey.parse(date)), textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: r.muted))
+              else if (onToday != null)
+                TextButton(onPressed: onToday, child: Text(l10n.coachingBackToToday)),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: l10n.coachingNextDay,
+          onPressed: onNext,
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
+  }
+}
+
+class _RestBar extends StatelessWidget {
+  const _RestBar({required this.secondsLeft, required this.onSkip});
+
+  final int secondsLeft;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final r = FormaRoles.of(context);
+    final m = secondsLeft ~/ 60;
+    final s = (secondsLeft % 60).toString().padLeft(2, '0');
+    return Material(
+      color: r.ink,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, AppSpace.s8, AppSpace.s8, AppSpace.s8),
+        child: Row(
+          children: [
+            Icon(Icons.timer_outlined, color: r.onInk),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: r.onInk),
+                child: Semantics(
+                  liveRegion: true,
+                  label: '${l10n.coachingRestTimer} $m:$s',
+                  excludeSemantics: true,
+                  child: Text('${l10n.coachingRestTimer}  $m:$s', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: r.onInk, fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: onSkip,
+              style: TextButton.styleFrom(foregroundColor: r.onInk),
+              child: Text(l10n.coachingSkip),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

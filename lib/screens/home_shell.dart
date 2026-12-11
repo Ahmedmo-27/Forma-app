@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../core/push_service.dart';
 import '../models/app_config.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../ui/gym_logo.dart';
+import '../widgets/card_choice_sheet.dart';
 import 'account_tab.dart';
 import 'attendance_tab.dart';
+import 'coaching/coaching_screen.dart';
 import 'guest_home_tab.dart';
 import 'home_tab.dart';
 import 'my_actions_tabs.dart';
@@ -58,7 +62,7 @@ List<ShellTab> shellTabsFor(AppConfig config) {
           label: (l) => l.tabHome,
           builder: (_) => const HomeTab(),
         );
-  return [
+  final tabs = [
     home,
     if (catalog)
       ShellTab(
@@ -108,6 +112,20 @@ List<ShellTab> shellTabsFor(AppConfig config) {
       builder: (_) => const AccountTab(),
     ),
   ];
+  // Coaching (members only) gets a tab after Home when the bar has room; Home always links to it too.
+  if (m.coaching && !config.isGuest && tabs.length < 5) {
+    tabs.insert(
+      1,
+      ShellTab(
+        id: 'coaching',
+        icon: Icons.fitness_center,
+        selectedIcon: Icons.fitness_center,
+        label: (l) => l.coachingTab,
+        builder: (_) => const CoachingHome(),
+      ),
+    );
+  }
+  return tabs;
 }
 
 /// The inner tabs of My activity, by id: packages, checkins (members), then
@@ -128,8 +146,18 @@ class ActivityTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final sections = activitySectionsFor(SessionScope.of(context).appConfig);
+    final focus = ShellNavigator.maybeOf(context)?.activityFocus;
+    if (focus == null) return _build(context, sections, null);
+    // A notification tap picks the inner tab; the new key rebuilds it with fresh data.
+    return ValueListenableBuilder<String?>(
+      valueListenable: focus,
+      builder: (context, section, _) => _build(context, sections, section),
+    );
+  }
+
+  Widget _build(BuildContext context, List<String> sections, String? focus) {
+    final l10n = context.l10n;
     String label(String id) => switch (id) {
           'packages' => l10n.tabPackages,
           'checkins' => l10n.tabCheckIns,
@@ -144,8 +172,10 @@ class ActivityTab extends StatelessWidget {
           'orders' => const MyOrdersView(),
           _ => const MyRequestsView(),
         };
+    final initial = focus == null ? 0 : sections.indexOf(focus).clamp(0, sections.length - 1);
     return DefaultTabController(
-      key: ValueKey(sections.join(',')),
+      key: ValueKey('${sections.join(',')}|$focus'),
+      initialIndex: initial,
       length: sections.length,
       child: Column(
         children: [
@@ -169,8 +199,91 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   String _current = 'home';
+  bool _cardPromptOpen = false;
+  bool _cardPromptChecked = false;
+  final _activityFocus = ValueNotifier<String?>(null);
+  PushService? _push;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final push = SessionScope.of(context).push;
+    if (identical(push, _push)) return;
+    _push?.opened.removeListener(_onPushOpened);
+    _push = push..opened.addListener(_onPushOpened);
+    // A tap that launched the app arrived before this screen existed.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onPushOpened());
+    if (!_cardPromptChecked) {
+      _cardPromptChecked = true;
+      WidgetsBinding.instance.addObserver(this);
+      // A card tap may be waiting for an answer from before the app opened.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _promptCardChoice());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _promptCardChoice();
+  }
+
+  /// Ask about a waiting card tap, once at a time.
+  Future<void> _promptCardChoice() async {
+    if (_cardPromptOpen || !mounted) return;
+    _cardPromptOpen = true;
+    try {
+      await promptPendingCardChoice(context);
+    } finally {
+      _cardPromptOpen = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _push?.opened.removeListener(_onPushOpened);
+    _activityFocus.dispose();
+    super.dispose();
+  }
+
+  /// A notification was tapped: go to its tab (or My activity's inner tab).
+  void _onPushOpened() {
+    final section = _push?.opened.value;
+    if (section == null || !mounted) return;
+    _push!.opened.value = null;
+    final config = SessionScope.of(context).appConfig;
+    final ids = [for (final t in shellTabsFor(config)) t.id];
+    // A card tap with more than one option: ask what it was for.
+    if (section == PushService.cardChoiceSection) {
+      if (config.isGuest) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      _promptCardChoice();
+      return;
+    }
+    // A coaching plan was published or updated: open it fresh on the plan tab.
+    if (section == 'coaching') {
+      if (!config.modules.coaching || config.isGuest) return;
+      Navigator.of(context)
+        ..popUntil((route) => route.isFirst)
+        ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen(initialTab: 1)));
+      return;
+    }
+    String? target;
+    if (section == 'home') {
+      // Guests' first tab is Welcome; a gym notification "opens Home" lands there.
+      target = ids.first;
+    } else if (ids.contains(section)) {
+      target = section;
+    } else if (ids.contains('activity') && activitySectionsFor(config).contains(section)) {
+      target = 'activity';
+      _activityFocus.value = section;
+    }
+    if (target == null) return;
+    // Close any screen on top (package detail, payment) so the tab is visible.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() => _current = target!);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +314,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       body: ShellNavigator(
         tabIds: [for (final t in tabs) t.id],
+        activityFocus: _activityFocus,
         select: (id) => setState(() => _current = id),
         child: IndexedStack(
           index: index,
@@ -221,7 +335,16 @@ class _HomeShellState extends State<HomeShell> {
 
 /// Lets a tab send the member to another tab (e.g. guest Welcome → Shop).
 class ShellNavigator extends InheritedWidget {
-  const ShellNavigator({super.key, required this.tabIds, required this.select, required super.child});
+  const ShellNavigator({
+    super.key,
+    required this.tabIds,
+    required this.select,
+    this.activityFocus,
+    required super.child,
+  });
+
+  /// The My activity inner tab to show, set when a notification is tapped.
+  final ValueListenable<String?>? activityFocus;
 
   /// The shell's tabs, in order.
   final List<String> tabIds;

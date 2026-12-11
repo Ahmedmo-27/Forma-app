@@ -6,6 +6,7 @@ import 'package:forma_member/l10n/l10n.dart';
 import 'package:forma_member/models/app_config.dart';
 import 'package:forma_member/models/member_actions.dart';
 import 'package:forma_member/models/member_profile.dart';
+import 'package:forma_member/models/occupancy.dart';
 import 'package:forma_member/screens/home_tab.dart';
 import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
@@ -15,9 +16,10 @@ import 'package:forma_member/theme/tenant_theme.dart';
 import 'package:forma_member/ui/ui.dart';
 
 class _FakeSession extends SessionController {
-  _FakeSession({this.failProfile = false, this.bookings});
+  _FakeSession({this.failProfile = false, this.bookings, this.busyness});
   final bool failProfile;
   final MyBookings? bookings;
+  final GymOccupancy? busyness;
   int profileCalls = 0;
 
   @override
@@ -29,6 +31,9 @@ class _FakeSession extends SessionController {
 
   @override
   Future<MyBookings> myBookings() async => bookings ?? const MyBookings();
+
+  @override
+  Future<GymOccupancy> occupancy() async => busyness ?? const GymOccupancy(branches: []);
 }
 
 MemberProfile _profile() {
@@ -158,4 +163,51 @@ void main() {
     expect(find.text('60 min'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
   });
+
+  testWidgets('no busyness card when the gym has not switched it on', (t) async {
+    final session = _FakeSession()
+      ..status = SessionStatus.signedIn
+      ..profile = _profile();
+    await t.pumpWidget(_app(session));
+    await t.pumpAndSettle();
+    expect(find.text('HOW BUSY IS THE GYM'), findsNothing);
+  });
+
+  for (final lang in ['en', 'ar']) {
+    testWidgets('busyness card shows the level, headcount and peak hours ($lang)', (t) async {
+      final session = _FakeSession(
+        busyness: GymOccupancy.fromJson({
+          'defaultLocationId': 'l2',
+          'branches': [
+            {'locationId': 'l1', 'name': 'Maadi', 'level': 'quiet', 'isPeakNow': false, 'today': []},
+            {
+              'locationId': 'l2', 'name': 'Nasr City', 'level': 'busy', 'count': 42, 'isPeakNow': true,
+              'currentPeak': {'start': '17:00', 'end': '21:00'},
+              'today': [{'start': '17:00', 'end': '21:00'}],
+            },
+          ],
+        }),
+      )
+        ..status = SessionStatus.signedIn
+        ..profile = _profile();
+      await t.pumpWidget(_app(session, lang: lang));
+      await t.pumpAndSettle();
+
+      final l10n = AppLocalizations.of(t.element(find.byType(HomeTab)));
+      expect(find.text(l10n.gymBusynessTitle.toUpperCase()), findsOneWidget);
+      expect(find.text(l10n.busyBusy), findsOneWidget);
+      expect(find.text(l10n.busyNowWithCount(42)), findsOneWidget);
+      expect(find.text(l10n.peakNowChip), findsOneWidget);
+      expect(find.text('Nasr City'), findsWidgets);
+
+      // Switching branch shows that branch's level; it has no headcount.
+      await t.tap(find.byIcon(Icons.expand_more));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Maadi').last);
+      await t.pumpAndSettle();
+      expect(find.text(l10n.busyQuiet), findsOneWidget);
+      expect(find.text(l10n.busyNowHint), findsOneWidget);
+      expect(find.text(l10n.noPeakToday), findsOneWidget);
+    });
+  }
 }

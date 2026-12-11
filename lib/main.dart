@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -15,6 +17,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final session = SessionController();
   runApp(FormaMemberApp(session: session));
+  // Push starts alongside; it never holds up sign-in (register() waits for it).
+  unawaited(session.push.init());
   await session.restore();
 }
 

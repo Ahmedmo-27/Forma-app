@@ -345,6 +345,40 @@
     }
   },
   "classFull": "Full",
+  "joinWaitlist": "Join waitlist",
+  "leaveWaitlist": "Leave waitlist",
+  "waitlistPosition": "#{position} on waitlist",
+  "@waitlistPosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "waitlistWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
+  "@waitlistWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "claimSpot": "Claim spot",
+  "spotHeldFor": "Held for you · {time}",
+  "@spotHeldFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "waitlistJoinTitle": "Join the waitlist?",
+  "waitlistJoinBody": "If a spot opens, we hold it for you for a short time and send you a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.",
+  "waitlistJoined": "You're on the waitlist",
+  "waitlistLeft": "You left the waitlist",
+  "waitlistLeaveConfirm": "Leave the waitlist?",
+  "waitlistLeaveHeldBody": "The spot held for you goes to the next person in line.",
+  "spotClaimed": "Spot claimed. You're booked.",
   "dropInPrice": "Drop-in {amount} EGP",
   "@dropInPrice": {
     "placeholders": {
@@ -681,10 +715,22 @@
   "statSessionsLeft": "Sessions left",
   "statDaysLeft": "Days left",
   "endsOn": "Ends {date}",
-  "@endsOn": {"placeholders": {"date": {"type": "String"}}},
+  "@endsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "nextClass": "Next class",
   "minutesShort": "{minutes} min",
-  "@minutesShort": {"placeholders": {"minutes": {"type": "int"}}},
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "qrFullScreen": "Show the QR code full screen",
   "homeLoadFailed": "Could not load your membership.",
   "currencyEgp": "EGP",
@@ -694,7 +740,13 @@
   "giftLabel": "Gift",
   "packageDetails": "Details",
   "moreCount": "+{count} more",
-  "@moreCount": {"placeholders": {"count": {"type": "int"}}},
+  "@moreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noClassesThisDay": "No classes on this day.",
   "stepPlaced": "Placed",
   "stepPay": "Pay",
@@ -713,11 +765,245 @@
   "shopAllPackages": "All packages",
   "shopOtherCategory": "Other packages",
   "shopPackagesCount": "{count, plural, =1{1 package} other{{count} packages}}",
-  "@shopPackagesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@shopPackagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shopFrom": "From",
   "shopSearchHint": "Search packages",
   "shopNoMatches": "No packages match your search.",
   "shopLoadMoreFailed": "Couldn't load more packages.",
   "shopShowingCount": "Showing {shown} of {total}",
-  "@shopShowingCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}}
+  "@shopShowingCount": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "coachingTab": "Coaching",
+  "coachingToday": "Today",
+  "coachingMyPlan": "My plan",
+  "coachingProgress": "Progress",
+  "coachingWorkout": "Workout",
+  "coachingMeals": "Meals",
+  "coachingRestDay": "Rest day",
+  "coachingRestDayHint": "No workout is scheduled for this day. Rest, or pick a day to train.",
+  "coachingPickDay": "Train anyway",
+  "coachingNoPlan": "Your coach hasn't shared a plan with you yet.",
+  "coachingPlanHidden": "Your coach has paused this plan for now.",
+  "coachingPtExpired": "Your PT period ended, so your plan is paused. Renew at reception to carry on.",
+  "coachingSetsDone": "Sets done",
+  "coachingMealsDone": "Meals done",
+  "coachingSetLabel": "Set {n}",
+  "@coachingSetLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "coachingWarmup": "Warm-up",
+  "coachingReps": "Reps",
+  "coachingKg": "kg",
+  "coachingRestSeconds": "Rest {seconds}s",
+  "@coachingRestSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "coachingTempo": "Tempo {tempo}",
+  "@coachingTempo": {
+    "placeholders": {
+      "tempo": {
+        "type": "String"
+      }
+    }
+  },
+  "coachingRestTimer": "Rest",
+  "coachingSkip": "Skip",
+  "coachingWorkoutDone": "Workout complete. Well done!",
+  "coachingMarkSet": "Set {n} done",
+  "@coachingMarkSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "coachingKcal": "kcal",
+  "coachingProtein": "Protein",
+  "coachingCarbs": "Carbs",
+  "coachingFat": "Fat",
+  "coachingAteMeal": "Ate this meal",
+  "coachingOr": "or {name}",
+  "@coachingOr": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coachingSavedOffline": "Saved on your phone. It will sync when you're back online.",
+  "coachingOfflineData": "You're offline. Showing what's saved on your phone.",
+  "coachingPlanUpdated": "Your coach updated your plan. Loading the new one.",
+  "coachingTooOld": "Ticks can only be changed for the last 7 days.",
+  "coachingWorkoutPlan": "Workout plan",
+  "coachingMealPlan": "Meal plan",
+  "coachingDailyTargets": "Daily targets",
+  "coachingAnyDay": "Any day",
+  "coachingPreviousDay": "Previous day",
+  "coachingNextDay": "Next day",
+  "coachingBackToToday": "Back to today",
+  "coachingStreak": "Day streak",
+  "coachingActiveDays": "Active days",
+  "coachingLast30Days": "Last 30 days",
+  "coachingMeasurements": "Measurements",
+  "coachingAddMeasurement": "Add measurement",
+  "coachingNoMeasurements": "No measurements yet. Add your weight or an InBody result.",
+  "coachingWeight": "Weight",
+  "coachingBodyFat": "Body fat",
+  "coachingMuscle": "Muscle",
+  "coachingWeightKgLabel": "Weight (kg)",
+  "coachingMuscleKgLabel": "Skeletal muscle mass (kg)",
+  "coachingFatMassKgLabel": "Body fat mass (kg)",
+  "coachingBodyFatPctLabel": "Body fat (%)",
+  "coachingBmiLabel": "BMI",
+  "coachingVisceralLabel": "Visceral fat level",
+  "coachingBmrLabel": "BMR (kcal)",
+  "coachingWaterLabel": "Body water (L)",
+  "coachingInbodyScoreLabel": "InBody score",
+  "coachingNotesLabel": "Notes",
+  "coachingMeasuredOn": "Date",
+  "coachingMoreFields": "More InBody results",
+  "coachingWeightRequired": "Enter your weight",
+  "coachingNumberRange": "Enter a number from {min} to {max}",
+  "@coachingNumberRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "coachingSave": "Save",
+  "coachingMeasurementSaved": "Saved. Your coach can see it now.",
+  "coachingDelete": "Delete",
+  "coachingDeleteTitle": "Delete this entry?",
+  "coachingDeleteBody": "Entries you added can be deleted for 24 hours.",
+  "coachingDeleted": "Entry deleted",
+  "coachingAddedByGym": "Added by your gym",
+  "coachingCoachComment": "Coach: {comment}",
+  "@coachingCoachComment": {
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "coachingSinceStart": "Since your first entry",
+  "coachingWeightTrend": "Weight trend",
+  "coachingHomeCardTitle": "Today's plan",
+  "coachingHomeCardBody": "Your workout and meals from your coach.",
+  "coachingOpenPlan": "Open my plan",
+  "coachingExerciseCount": "{count, plural, =1{1 exercise} other{{count} exercises}}",
+  "@coachingExerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coachingScanTitle": "Scan your InBody printout",
+  "coachingScanBody": "Take a photo or pick the PDF. We fill in the numbers, then you check them.",
+  "coachingScanCamera": "Take photo",
+  "coachingScanGallery": "Choose photo",
+  "coachingScanPdf": "Choose PDF",
+  "coachingScanAgain": "Scan again",
+  "coachingScanning": "Reading your printout…",
+  "coachingScanReview": "Check every number against your printout before saving. The reader can make mistakes.",
+  "coachingScanReadField": "Read from your printout. Check it.",
+  "coachingScanDroppedField": "Couldn't read this clearly. Type it from the printout.",
+  "coachingScanConfirm": "I checked these numbers against my printout",
+  "coachingScanConfirmRequired": "Tick the box once you've checked the numbers.",
+  "coachingScanAttachFailed": "Saved, but the printout couldn't be attached.",
+  "coachingScanPrintout": "Your printout",
+  "coachingProteinLabel": "Protein (kg)",
+  "coachingMineralLabel": "Minerals (kg)",
+  "coachingScanUnsureField": "Check this one carefully: it was hard to read.",
+  "privacyAndData": "Privacy and data",
+  "privacyPolicy": "Privacy policy",
+  "deleteAccount": "Delete account",
+  "deleteAccountIntro": "This deletes your account in the app. You will be signed out on every phone.",
+  "deleteAccountRemoves": "Removed now: your app login and password, and the phones registered for notifications.",
+  "deleteAccountGymKeeps": "Your gym keeps its own records of your membership, subscriptions, payments and attendance. To have those erased, ask your gym.",
+  "deleteAccountComeBack": "To use the app again later, ask your gym for a new login.",
+  "deleteAccountPasswordHelper": "Enter your password to confirm it is you.",
+  "deleteAccountQuestion": "Delete your account?",
+  "deleteAccountConfirmBody": "You will be signed out and cannot sign in with this username and password again. This cannot be undone.",
+  "accountDeletedNotice": "Your account was deleted.",
+  "cardChoiceTitle": "What are you checking in for?",
+  "cardChoiceBody": "You tapped your card. Choose one.",
+  "cardChoiceBodyAt": "You tapped your card at {branch}. Choose one.",
+  "cardChoiceClass": "Booked class",
+  "cardChoicePt": "Personal training session",
+  "cardChoiceOpenGym": "Open gym",
+  "cardChoiceDone": "You're checked in.",
+  "cardChoiceExpired": "This check-in timed out. Ask the front desk to check you in.",
+  "cardChoiceLater": "Not now",
+  "@cardChoiceBodyAt": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "gymBusynessTitle": "How busy is the gym",
+  "peakHoursTitle": "Peak hours",
+  "busyQuiet": "Quiet",
+  "busyModerate": "Moderate",
+  "busyBusy": "Busy",
+  "busyPacked": "Packed",
+  "busyNowHint": "Right now, based on check-ins",
+  "busyNowWithCount": "{count, plural, =1{1 member in now} other{{count} members in now}}",
+  "@busyNowWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peakNowChip": "Peak",
+  "peakUntil": "Peak hours until {time}",
+  "@peakUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "peakToday": "Peak today {start} – {end}",
+  "@peakToday": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "peakOverToday": "Peak hours are over for today",
+  "noPeakToday": "No peak hours today",
+  "chooseBranch": "Choose branch"
 }

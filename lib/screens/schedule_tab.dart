@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
@@ -15,7 +17,8 @@ import 'card_pay_screen.dart';
 /// Upcoming classes for the next days: a day strip, then that day's classes. With the
 /// booking module on, each class has a Book (or Cancel booking) button; the
 /// server says whether it is included in the package or a drop-in, paid at the
-/// gym or by card in the app.
+/// gym or by card in the app. A full class offers its waitlist: the member's
+/// place in line, and when a seat opens for them, a countdown and Claim spot.
 class ScheduleTab extends StatefulWidget {
   const ScheduleTab({super.key});
 
@@ -76,6 +79,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
         l10n.bookingDropInBodyNoPrice,
       if (!card) l10n.cancelUntil(config.cancelCutoffHours),
     ].join('\n\n');
+    final held = slot.hasHeldSpot;
     final ok = await confirmAction(
       context,
       title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
@@ -94,7 +98,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
         await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => CardPayScreen(order: order)));
         return;
       }
-      if (mounted) showActionSnack(context, l10n.bookingDone);
+      if (mounted) showActionSnack(context, held ? l10n.spotClaimed : l10n.bookingDone);
     } catch (e) {
       if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     } finally {
@@ -118,6 +122,54 @@ class _ScheduleTabState extends State<ScheduleTab> {
     try {
       await session.cancelBooking(slot.bookingId!);
       if (mounted) showActionSnack(context, l10n.bookingCancelled);
+    } catch (e) {
+      if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
+    } finally {
+      if (mounted) setState(() => _busySlotId = null);
+      await _load();
+    }
+  }
+
+  Future<void> _joinWaitlist(ScheduleSlot slot) async {
+    final l10n = context.l10n;
+    final session = SessionScope.read(context);
+    final ok = await confirmAction(
+      context,
+      title: '${l10n.waitlistJoinTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
+      body: l10n.waitlistJoinBody,
+      confirmLabel: l10n.joinWaitlist,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busySlotId = slot.id);
+    try {
+      await session.joinWaitlist(slot.id);
+      if (mounted) showActionSnack(context, l10n.waitlistJoined);
+    } catch (e) {
+      if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
+    } finally {
+      if (mounted) setState(() => _busySlotId = null);
+      await _load();
+    }
+  }
+
+  Future<void> _leaveWaitlist(ScheduleSlot slot) async {
+    final l10n = context.l10n;
+    final session = SessionScope.read(context);
+    final ok = await confirmAction(
+      context,
+      title: l10n.waitlistLeaveConfirm,
+      body: [
+        '${slot.name} · ${AppDates.dateTime(context, slot.startAt)}',
+        if (slot.hasHeldSpot) l10n.waitlistLeaveHeldBody,
+      ].join('\n\n'),
+      confirmLabel: l10n.leaveWaitlist,
+      cancelLabel: l10n.keepIt,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busySlotId = slot.id);
+    try {
+      await session.leaveWaitlist(slot.id);
+      if (mounted) showActionSnack(context, l10n.waitlistLeft);
     } catch (e) {
       if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     } finally {
@@ -214,6 +266,10 @@ class _ScheduleTabState extends State<ScheduleTab> {
                     busy: _busySlotId == slot.id,
                     onBook: () => _book(slot),
                     onCancel: () => _cancel(slot),
+                    onJoinWaitlist: () => _joinWaitlist(slot),
+                    onLeaveWaitlist: () => _leaveWaitlist(slot),
+                    // The hold ran out: the server has moved the seat on.
+                    onHoldExpired: _load,
                   ),
                 ),
           ],
@@ -290,13 +346,26 @@ class _DayStrip extends StatelessWidget {
 }
 
 /// One class: time in numerals, name and coach, seats or price, then the
-/// action (Book) or the state (Booked, You're in, Full).
+/// action (Book, Join waitlist, Claim spot) or the state (Booked, You're in,
+/// place on the waitlist, Full).
 class ClassSlotRow extends StatelessWidget {
-  const ClassSlotRow({super.key, required this.slot, this.busy = false, required this.onBook, required this.onCancel});
+  const ClassSlotRow({
+    super.key,
+    required this.slot,
+    this.busy = false,
+    required this.onBook,
+    required this.onCancel,
+    this.onJoinWaitlist,
+    this.onLeaveWaitlist,
+    this.onHoldExpired,
+  });
   final ScheduleSlot slot;
   final bool busy;
   final VoidCallback onBook;
   final VoidCallback onCancel;
+  final VoidCallback? onJoinWaitlist;
+  final VoidCallback? onLeaveWaitlist;
+  final VoidCallback? onHoldExpired;
 
   @override
   Widget build(BuildContext context) {
@@ -310,12 +379,19 @@ class ClassSlotRow extends StatelessWidget {
     ].join(' · ');
     final terms = [
       if (!slot.isBooked && !slot.mine && !slot.isFull) l10n.seatsLeft(slot.seatsLeft),
+      if (slot.isFull && !slot.isBooked && !slot.mine && slot.waitlistCount > 0) l10n.waitlistWaiting(slot.waitlistCount),
       if (slot.bookable == 'package')
         l10n.inYourPackage
       else if (slot.dropInPrice != null && !slot.isBooked)
         l10n.dropInPrice(formatAmount(slot.dropInPrice!)),
     ].join(' · ');
-    final dimmed = slot.isFull && !slot.isBooked && !slot.mine;
+    final onWaitlist = slot.isWaiting || slot.hasHeldSpot;
+    final dimmed = slot.isFull && !slot.isBooked && !slot.mine && !onWaitlist && !slot.waitlistJoinable;
+    final leaveButton = TextButton(
+      onPressed: onLeaveWaitlist,
+      style: TextButton.styleFrom(foregroundColor: r.muted, minimumSize: const Size(48, 48)),
+      child: Text(l10n.leaveWaitlist, textAlign: TextAlign.end),
+    );
 
     final Widget trailing;
     if (busy) {
@@ -340,6 +416,27 @@ class ClassSlotRow extends StatelessWidget {
       );
     } else if (slot.mine) {
       trailing = StatusChip(label: l10n.youreIn, tone: Tone.success, icon: Icons.check);
+    } else if (slot.hasHeldSpot) {
+      trailing = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            onPressed: slot.bookable != null ? onBook : null,
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+            child: Text(l10n.claimSpot, textAlign: TextAlign.center),
+          ),
+          leaveButton,
+        ],
+      );
+    } else if (slot.isWaiting) {
+      trailing = leaveButton;
+    } else if (slot.isFull && slot.waitlistJoinable && onJoinWaitlist != null) {
+      trailing = OutlinedButton(
+        onPressed: onJoinWaitlist,
+        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
+        child: Text(l10n.joinWaitlist, textAlign: TextAlign.center),
+      );
     } else if (slot.isFull) {
       trailing = StatusChip(label: l10n.classFull);
     } else if (slot.bookable != null) {
@@ -391,6 +488,14 @@ class ClassSlotRow extends StatelessWidget {
         Text(slot.name, style: text.titleSmall),
         if (who.isNotEmpty) Text(who, style: text.bodySmall?.copyWith(color: r.muted)),
         if (terms.isNotEmpty) Text(terms, style: text.bodySmall?.copyWith(color: r.muted)),
+        // The member's waitlist state sits with the class details, where it has room to read.
+        if (slot.hasHeldSpot) ...[
+          const SizedBox(height: AppSpace.s4),
+          _HoldCountdown(until: slot.reservationExpiresAt!, onExpired: onHoldExpired),
+        ] else if (slot.isWaiting) ...[
+          const SizedBox(height: AppSpace.s4),
+          StatusChip(label: l10n.waitlistPosition(slot.waitlistPosition ?? 1), tone: Tone.warning, icon: Icons.hourglass_top),
+        ],
       ],
     );
 
@@ -419,6 +524,66 @@ class ClassSlotRow extends StatelessWidget {
                 ],
               ),
       ),
+    );
+  }
+}
+
+/// "Held for you · 12:34", ticking down each second; calls [onExpired] once at zero.
+class _HoldCountdown extends StatefulWidget {
+  const _HoldCountdown({required this.until, this.onExpired});
+  final DateTime until;
+  final VoidCallback? onExpired;
+
+  @override
+  State<_HoldCountdown> createState() => _HoldCountdownState();
+}
+
+class _HoldCountdownState extends State<_HoldCountdown> {
+  Timer? _timer;
+  bool _fired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void didUpdateWidget(covariant _HoldCountdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.until != widget.until) _fired = false;
+  }
+
+  void _tick() {
+    if (!mounted) return;
+    if (!_fired && !widget.until.isAfter(clock.now())) {
+      _fired = true;
+      widget.onExpired?.call();
+    }
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  static String _format(Duration left) {
+    final s = left.isNegative ? 0 : left.inSeconds;
+    final h = s ~/ 3600;
+    final m = (s % 3600) ~/ 60;
+    final sec = (s % 60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$sec' : '$m:$sec';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left = widget.until.difference(clock.now());
+    return StatusChip(
+      label: context.l10n.spotHeldFor(_format(left)),
+      tone: Tone.success,
+      icon: Icons.timer_outlined,
     );
   }
 }

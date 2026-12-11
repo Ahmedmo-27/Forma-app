@@ -2,8 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/api_client.dart';
 import '../l10n/l10n.dart';
 import '../models/catalog.dart';
+import '../models/member_actions.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../ui/ui.dart';
@@ -16,6 +18,10 @@ String _newKey() {
   final r = Random.secure();
   return List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 }
+
+/// Keys of orders whose answer never arrived, by "package|mode": the retry sends the same key, so the server
+/// returns the order it may already have made instead of refusing a second one.
+final _unansweredKeys = <String, String>{};
 
 /// Orders [pkg] with the chosen payment [mode] ("online", "instapay" or "at_gym").
 ///
@@ -46,7 +52,16 @@ Future<bool> orderPackage(BuildContext context, CatalogPackage pkg, String mode,
   }
   onBusy?.call(true);
   try {
-    final order = await session.orderPackage(pkg.id, idempotencyKey: _newKey(), paymentMode: mode);
+    final slot = '${pkg.id}|$mode';
+    final key = _unansweredKeys[slot] ??= _newKey();
+    final MyOrder order;
+    try {
+      order = await session.orderPackage(pkg.id, idempotencyKey: key, paymentMode: mode);
+    } on ApiException catch (e) {
+      if (e.statusCode != 0) _unansweredKeys.remove(slot); // the server answered: nothing to replay
+      rethrow;
+    }
+    _unansweredKeys.remove(slot);
     onBusy?.call(false);
     if (!context.mounted) return true;
     if (instapay) {

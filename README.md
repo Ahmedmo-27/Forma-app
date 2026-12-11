@@ -39,12 +39,12 @@ sign-in screen; the app then switches to their gym's logo and color palette.
 
 ## Screens
 
-| Tab | Data |
-| --- | --- |
-| Home | Check-in QR code (member ID, what reception scans), current package, PT balance, freeze / suspension notices |
-| Packages | All packages with status, dates, sessions, credits, freeze and invitation allowance |
-| Check-ins | Attendance history, paged |
-| Account | Member details, change password, sign out |
+The bottom-bar tabs depend on the person (member or guest) and the modules the gym
+turned on; `shellTabsFor` in `lib/screens/home_shell.dart` is the source of truth.
+In short: Home (check-in QR, current package), Shop and Schedule (catalog module),
+Coaching, My activity (packages, check-ins, bookings, orders, requests) and Account.
+Packages are paid at reception, by InstaPay screenshot, or by card on the gym's
+Paymob page. Push notifications go through Firebase (`lib/core/push_service.dart`).
 
 First sign-in with the gym-issued password goes straight to **Change password**
 (`mustChangePassword`), like the web portal.

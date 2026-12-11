@@ -19,7 +19,7 @@ import 'support/demo_session.dart';
 /// App-walkthrough screenshots in the default Forma palette, light and dark,
 /// at iPhone resolution (1170×2532). Off by default; write them with:
 ///   $env:WALKTHROUGH=1; flutter test test/walkthrough_capture_test.dart --update-goldens
-/// Output: walkthrough/<nn>_<screen>_<light|dark>.png
+/// Output: `walkthrough/<nn>_<screen>_<light|dark>.png`
 void main() {
   final on = Platform.environment['WALKTHROUGH'] == '1';
 

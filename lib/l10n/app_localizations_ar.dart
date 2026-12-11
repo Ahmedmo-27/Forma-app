@@ -505,6 +505,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classFull => 'مكتمل';
 
   @override
+  String get joinWaitlist => 'انضم لقائمة الانتظار';
+
+  @override
+  String get leaveWaitlist => 'اترك قائمة الانتظار';
+
+  @override
+  String waitlistPosition(int position) {
+    return 'رقم $position في قائمة الانتظار';
+  }
+
+  @override
+  String waitlistWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخصًا في الانتظار',
+      few: '$count أشخاص في الانتظار',
+      two: 'شخصان في الانتظار',
+      one: 'شخص واحد في الانتظار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get claimSpot => 'احجز المكان';
+
+  @override
+  String spotHeldFor(String time) {
+    return 'محجوز لك · $time';
+  }
+
+  @override
+  String get waitlistJoinTitle => 'تنضم لقائمة الانتظار؟';
+
+  @override
+  String get waitlistJoinBody =>
+      'لو فرغ مكان، نحجزه لك لوقت قصير ونرسل لك إشعارًا. احجزه من التطبيق قبل انتهاء الحجز. قائمة الانتظار تُغلق قبل الحصة بساعة.';
+
+  @override
+  String get waitlistJoined => 'أنت في قائمة الانتظار';
+
+  @override
+  String get waitlistLeft => 'خرجت من قائمة الانتظار';
+
+  @override
+  String get waitlistLeaveConfirm => 'تترك قائمة الانتظار؟';
+
+  @override
+  String get waitlistLeaveHeldBody =>
+      'المكان المحجوز لك سيذهب للشخص التالي في الانتظار.';
+
+  @override
+  String get spotClaimed => 'تم حجز المكان. أنت مسجل في الحصة.';
+
+  @override
   String dropInPrice(String amount) {
     return 'زيارة واحدة $amount EGP';
   }
@@ -1172,4 +1227,447 @@ class AppLocalizationsAr extends AppLocalizations {
   String shopShowingCount(int shown, int total) {
     return 'عرض $shown من $total';
   }
+
+  @override
+  String get coachingTab => 'التدريب';
+
+  @override
+  String get coachingToday => 'النهارده';
+
+  @override
+  String get coachingMyPlan => 'خطتي';
+
+  @override
+  String get coachingProgress => 'التقدّم';
+
+  @override
+  String get coachingWorkout => 'التمرين';
+
+  @override
+  String get coachingMeals => 'الوجبات';
+
+  @override
+  String get coachingRestDay => 'يوم راحة';
+
+  @override
+  String get coachingRestDayHint =>
+      'مفيش تمرين متحدد لليوم ده. ارتاح، أو اختار يوم تتمرّن فيه.';
+
+  @override
+  String get coachingPickDay => 'اتمرّن برضه';
+
+  @override
+  String get coachingNoPlan => 'الكوتش لسه ماشاركش معاك خطة.';
+
+  @override
+  String get coachingPlanHidden => 'الكوتش موقّف الخطة دي دلوقتي.';
+
+  @override
+  String get coachingPtExpired =>
+      'فترة التدريب الشخصي خلصت، فالخطة اتوقفت. جدّد عند الاستقبال عشان تكمّل.';
+
+  @override
+  String get coachingSetsDone => 'مجموعات خلصت';
+
+  @override
+  String get coachingMealsDone => 'وجبات خلصت';
+
+  @override
+  String coachingSetLabel(int n) {
+    return 'مجموعة $n';
+  }
+
+  @override
+  String get coachingWarmup => 'إحماء';
+
+  @override
+  String get coachingReps => 'عدّات';
+
+  @override
+  String get coachingKg => 'كجم';
+
+  @override
+  String coachingRestSeconds(int seconds) {
+    return 'راحة $seconds ث';
+  }
+
+  @override
+  String coachingTempo(String tempo) {
+    return 'الإيقاع $tempo';
+  }
+
+  @override
+  String get coachingRestTimer => 'راحة';
+
+  @override
+  String get coachingSkip => 'تخطّي';
+
+  @override
+  String get coachingWorkoutDone => 'التمرين خلص. عاش!';
+
+  @override
+  String coachingMarkSet(int n) {
+    return 'المجموعة $n خلصت';
+  }
+
+  @override
+  String get coachingKcal => 'سعرة';
+
+  @override
+  String get coachingProtein => 'بروتين';
+
+  @override
+  String get coachingCarbs => 'كربوهيدرات';
+
+  @override
+  String get coachingFat => 'دهون';
+
+  @override
+  String get coachingAteMeal => 'أكلت الوجبة دي';
+
+  @override
+  String coachingOr(String name) {
+    return 'أو $name';
+  }
+
+  @override
+  String get coachingSavedOffline =>
+      'اتحفظ على موبايلك، وهيتبعت أول ما النت يرجع.';
+
+  @override
+  String get coachingOfflineData => 'إنت أوفلاين. ده اللي متسجّل على موبايلك.';
+
+  @override
+  String get coachingPlanUpdated => 'الكوتش حدّث خطتك. بنحمّل الجديدة.';
+
+  @override
+  String get coachingTooOld => 'تقدر تعدّل العلامات لآخر 7 أيام بس.';
+
+  @override
+  String get coachingWorkoutPlan => 'خطة التمرين';
+
+  @override
+  String get coachingMealPlan => 'خطة الأكل';
+
+  @override
+  String get coachingDailyTargets => 'الأهداف اليومية';
+
+  @override
+  String get coachingAnyDay => 'أي يوم';
+
+  @override
+  String get coachingPreviousDay => 'اليوم اللي فات';
+
+  @override
+  String get coachingNextDay => 'اليوم اللي جاي';
+
+  @override
+  String get coachingBackToToday => 'ارجع للنهارده';
+
+  @override
+  String get coachingStreak => 'أيام ورا بعض';
+
+  @override
+  String get coachingActiveDays => 'أيام نشاط';
+
+  @override
+  String get coachingLast30Days => 'آخر 30 يوم';
+
+  @override
+  String get coachingMeasurements => 'القياسات';
+
+  @override
+  String get coachingAddMeasurement => 'ضيف قياس';
+
+  @override
+  String get coachingNoMeasurements =>
+      'مفيش قياسات لسه. ضيف وزنك أو نتيجة InBody.';
+
+  @override
+  String get coachingWeight => 'الوزن';
+
+  @override
+  String get coachingBodyFat => 'نسبة الدهون';
+
+  @override
+  String get coachingMuscle => 'العضل';
+
+  @override
+  String get coachingWeightKgLabel => 'الوزن (كجم)';
+
+  @override
+  String get coachingMuscleKgLabel => 'الكتلة العضلية (كجم)';
+
+  @override
+  String get coachingFatMassKgLabel => 'كتلة الدهون (كجم)';
+
+  @override
+  String get coachingBodyFatPctLabel => 'نسبة الدهون (%)';
+
+  @override
+  String get coachingBmiLabel => 'مؤشر كتلة الجسم';
+
+  @override
+  String get coachingVisceralLabel => 'مستوى الدهون الحشوية';
+
+  @override
+  String get coachingBmrLabel => 'معدل الحرق الأساسي (سعرة)';
+
+  @override
+  String get coachingWaterLabel => 'مياه الجسم (لتر)';
+
+  @override
+  String get coachingInbodyScoreLabel => 'درجة InBody';
+
+  @override
+  String get coachingNotesLabel => 'ملاحظات';
+
+  @override
+  String get coachingMeasuredOn => 'التاريخ';
+
+  @override
+  String get coachingMoreFields => 'نتايج InBody تانية';
+
+  @override
+  String get coachingWeightRequired => 'اكتب وزنك';
+
+  @override
+  String coachingNumberRange(String min, String max) {
+    return 'اكتب رقم من $min لـ $max';
+  }
+
+  @override
+  String get coachingSave => 'حفظ';
+
+  @override
+  String get coachingMeasurementSaved => 'اتحفظ. الكوتش يقدر يشوفه دلوقتي.';
+
+  @override
+  String get coachingDelete => 'مسح';
+
+  @override
+  String get coachingDeleteTitle => 'تمسح القياس ده؟';
+
+  @override
+  String get coachingDeleteBody =>
+      'القياسات اللي ضفتها تقدر تمسحها خلال 24 ساعة.';
+
+  @override
+  String get coachingDeleted => 'القياس اتمسح';
+
+  @override
+  String get coachingAddedByGym => 'اتضاف من الجيم';
+
+  @override
+  String coachingCoachComment(String comment) {
+    return 'الكوتش: $comment';
+  }
+
+  @override
+  String get coachingSinceStart => 'من أول قياس';
+
+  @override
+  String get coachingWeightTrend => 'تطوّر الوزن';
+
+  @override
+  String get coachingHomeCardTitle => 'خطة النهارده';
+
+  @override
+  String get coachingHomeCardBody => 'تمرينك ووجباتك من الكوتش.';
+
+  @override
+  String get coachingOpenPlan => 'افتح خطتي';
+
+  @override
+  String coachingExerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تمرين',
+      few: '$count تمارين',
+      two: 'تمرينين',
+      one: 'تمرين واحد',
+      zero: 'مفيش تمارين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachingScanTitle => 'امسح ورقة InBody';
+
+  @override
+  String get coachingScanBody =>
+      'صوّر الورقة أو اختر ملف PDF. نملأ الأرقام، ثم تراجعها أنت.';
+
+  @override
+  String get coachingScanCamera => 'التقط صورة';
+
+  @override
+  String get coachingScanGallery => 'اختر صورة';
+
+  @override
+  String get coachingScanPdf => 'اختر PDF';
+
+  @override
+  String get coachingScanAgain => 'امسح مرة أخرى';
+
+  @override
+  String get coachingScanning => 'نقرأ الورقة…';
+
+  @override
+  String get coachingScanReview =>
+      'راجع كل رقم مع الورقة قبل الحفظ. القراءة قد تخطئ.';
+
+  @override
+  String get coachingScanReadField => 'مقروء من الورقة. راجعه.';
+
+  @override
+  String get coachingScanDroppedField => 'لم نقرأ هذا بوضوح. اكتبه من الورقة.';
+
+  @override
+  String get coachingScanConfirm => 'راجعت هذه الأرقام مع الورقة';
+
+  @override
+  String get coachingScanConfirmRequired => 'ضع علامة بعد مراجعة الأرقام.';
+
+  @override
+  String get coachingScanAttachFailed =>
+      'تم الحفظ، لكن لم نتمكن من إرفاق الورقة.';
+
+  @override
+  String get coachingScanPrintout => 'ورقتك';
+
+  @override
+  String get coachingProteinLabel => 'البروتين (كجم)';
+
+  @override
+  String get coachingMineralLabel => 'المعادن (كجم)';
+
+  @override
+  String get coachingScanUnsureField => 'راجع هذا جيدًا: كانت قراءته صعبة.';
+
+  @override
+  String get privacyAndData => 'الخصوصية والبيانات';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountIntro =>
+      'سيتم حذف حسابك في التطبيق وتسجيل خروجك من كل الهواتف.';
+
+  @override
+  String get deleteAccountRemoves =>
+      'يُحذف الآن: اسم الدخول وكلمة المرور، والهواتف المسجّلة لاستقبال الإشعارات.';
+
+  @override
+  String get deleteAccountGymKeeps =>
+      'يحتفظ الجيم بسجلاته الخاصة بعضويتك واشتراكاتك ومدفوعاتك وحضورك. لمسحها، تواصل مع الجيم.';
+
+  @override
+  String get deleteAccountComeBack =>
+      'لاستخدام التطبيق مرة أخرى لاحقًا، اطلب من الجيم بيانات دخول جديدة.';
+
+  @override
+  String get deleteAccountPasswordHelper => 'أدخل كلمة المرور لتأكيد هويتك.';
+
+  @override
+  String get deleteAccountQuestion => 'حذف حسابك؟';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'سيتم تسجيل خروجك ولن تتمكن من الدخول بنفس اسم المستخدم وكلمة المرور مرة أخرى. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get accountDeletedNotice => 'تم حذف حسابك.';
+
+  @override
+  String get cardChoiceTitle => 'بتسجل دخول لإيه؟';
+
+  @override
+  String get cardChoiceBody => 'استخدمت كارتك. اختار واحد.';
+
+  @override
+  String cardChoiceBodyAt(String branch) {
+    return 'استخدمت كارتك في $branch. اختار واحد.';
+  }
+
+  @override
+  String get cardChoiceClass => 'حصة محجوزة';
+
+  @override
+  String get cardChoicePt => 'جلسة تدريب شخصي';
+
+  @override
+  String get cardChoiceOpenGym => 'جيم مفتوح';
+
+  @override
+  String get cardChoiceDone => 'تم تسجيل دخولك.';
+
+  @override
+  String get cardChoiceExpired => 'الوقت خلص. اطلب من الاستقبال يسجل دخولك.';
+
+  @override
+  String get cardChoiceLater => 'مش دلوقتي';
+
+  @override
+  String get gymBusynessTitle => 'زحام الجيم الآن';
+
+  @override
+  String get peakHoursTitle => 'أوقات الذروة';
+
+  @override
+  String get busyQuiet => 'هادئ';
+
+  @override
+  String get busyModerate => 'متوسط';
+
+  @override
+  String get busyBusy => 'مزدحم';
+
+  @override
+  String get busyPacked => 'مزدحم جدًا';
+
+  @override
+  String get busyNowHint => 'الآن، حسب تسجيلات الدخول';
+
+  @override
+  String busyNowWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو موجود الآن',
+      many: '$count عضوًا موجودون الآن',
+      few: '$count أعضاء موجودون الآن',
+      two: 'عضوان موجودان الآن',
+      one: 'عضو واحد موجود الآن',
+      zero: 'لا يوجد أعضاء الآن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peakNowChip => 'ذروة';
+
+  @override
+  String peakUntil(String time) {
+    return 'وقت الذروة حتى $time';
+  }
+
+  @override
+  String peakToday(String start, String end) {
+    return 'الذروة اليوم $start – $end';
+  }
+
+  @override
+  String get peakOverToday => 'انتهت أوقات الذروة اليوم';
+
+  @override
+  String get noPeakToday => 'لا توجد أوقات ذروة اليوم';
+
+  @override
+  String get chooseBranch => 'اختر الفرع';
 }

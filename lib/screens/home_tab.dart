@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -5,15 +7,18 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../l10n/l10n.dart';
 import '../models/member_actions.dart';
 import '../models/member_profile.dart';
+import '../models/occupancy.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 import '../widgets/action_feedback.dart';
+import '../widgets/gym_busyness_card.dart';
+import 'coaching/coaching_screen.dart';
 
 /// Greeting, the brand block (current package scoreboard + check-in pass),
-/// the next booked class and the PT balance.
+/// how busy the gym is, the next booked class and the PT balance.
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
 
@@ -25,6 +30,9 @@ class _HomeTabState extends State<HomeTab> {
   String? _error;
   MyBooking? _nextClass;
   bool _bookingsLoaded = false;
+  GymOccupancy? _occupancy;
+  String? _occupancyBranch;
+  Timer? _occupancyTimer;
 
   @override
   void didChangeDependencies() {
@@ -32,7 +40,25 @@ class _HomeTabState extends State<HomeTab> {
     if (!_bookingsLoaded) {
       _bookingsLoaded = true;
       _loadNextClass();
+      _loadOccupancy();
+      // Busyness changes through the day; keep it fresh while Home is open.
+      _occupancyTimer = Timer.periodic(const Duration(minutes: 2), (_) => _loadOccupancy());
     }
+  }
+
+  @override
+  void dispose() {
+    _occupancyTimer?.cancel();
+    super.dispose();
+  }
+
+  /// How busy the gym is. A gym that has not switched it on lists no branches,
+  /// which hides the card; a failed refresh keeps the last answer.
+  Future<void> _loadOccupancy() async {
+    try {
+      final data = await SessionScope.read(context).occupancy();
+      if (mounted) setState(() => _occupancy = data);
+    } catch (_) {}
   }
 
   bool get _bookingOn {
@@ -58,7 +84,7 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _refresh() async {
     try {
-      await Future.wait([SessionScope.read(context).refreshProfile(), _loadNextClass()]);
+      await Future.wait([SessionScope.read(context).refreshProfile(), _loadNextClass(), _loadOccupancy()]);
       if (mounted) setState(() => _error = null);
     } catch (e) {
       if (mounted) setState(() => _error = actionErrorText(context, e));
@@ -97,6 +123,18 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: AppSpace.gapSection),
             ..._alerts(profile.member),
             _BrandBlock(member: profile.member, subscription: profile.currentSubscription),
+            if (_occupancy?.branch(_occupancyBranch) case final b? when !b.isEmpty) ...[
+              SectionHeader(context.l10n.gymBusynessTitle),
+              GymBusynessCard(
+                occupancy: _occupancy!,
+                branchId: _occupancyBranch,
+                onBranchChanged: (id) => setState(() => _occupancyBranch = id),
+              ),
+            ],
+            if (session.appConfig.modules.coaching && !session.appConfig.isGuest) ...[
+              const SizedBox(height: AppSpace.gapSection),
+              const CoachingEntryCard(),
+            ],
             if (_nextClass != null) ...[SectionHeader(l10n.nextClass), _NextClassRow(booking: _nextClass!)],
             if (profile.member.pt != null) ...[SectionHeader(l10n.personalTraining), _PtRow(pt: profile.member.pt!)],
           ],

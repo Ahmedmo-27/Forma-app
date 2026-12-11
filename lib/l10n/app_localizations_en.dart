@@ -498,6 +498,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classFull => 'Full';
 
   @override
+  String get joinWaitlist => 'Join waitlist';
+
+  @override
+  String get leaveWaitlist => 'Leave waitlist';
+
+  @override
+  String waitlistPosition(int position) {
+    return '#$position on waitlist';
+  }
+
+  @override
+  String waitlistWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting',
+      one: '1 waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get claimSpot => 'Claim spot';
+
+  @override
+  String spotHeldFor(String time) {
+    return 'Held for you · $time';
+  }
+
+  @override
+  String get waitlistJoinTitle => 'Join the waitlist?';
+
+  @override
+  String get waitlistJoinBody =>
+      'If a spot opens, we hold it for you for a short time and send you a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.';
+
+  @override
+  String get waitlistJoined => 'You\'re on the waitlist';
+
+  @override
+  String get waitlistLeft => 'You left the waitlist';
+
+  @override
+  String get waitlistLeaveConfirm => 'Leave the waitlist?';
+
+  @override
+  String get waitlistLeaveHeldBody =>
+      'The spot held for you goes to the next person in line.';
+
+  @override
+  String get spotClaimed => 'Spot claimed. You\'re booked.';
+
+  @override
   String dropInPrice(String amount) {
     return 'Drop-in $amount EGP';
   }
@@ -1170,4 +1223,448 @@ class AppLocalizationsEn extends AppLocalizations {
   String shopShowingCount(int shown, int total) {
     return 'Showing $shown of $total';
   }
+
+  @override
+  String get coachingTab => 'Coaching';
+
+  @override
+  String get coachingToday => 'Today';
+
+  @override
+  String get coachingMyPlan => 'My plan';
+
+  @override
+  String get coachingProgress => 'Progress';
+
+  @override
+  String get coachingWorkout => 'Workout';
+
+  @override
+  String get coachingMeals => 'Meals';
+
+  @override
+  String get coachingRestDay => 'Rest day';
+
+  @override
+  String get coachingRestDayHint =>
+      'No workout is scheduled for this day. Rest, or pick a day to train.';
+
+  @override
+  String get coachingPickDay => 'Train anyway';
+
+  @override
+  String get coachingNoPlan => 'Your coach hasn\'t shared a plan with you yet.';
+
+  @override
+  String get coachingPlanHidden => 'Your coach has paused this plan for now.';
+
+  @override
+  String get coachingPtExpired =>
+      'Your PT period ended, so your plan is paused. Renew at reception to carry on.';
+
+  @override
+  String get coachingSetsDone => 'Sets done';
+
+  @override
+  String get coachingMealsDone => 'Meals done';
+
+  @override
+  String coachingSetLabel(int n) {
+    return 'Set $n';
+  }
+
+  @override
+  String get coachingWarmup => 'Warm-up';
+
+  @override
+  String get coachingReps => 'Reps';
+
+  @override
+  String get coachingKg => 'kg';
+
+  @override
+  String coachingRestSeconds(int seconds) {
+    return 'Rest ${seconds}s';
+  }
+
+  @override
+  String coachingTempo(String tempo) {
+    return 'Tempo $tempo';
+  }
+
+  @override
+  String get coachingRestTimer => 'Rest';
+
+  @override
+  String get coachingSkip => 'Skip';
+
+  @override
+  String get coachingWorkoutDone => 'Workout complete. Well done!';
+
+  @override
+  String coachingMarkSet(int n) {
+    return 'Set $n done';
+  }
+
+  @override
+  String get coachingKcal => 'kcal';
+
+  @override
+  String get coachingProtein => 'Protein';
+
+  @override
+  String get coachingCarbs => 'Carbs';
+
+  @override
+  String get coachingFat => 'Fat';
+
+  @override
+  String get coachingAteMeal => 'Ate this meal';
+
+  @override
+  String coachingOr(String name) {
+    return 'or $name';
+  }
+
+  @override
+  String get coachingSavedOffline =>
+      'Saved on your phone. It will sync when you\'re back online.';
+
+  @override
+  String get coachingOfflineData =>
+      'You\'re offline. Showing what\'s saved on your phone.';
+
+  @override
+  String get coachingPlanUpdated =>
+      'Your coach updated your plan. Loading the new one.';
+
+  @override
+  String get coachingTooOld => 'Ticks can only be changed for the last 7 days.';
+
+  @override
+  String get coachingWorkoutPlan => 'Workout plan';
+
+  @override
+  String get coachingMealPlan => 'Meal plan';
+
+  @override
+  String get coachingDailyTargets => 'Daily targets';
+
+  @override
+  String get coachingAnyDay => 'Any day';
+
+  @override
+  String get coachingPreviousDay => 'Previous day';
+
+  @override
+  String get coachingNextDay => 'Next day';
+
+  @override
+  String get coachingBackToToday => 'Back to today';
+
+  @override
+  String get coachingStreak => 'Day streak';
+
+  @override
+  String get coachingActiveDays => 'Active days';
+
+  @override
+  String get coachingLast30Days => 'Last 30 days';
+
+  @override
+  String get coachingMeasurements => 'Measurements';
+
+  @override
+  String get coachingAddMeasurement => 'Add measurement';
+
+  @override
+  String get coachingNoMeasurements =>
+      'No measurements yet. Add your weight or an InBody result.';
+
+  @override
+  String get coachingWeight => 'Weight';
+
+  @override
+  String get coachingBodyFat => 'Body fat';
+
+  @override
+  String get coachingMuscle => 'Muscle';
+
+  @override
+  String get coachingWeightKgLabel => 'Weight (kg)';
+
+  @override
+  String get coachingMuscleKgLabel => 'Skeletal muscle mass (kg)';
+
+  @override
+  String get coachingFatMassKgLabel => 'Body fat mass (kg)';
+
+  @override
+  String get coachingBodyFatPctLabel => 'Body fat (%)';
+
+  @override
+  String get coachingBmiLabel => 'BMI';
+
+  @override
+  String get coachingVisceralLabel => 'Visceral fat level';
+
+  @override
+  String get coachingBmrLabel => 'BMR (kcal)';
+
+  @override
+  String get coachingWaterLabel => 'Body water (L)';
+
+  @override
+  String get coachingInbodyScoreLabel => 'InBody score';
+
+  @override
+  String get coachingNotesLabel => 'Notes';
+
+  @override
+  String get coachingMeasuredOn => 'Date';
+
+  @override
+  String get coachingMoreFields => 'More InBody results';
+
+  @override
+  String get coachingWeightRequired => 'Enter your weight';
+
+  @override
+  String coachingNumberRange(String min, String max) {
+    return 'Enter a number from $min to $max';
+  }
+
+  @override
+  String get coachingSave => 'Save';
+
+  @override
+  String get coachingMeasurementSaved => 'Saved. Your coach can see it now.';
+
+  @override
+  String get coachingDelete => 'Delete';
+
+  @override
+  String get coachingDeleteTitle => 'Delete this entry?';
+
+  @override
+  String get coachingDeleteBody =>
+      'Entries you added can be deleted for 24 hours.';
+
+  @override
+  String get coachingDeleted => 'Entry deleted';
+
+  @override
+  String get coachingAddedByGym => 'Added by your gym';
+
+  @override
+  String coachingCoachComment(String comment) {
+    return 'Coach: $comment';
+  }
+
+  @override
+  String get coachingSinceStart => 'Since your first entry';
+
+  @override
+  String get coachingWeightTrend => 'Weight trend';
+
+  @override
+  String get coachingHomeCardTitle => 'Today\'s plan';
+
+  @override
+  String get coachingHomeCardBody => 'Your workout and meals from your coach.';
+
+  @override
+  String get coachingOpenPlan => 'Open my plan';
+
+  @override
+  String coachingExerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises',
+      one: '1 exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coachingScanTitle => 'Scan your InBody printout';
+
+  @override
+  String get coachingScanBody =>
+      'Take a photo or pick the PDF. We fill in the numbers, then you check them.';
+
+  @override
+  String get coachingScanCamera => 'Take photo';
+
+  @override
+  String get coachingScanGallery => 'Choose photo';
+
+  @override
+  String get coachingScanPdf => 'Choose PDF';
+
+  @override
+  String get coachingScanAgain => 'Scan again';
+
+  @override
+  String get coachingScanning => 'Reading your printout…';
+
+  @override
+  String get coachingScanReview =>
+      'Check every number against your printout before saving. The reader can make mistakes.';
+
+  @override
+  String get coachingScanReadField => 'Read from your printout. Check it.';
+
+  @override
+  String get coachingScanDroppedField =>
+      'Couldn\'t read this clearly. Type it from the printout.';
+
+  @override
+  String get coachingScanConfirm =>
+      'I checked these numbers against my printout';
+
+  @override
+  String get coachingScanConfirmRequired =>
+      'Tick the box once you\'ve checked the numbers.';
+
+  @override
+  String get coachingScanAttachFailed =>
+      'Saved, but the printout couldn\'t be attached.';
+
+  @override
+  String get coachingScanPrintout => 'Your printout';
+
+  @override
+  String get coachingProteinLabel => 'Protein (kg)';
+
+  @override
+  String get coachingMineralLabel => 'Minerals (kg)';
+
+  @override
+  String get coachingScanUnsureField =>
+      'Check this one carefully: it was hard to read.';
+
+  @override
+  String get privacyAndData => 'Privacy and data';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountIntro =>
+      'This deletes your account in the app. You will be signed out on every phone.';
+
+  @override
+  String get deleteAccountRemoves =>
+      'Removed now: your app login and password, and the phones registered for notifications.';
+
+  @override
+  String get deleteAccountGymKeeps =>
+      'Your gym keeps its own records of your membership, subscriptions, payments and attendance. To have those erased, ask your gym.';
+
+  @override
+  String get deleteAccountComeBack =>
+      'To use the app again later, ask your gym for a new login.';
+
+  @override
+  String get deleteAccountPasswordHelper =>
+      'Enter your password to confirm it is you.';
+
+  @override
+  String get deleteAccountQuestion => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'You will be signed out and cannot sign in with this username and password again. This cannot be undone.';
+
+  @override
+  String get accountDeletedNotice => 'Your account was deleted.';
+
+  @override
+  String get cardChoiceTitle => 'What are you checking in for?';
+
+  @override
+  String get cardChoiceBody => 'You tapped your card. Choose one.';
+
+  @override
+  String cardChoiceBodyAt(String branch) {
+    return 'You tapped your card at $branch. Choose one.';
+  }
+
+  @override
+  String get cardChoiceClass => 'Booked class';
+
+  @override
+  String get cardChoicePt => 'Personal training session';
+
+  @override
+  String get cardChoiceOpenGym => 'Open gym';
+
+  @override
+  String get cardChoiceDone => 'You\'re checked in.';
+
+  @override
+  String get cardChoiceExpired =>
+      'This check-in timed out. Ask the front desk to check you in.';
+
+  @override
+  String get cardChoiceLater => 'Not now';
+
+  @override
+  String get gymBusynessTitle => 'How busy is the gym';
+
+  @override
+  String get peakHoursTitle => 'Peak hours';
+
+  @override
+  String get busyQuiet => 'Quiet';
+
+  @override
+  String get busyModerate => 'Moderate';
+
+  @override
+  String get busyBusy => 'Busy';
+
+  @override
+  String get busyPacked => 'Packed';
+
+  @override
+  String get busyNowHint => 'Right now, based on check-ins';
+
+  @override
+  String busyNowWithCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members in now',
+      one: '1 member in now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peakNowChip => 'Peak';
+
+  @override
+  String peakUntil(String time) {
+    return 'Peak hours until $time';
+  }
+
+  @override
+  String peakToday(String start, String end) {
+    return 'Peak today $start – $end';
+  }
+
+  @override
+  String get peakOverToday => 'Peak hours are over for today';
+
+  @override
+  String get noPeakToday => 'No peak hours today';
+
+  @override
+  String get chooseBranch => 'Choose branch';
 }

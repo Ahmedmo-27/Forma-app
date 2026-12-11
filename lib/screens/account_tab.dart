@@ -5,7 +5,9 @@ import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
+import '../widgets/privacy_link.dart';
 import 'change_password_screen.dart';
+import 'delete_account_screen.dart';
 
 /// Member details, language, change password, sign out.
 class AccountTab extends StatelessWidget {
@@ -72,6 +74,24 @@ class AccountTab extends StatelessWidget {
               icon: Icons.lock_outline,
               title: l10n.changePassword,
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
+            ),
+          ],
+        ),
+        ListGroup(
+          header: l10n.privacyAndData,
+          children: [
+            ListRow(
+              icon: Icons.privacy_tip_outlined,
+              title: l10n.privacyPolicy,
+              trailing: Icon(Icons.open_in_new, size: 20, color: r.muted),
+              onTap: () => openPrivacyPolicy(context),
+            ),
+            ListRow(
+              icon: Icons.person_remove_outlined,
+              iconColor: r.error,
+              title: l10n.deleteAccount,
+              titleColor: r.error,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DeleteAccountScreen())),
             ),
           ],
         ),

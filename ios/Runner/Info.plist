@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose the screenshot of your InstaPay transfer to send to your gym.</string>
+	<string>Choose a photo to send to your gym, like your InstaPay transfer screenshot or your InBody printout.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your InBody printout so the app can fill in your numbers.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

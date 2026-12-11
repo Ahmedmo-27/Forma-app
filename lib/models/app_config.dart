@@ -172,22 +172,26 @@ class InstapayDetails {
 }
 
 class AppModules {
-  const AppModules({this.catalog = false, this.booking = false, this.purchases = false, this.requests = false});
+  const AppModules({this.catalog = false, this.booking = false, this.purchases = false, this.requests = false, this.coaching = false});
 
   final bool catalog;
   final bool booking;
   final bool purchases;
   final bool requests;
 
+  /// Workout and nutrition plans from the member's coach, and InBody progress (members only).
+  final bool coaching;
+
   factory AppModules.fromJson(Map<String, dynamic> json) => AppModules(
         catalog: json['catalog'] == true,
         booking: json['booking'] == true,
         purchases: json['purchases'] == true,
         requests: json['requests'] == true,
+        coaching: json['coaching'] == true,
       );
 
   Map<String, dynamic> toJson() =>
-      {'catalog': catalog, 'booking': booking, 'purchases': purchases, 'requests': requests};
+      {'catalog': catalog, 'booking': booking, 'purchases': purchases, 'requests': requests, 'coaching': coaching};
 }
 
 int? _int(dynamic value) => value == null ? null : (value is num ? value.toInt() : int.tryParse('$value'));

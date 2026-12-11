@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forma_member/core/api_client.dart';
 import 'package:forma_member/l10n/l10n.dart';
 import 'package:forma_member/models/app_config.dart';
 import 'package:forma_member/models/catalog.dart';
@@ -22,6 +23,10 @@ final _gold = CatalogPackage.fromJson({
 
 class _Session extends SessionController {
   final ordered = <String>[];
+  final keys = <String>[];
+
+  /// Fails the next orders without an answer, like a timeout.
+  int dropNext = 0;
 
   @override
   Future<CatalogPackagePage> catalogPackagePage({String? category, String? search, int page = 1, int limit = 10}) async =>
@@ -35,6 +40,11 @@ class _Session extends SessionController {
 
   @override
   Future<MyOrder> orderPackage(String packageId, {required String idempotencyKey, String paymentMode = 'at_gym'}) async {
+    keys.add(idempotencyKey);
+    if (dropNext > 0) {
+      dropNext--;
+      throw ApiException(0, 'The server took too long to answer.');
+    }
     ordered.add(paymentMode);
     return MyOrder.fromJson({
       'id': 'o1', 'orderNo': 'AO-1042', 'kind': 'package', 'status': 'pending_payment', 'paymentMode': paymentMode,
@@ -116,6 +126,25 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(PackageDetailScreen), findsNothing);
     expect(find.byType(ShopTab), findsOneWidget);
+  });
+
+  testWidgets('a retry after no answer sends the same order key; a new order gets a new one', (t) async {
+    final session = _session(['at_gym'])..dropNext = 1;
+    await t.pumpWidget(_app(session, PackageDetailScreen(pkg: _gold)));
+    await t.pumpAndSettle();
+    Future<void> order() async {
+      await t.tap(find.text('Order, pay at the gym'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Place order'));
+      await t.pumpAndSettle();
+    }
+
+    await order(); // no answer
+    await t.pump(const Duration(seconds: 5)); // let the error snack go
+    await order(); // retry succeeds
+    expect(session.keys, hasLength(2));
+    expect(session.keys[1], session.keys[0]);
+    expect(session.ordered, ['at_gym']);
   });
 
   testWidgets('Arabic keeps the price left to right', (t) async {

@@ -7,6 +7,7 @@ import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
+import '../widgets/privacy_link.dart';
 
 /// The general Forma member sign-in, same form as the web portal
 /// (Frontend/src/pages/memberPortal/MemberLogin.jsx): Forma navy + cream,
@@ -158,6 +159,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: text.bodySmall?.copyWith(color: r.muted),
                       ),
                       const SizedBox(height: AppSpace.s48),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => openPrivacyPolicy(context),
+                          child: Text(l10n.privacyPolicy),
+                        ),
+                      ),
                       Text(
                         l10n.copyright(clock.now().year),
                         textAlign: TextAlign.center,

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "963645863023",
+    "project_id": "forma-app-member",
+    "storage_bucket": "forma-app-member.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:963645863023:android:173cfb60c858494541899a",
+        "android_client_info": {
+          "package_name": "com.forma.forma_member"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAhk9eNMkntGDI1Kc98ADoWE_ww7FF_k0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

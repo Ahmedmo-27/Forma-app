@@ -836,6 +836,84 @@ abstract class AppLocalizations {
   /// **'Full'**
   String get classFull;
 
+  /// No description provided for @joinWaitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Join waitlist'**
+  String get joinWaitlist;
+
+  /// No description provided for @leaveWaitlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave waitlist'**
+  String get leaveWaitlist;
+
+  /// No description provided for @waitlistPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'#{position} on waitlist'**
+  String waitlistPosition(int position);
+
+  /// No description provided for @waitlistWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 waiting} other{{count} waiting}}'**
+  String waitlistWaiting(int count);
+
+  /// No description provided for @claimSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim spot'**
+  String get claimSpot;
+
+  /// No description provided for @spotHeldFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Held for you · {time}'**
+  String spotHeldFor(String time);
+
+  /// No description provided for @waitlistJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the waitlist?'**
+  String get waitlistJoinTitle;
+
+  /// No description provided for @waitlistJoinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If a spot opens, we hold it for you for a short time and send you a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.'**
+  String get waitlistJoinBody;
+
+  /// No description provided for @waitlistJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the waitlist'**
+  String get waitlistJoined;
+
+  /// No description provided for @waitlistLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the waitlist'**
+  String get waitlistLeft;
+
+  /// No description provided for @waitlistLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the waitlist?'**
+  String get waitlistLeaveConfirm;
+
+  /// No description provided for @waitlistLeaveHeldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The spot held for you goes to the next person in line.'**
+  String get waitlistLeaveHeldBody;
+
+  /// No description provided for @spotClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot claimed. You\'re booked.'**
+  String get spotClaimed;
+
   /// No description provided for @dropInPrice.
   ///
   /// In en, this message translates to:
@@ -1993,6 +2071,780 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Showing {shown} of {total}'**
   String shopShowingCount(int shown, int total);
+
+  /// No description provided for @coachingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching'**
+  String get coachingTab;
+
+  /// No description provided for @coachingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get coachingToday;
+
+  /// No description provided for @coachingMyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'My plan'**
+  String get coachingMyPlan;
+
+  /// No description provided for @coachingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get coachingProgress;
+
+  /// No description provided for @coachingWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get coachingWorkout;
+
+  /// No description provided for @coachingMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get coachingMeals;
+
+  /// No description provided for @coachingRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get coachingRestDay;
+
+  /// No description provided for @coachingRestDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout is scheduled for this day. Rest, or pick a day to train.'**
+  String get coachingRestDayHint;
+
+  /// No description provided for @coachingPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Train anyway'**
+  String get coachingPickDay;
+
+  /// No description provided for @coachingNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach hasn\'t shared a plan with you yet.'**
+  String get coachingNoPlan;
+
+  /// No description provided for @coachingPlanHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach has paused this plan for now.'**
+  String get coachingPlanHidden;
+
+  /// No description provided for @coachingPtExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PT period ended, so your plan is paused. Renew at reception to carry on.'**
+  String get coachingPtExpired;
+
+  /// No description provided for @coachingSetsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets done'**
+  String get coachingSetsDone;
+
+  /// No description provided for @coachingMealsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals done'**
+  String get coachingMealsDone;
+
+  /// No description provided for @coachingSetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n}'**
+  String coachingSetLabel(int n);
+
+  /// No description provided for @coachingWarmup.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get coachingWarmup;
+
+  /// No description provided for @coachingReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get coachingReps;
+
+  /// No description provided for @coachingKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get coachingKg;
+
+  /// No description provided for @coachingRestSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest {seconds}s'**
+  String coachingRestSeconds(int seconds);
+
+  /// No description provided for @coachingTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo {tempo}'**
+  String coachingTempo(String tempo);
+
+  /// No description provided for @coachingRestTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get coachingRestTimer;
+
+  /// No description provided for @coachingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get coachingSkip;
+
+  /// No description provided for @coachingWorkoutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout complete. Well done!'**
+  String get coachingWorkoutDone;
+
+  /// No description provided for @coachingMarkSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} done'**
+  String coachingMarkSet(int n);
+
+  /// No description provided for @coachingKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal'**
+  String get coachingKcal;
+
+  /// No description provided for @coachingProtein.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein'**
+  String get coachingProtein;
+
+  /// No description provided for @coachingCarbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbs'**
+  String get coachingCarbs;
+
+  /// No description provided for @coachingFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat'**
+  String get coachingFat;
+
+  /// No description provided for @coachingAteMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ate this meal'**
+  String get coachingAteMeal;
+
+  /// No description provided for @coachingOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or {name}'**
+  String coachingOr(String name);
+
+  /// No description provided for @coachingSavedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on your phone. It will sync when you\'re back online.'**
+  String get coachingSavedOffline;
+
+  /// No description provided for @coachingOfflineData.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing what\'s saved on your phone.'**
+  String get coachingOfflineData;
+
+  /// No description provided for @coachingPlanUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach updated your plan. Loading the new one.'**
+  String get coachingPlanUpdated;
+
+  /// No description provided for @coachingTooOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticks can only be changed for the last 7 days.'**
+  String get coachingTooOld;
+
+  /// No description provided for @coachingWorkoutPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout plan'**
+  String get coachingWorkoutPlan;
+
+  /// No description provided for @coachingMealPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan'**
+  String get coachingMealPlan;
+
+  /// No description provided for @coachingDailyTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily targets'**
+  String get coachingDailyTargets;
+
+  /// No description provided for @coachingAnyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Any day'**
+  String get coachingAnyDay;
+
+  /// No description provided for @coachingPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get coachingPreviousDay;
+
+  /// No description provided for @coachingNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get coachingNextDay;
+
+  /// No description provided for @coachingBackToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to today'**
+  String get coachingBackToToday;
+
+  /// No description provided for @coachingStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Day streak'**
+  String get coachingStreak;
+
+  /// No description provided for @coachingActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get coachingActiveDays;
+
+  /// No description provided for @coachingLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get coachingLast30Days;
+
+  /// No description provided for @coachingMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements'**
+  String get coachingMeasurements;
+
+  /// No description provided for @coachingAddMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add measurement'**
+  String get coachingAddMeasurement;
+
+  /// No description provided for @coachingNoMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'No measurements yet. Add your weight or an InBody result.'**
+  String get coachingNoMeasurements;
+
+  /// No description provided for @coachingWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get coachingWeight;
+
+  /// No description provided for @coachingBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get coachingBodyFat;
+
+  /// No description provided for @coachingMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle'**
+  String get coachingMuscle;
+
+  /// No description provided for @coachingWeightKgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get coachingWeightKgLabel;
+
+  /// No description provided for @coachingMuscleKgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skeletal muscle mass (kg)'**
+  String get coachingMuscleKgLabel;
+
+  /// No description provided for @coachingFatMassKgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat mass (kg)'**
+  String get coachingFatMassKgLabel;
+
+  /// No description provided for @coachingBodyFatPctLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat (%)'**
+  String get coachingBodyFatPctLabel;
+
+  /// No description provided for @coachingBmiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BMI'**
+  String get coachingBmiLabel;
+
+  /// No description provided for @coachingVisceralLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visceral fat level'**
+  String get coachingVisceralLabel;
+
+  /// No description provided for @coachingBmrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BMR (kcal)'**
+  String get coachingBmrLabel;
+
+  /// No description provided for @coachingWaterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Body water (L)'**
+  String get coachingWaterLabel;
+
+  /// No description provided for @coachingInbodyScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'InBody score'**
+  String get coachingInbodyScoreLabel;
+
+  /// No description provided for @coachingNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get coachingNotesLabel;
+
+  /// No description provided for @coachingMeasuredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get coachingMeasuredOn;
+
+  /// No description provided for @coachingMoreFields.
+  ///
+  /// In en, this message translates to:
+  /// **'More InBody results'**
+  String get coachingMoreFields;
+
+  /// No description provided for @coachingWeightRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your weight'**
+  String get coachingWeightRequired;
+
+  /// No description provided for @coachingNumberRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}'**
+  String coachingNumberRange(String min, String max);
+
+  /// No description provided for @coachingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get coachingSave;
+
+  /// No description provided for @coachingMeasurementSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Your coach can see it now.'**
+  String get coachingMeasurementSaved;
+
+  /// No description provided for @coachingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get coachingDelete;
+
+  /// No description provided for @coachingDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry?'**
+  String get coachingDeleteTitle;
+
+  /// No description provided for @coachingDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries you added can be deleted for 24 hours.'**
+  String get coachingDeleteBody;
+
+  /// No description provided for @coachingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get coachingDeleted;
+
+  /// No description provided for @coachingAddedByGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by your gym'**
+  String get coachingAddedByGym;
+
+  /// No description provided for @coachingCoachComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach: {comment}'**
+  String coachingCoachComment(String comment);
+
+  /// No description provided for @coachingSinceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Since your first entry'**
+  String get coachingSinceStart;
+
+  /// No description provided for @coachingWeightTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight trend'**
+  String get coachingWeightTrend;
+
+  /// No description provided for @coachingHomeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan'**
+  String get coachingHomeCardTitle;
+
+  /// No description provided for @coachingHomeCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout and meals from your coach.'**
+  String get coachingHomeCardBody;
+
+  /// No description provided for @coachingOpenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my plan'**
+  String get coachingOpenPlan;
+
+  /// No description provided for @coachingExerciseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 exercise} other{{count} exercises}}'**
+  String coachingExerciseCount(int count);
+
+  /// No description provided for @coachingScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your InBody printout'**
+  String get coachingScanTitle;
+
+  /// No description provided for @coachingScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo or pick the PDF. We fill in the numbers, then you check them.'**
+  String get coachingScanBody;
+
+  /// No description provided for @coachingScanCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get coachingScanCamera;
+
+  /// No description provided for @coachingScanGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get coachingScanGallery;
+
+  /// No description provided for @coachingScanPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose PDF'**
+  String get coachingScanPdf;
+
+  /// No description provided for @coachingScanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get coachingScanAgain;
+
+  /// No description provided for @coachingScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your printout…'**
+  String get coachingScanning;
+
+  /// No description provided for @coachingScanReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every number against your printout before saving. The reader can make mistakes.'**
+  String get coachingScanReview;
+
+  /// No description provided for @coachingScanReadField.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from your printout. Check it.'**
+  String get coachingScanReadField;
+
+  /// No description provided for @coachingScanDroppedField.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this clearly. Type it from the printout.'**
+  String get coachingScanDroppedField;
+
+  /// No description provided for @coachingScanConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked these numbers against my printout'**
+  String get coachingScanConfirm;
+
+  /// No description provided for @coachingScanConfirmRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box once you\'ve checked the numbers.'**
+  String get coachingScanConfirmRequired;
+
+  /// No description provided for @coachingScanAttachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but the printout couldn\'t be attached.'**
+  String get coachingScanAttachFailed;
+
+  /// No description provided for @coachingScanPrintout.
+  ///
+  /// In en, this message translates to:
+  /// **'Your printout'**
+  String get coachingScanPrintout;
+
+  /// No description provided for @coachingProteinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (kg)'**
+  String get coachingProteinLabel;
+
+  /// No description provided for @coachingMineralLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minerals (kg)'**
+  String get coachingMineralLabel;
+
+  /// No description provided for @coachingScanUnsureField.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this one carefully: it was hard to read.'**
+  String get coachingScanUnsureField;
+
+  /// No description provided for @privacyAndData.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get privacyAndData;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account in the app. You will be signed out on every phone.'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountRemoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed now: your app login and password, and the phones registered for notifications.'**
+  String get deleteAccountRemoves;
+
+  /// No description provided for @deleteAccountGymKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gym keeps its own records of your membership, subscriptions, payments and attendance. To have those erased, ask your gym.'**
+  String get deleteAccountGymKeeps;
+
+  /// No description provided for @deleteAccountComeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'To use the app again later, ask your gym for a new login.'**
+  String get deleteAccountComeBack;
+
+  /// No description provided for @deleteAccountPasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm it is you.'**
+  String get deleteAccountPasswordHelper;
+
+  /// No description provided for @deleteAccountQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountQuestion;
+
+  /// No description provided for @deleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out and cannot sign in with this username and password again. This cannot be undone.'**
+  String get deleteAccountConfirmBody;
+
+  /// No description provided for @accountDeletedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeletedNotice;
+
+  /// No description provided for @cardChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you checking in for?'**
+  String get cardChoiceTitle;
+
+  /// No description provided for @cardChoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You tapped your card. Choose one.'**
+  String get cardChoiceBody;
+
+  /// No description provided for @cardChoiceBodyAt.
+  ///
+  /// In en, this message translates to:
+  /// **'You tapped your card at {branch}. Choose one.'**
+  String cardChoiceBodyAt(String branch);
+
+  /// No description provided for @cardChoiceClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked class'**
+  String get cardChoiceClass;
+
+  /// No description provided for @cardChoicePt.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal training session'**
+  String get cardChoicePt;
+
+  /// No description provided for @cardChoiceOpenGym.
+  ///
+  /// In en, this message translates to:
+  /// **'Open gym'**
+  String get cardChoiceOpenGym;
+
+  /// No description provided for @cardChoiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re checked in.'**
+  String get cardChoiceDone;
+
+  /// No description provided for @cardChoiceExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This check-in timed out. Ask the front desk to check you in.'**
+  String get cardChoiceExpired;
+
+  /// No description provided for @cardChoiceLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get cardChoiceLater;
+
+  /// No description provided for @gymBusynessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How busy is the gym'**
+  String get gymBusynessTitle;
+
+  /// No description provided for @peakHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak hours'**
+  String get peakHoursTitle;
+
+  /// No description provided for @busyQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet'**
+  String get busyQuiet;
+
+  /// No description provided for @busyModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get busyModerate;
+
+  /// No description provided for @busyBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get busyBusy;
+
+  /// No description provided for @busyPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed'**
+  String get busyPacked;
+
+  /// No description provided for @busyNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Right now, based on check-ins'**
+  String get busyNowHint;
+
+  /// No description provided for @busyNowWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member in now} other{{count} members in now}}'**
+  String busyNowWithCount(int count);
+
+  /// No description provided for @peakNowChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get peakNowChip;
+
+  /// No description provided for @peakUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak hours until {time}'**
+  String peakUntil(String time);
+
+  /// No description provided for @peakToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak today {start} – {end}'**
+  String peakToday(String start, String end);
+
+  /// No description provided for @peakOverToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak hours are over for today'**
+  String get peakOverToday;
+
+  /// No description provided for @noPeakToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No peak hours today'**
+  String get noPeakToday;
+
+  /// No description provided for @chooseBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose branch'**
+  String get chooseBranch;
 }
 
 class _AppLocalizationsDelegate

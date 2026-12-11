@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 
 import '../core/api_client.dart';
+import '../core/push_service.dart';
 import '../core/session_store.dart';
 import '../models/app_config.dart';
 import '../models/attendance.dart';
+import '../models/card_checkin.dart';
 import '../models/catalog.dart';
 import '../models/member_actions.dart';
 import '../models/gym_branding.dart';
 import '../models/member_profile.dart';
+import '../models/occupancy.dart';
 import '../theme/forma_palette.dart';
 
 enum SessionStatus { restoring, signedOut, signedIn }
@@ -23,6 +28,9 @@ class SessionController extends ChangeNotifier {
 
   final ApiClient api;
   final SessionStore _store;
+
+  /// FCM push; [PushService.init] runs at launch, registration follows sign-in.
+  late final PushService push = PushService(api);
 
   SessionStatus status = SessionStatus.restoring;
   GymBranding? gym;
@@ -66,6 +74,7 @@ class SessionController extends ChangeNotifier {
     appConfig = await _store.readAppConfig() ?? AppConfig.fallback;
     status = SessionStatus.signedIn;
     notifyListeners();
+    _registerPush();
     // Offline is fine: the cached colors stay and the home screen shows the error.
     await _refreshQuietly();
   }
@@ -75,6 +84,7 @@ class SessionController extends ChangeNotifier {
     locale = code == null ? null : Locale(code);
     await _store.writeLocale(code);
     notifyListeners();
+    unawaited(push.updateLocale());
   }
 
   /// Switch light / dark, or [ThemeMode.system] to follow the phone.
@@ -112,9 +122,13 @@ class SessionController extends ChangeNotifier {
     signOutNotice = null;
     status = SessionStatus.signedIn;
     notifyListeners();
+    _registerPush();
 
     await _refreshQuietly();
   }
+
+  /// Push is best effort and never blocks sign-in.
+  void _registerPush() => unawaited(push.register(localeOf: () => locale?.languageCode));
 
   /// Refresh without surfacing errors; screens show their own retry state.
   Future<void> _refreshQuietly() async {
@@ -138,7 +152,7 @@ class SessionController extends ChangeNotifier {
       notifyListeners();
       return profile!;
     } on ApiException catch (e) {
-      await _handleSessionError(e);
+      await handleApiError(e);
       rethrow;
     }
   }
@@ -150,7 +164,7 @@ class SessionController extends ChangeNotifier {
       await _adoptConfig(data['appConfig']);
       notifyListeners();
     } on ApiException catch (e) {
-      await _handleSessionError(e);
+      await handleApiError(e);
       rethrow;
     }
   }
@@ -166,7 +180,7 @@ class SessionController extends ChangeNotifier {
       final data = await api.get('/member-portal/attendance', query: {'page': page, 'limit': limit});
       return AttendancePage.fromJson(data);
     } on ApiException catch (e) {
-      await _handleSessionError(e);
+      await handleApiError(e);
       rethrow;
     }
   }
@@ -177,7 +191,7 @@ class SessionController extends ChangeNotifier {
     try {
       return await call();
     } on ApiException catch (e) {
-      await _handleSessionError(e);
+      await handleApiError(e);
       rethrow;
     }
   }
@@ -215,6 +229,18 @@ class SessionController extends ChangeNotifier {
 
   // ── Bookings, orders and requests (Phase 3) ────────────────────────────────
 
+  /// Card taps waiting for the member to say what they are checking in for.
+  Future<List<CardCheckInChoice>> pendingCardChoices() => _guarded(() async =>
+      CardCheckInChoice.listFromJson(await api.get('/member-portal/card-checkin/pending')));
+
+  /// Answer a card tap; throws [ApiException] when the check-in was refused or timed out.
+  Future<Map<String, dynamic>> resolveCardChoice(String entryId, String key) =>
+      _guarded(() => api.post('/member-portal/card-checkin/$entryId/resolve', {'key': key}));
+
+  /// How busy the gym's branches are now, plus today's peak hours.
+  Future<GymOccupancy> occupancy() =>
+      _guarded(() async => GymOccupancy.fromJson(await api.get('/member-portal/occupancy')));
+
   Future<MyBookings> myBookings() => _guarded(() async => MyBookings.fromJson(await api.get('/member-portal/bookings')));
 
   /// Book a class. The server decides: included in the package, or a drop-in,
@@ -229,6 +255,12 @@ class SessionController extends ChangeNotifier {
 
   Future<void> cancelBooking(String bookingId) =>
       _guarded(() => api.post('/member-portal/bookings/$bookingId/cancel'));
+
+  /// Join the waitlist of a full class.
+  Future<void> joinWaitlist(String slotId) => _guarded(() => api.post('/member-portal/waitlist/$slotId'));
+
+  /// Leave a class's waitlist (a seat held for the member goes to the next in line).
+  Future<void> leaveWaitlist(String slotId) => _guarded(() => api.delete('/member-portal/waitlist/$slotId'));
 
   Future<List<MyOrder>> myOrders() => _guarded(() async {
         final data = await api.get('/member-portal/orders');
@@ -296,12 +328,39 @@ class SessionController extends ChangeNotifier {
       mustChangePassword = false;
       notifyListeners();
     } on ApiException catch (e) {
-      await _handleSessionError(e);
+      await handleApiError(e);
       rethrow;
     }
   }
 
+  /// Deletes this member's app account after checking [password], then signs out.
+  /// The server removes the login and push registrations; the gym keeps its member records.
+  Future<void> deleteAccount(String password, {String? notice}) async {
+    try {
+      await api.post('/member-portal/account/delete', {'password': password});
+    } on ApiException catch (e) {
+      await handleApiError(e);
+      rethrow;
+    }
+    await logout(notice: notice);
+  }
+
+  bool _signingOut = false;
+
   Future<void> logout({String? notice}) async {
+    // Several requests can fail together; sign out once.
+    if (_signingOut) return;
+    _signingOut = true;
+    try {
+      await _logout(notice);
+    } finally {
+      _signingOut = false;
+    }
+  }
+
+  Future<void> _logout(String? notice) async {
+    // While the token still works, so the server stops pushing to this phone.
+    await push.unregister();
     try {
       if (api.token != null) await api.post('/member-portal/logout');
     } catch (_) {
@@ -318,7 +377,10 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _handleSessionError(ApiException e) async {
+  /// Reacts to a failed member call: refresh the tabs for a switched-off module, sign out for an ended session.
+  Future<void> handleApiError(ApiException e) async {
+    // A late answer for a session already signed out (or replaced by a new sign-in) changes nothing.
+    if (e.sentToken != null && e.sentToken != api.token) return;
     // A module the gym just switched off: refresh the tabs, stay signed in.
     if (e.isModuleDisabled || e.isMembersOnly) {
       try {
