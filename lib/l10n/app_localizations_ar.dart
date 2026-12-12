@@ -1238,7 +1238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coachingMyPlan => 'خطتي';
 
   @override
-  String get coachingProgress => 'التقدّم';
+  String get myProgress => 'InBody';
 
   @override
   String get coachingWorkout => 'التمرين';
@@ -1670,4 +1670,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chooseBranch => 'اختر الفرع';
+
+  @override
+  String get homeOfflineSaved =>
+      'أنت غير متصل. نعرض آخر بيانات محفوظة — رمز QR يعمل في الاستقبال.';
+
+  @override
+  String get homeRefreshFailedSaved =>
+      'تعذّر تحديث عضويتك. نعرض آخر بيانات محفوظة.';
 }

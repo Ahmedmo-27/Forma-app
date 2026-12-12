@@ -10,7 +10,6 @@ import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
 import '../home_shell.dart';
 import 'plan_overview_view.dart';
-import 'progress_view.dart';
 import 'today_view.dart';
 
 /// The coaching API for the signed-in member, wired to the session so a signed-out or switched-off answer is
@@ -42,14 +41,14 @@ String fmtNum(num? v, {int places = 1}) {
 /// Short weekday name for 0 = Sunday … 6 = Saturday, in the app language.
 String weekdayName(BuildContext context, int weekday) => AppDates.weekdayShort(context, DateTime(2026, 12, 6 + weekday));
 
-/// Today / My plan / Progress, as a tab of the shell or inside [CoachingScreen].
+/// Today / My plan, as a tab of the shell or inside [CoachingScreen]. Progress lives on the profile page (`ProgressScreen`).
 class CoachingHome extends StatefulWidget {
   const CoachingHome({super.key, this.api, this.initialTab = 0});
 
   /// For tests; built from the session otherwise.
   final CoachingApi? api;
 
-  /// 0 Today, 1 My plan, 2 Progress.
+  /// 0 Today, 1 My plan.
   final int initialTab;
 
   @override
@@ -70,17 +69,16 @@ class _CoachingHomeState extends State<CoachingHome> {
     final l10n = context.l10n;
     final api = _api!;
     return DefaultTabController(
-      length: 3,
-      initialIndex: widget.initialTab.clamp(0, 2),
+      length: 2,
+      initialIndex: widget.initialTab.clamp(0, 1),
       child: Column(
         children: [
-          TabBar(tabs: [Tab(text: l10n.coachingToday), Tab(text: l10n.coachingMyPlan), Tab(text: l10n.coachingProgress)]),
+          TabBar(tabs: [Tab(text: l10n.coachingToday), Tab(text: l10n.coachingMyPlan)]),
           Expanded(
             child: TabBarView(
               children: [
                 TodayView(api: api),
                 PlanOverviewView(api: api),
-                ProgressView(api: api),
               ],
             ),
           ),

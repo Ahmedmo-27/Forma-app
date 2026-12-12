@@ -332,7 +332,7 @@
   "coachingTab": "التدريب",
   "coachingToday": "النهارده",
   "coachingMyPlan": "خطتي",
-  "coachingProgress": "التقدّم",
+  "myProgress": "InBody",
   "coachingWorkout": "التمرين",
   "coachingMeals": "الوجبات",
   "coachingRestDay": "يوم راحة",
@@ -457,5 +457,7 @@
   "peakToday": "الذروة اليوم {start} – {end}",
   "peakOverToday": "انتهت أوقات الذروة اليوم",
   "noPeakToday": "لا توجد أوقات ذروة اليوم",
-  "chooseBranch": "اختر الفرع"
+  "chooseBranch": "اختر الفرع",
+  "homeOfflineSaved": "أنت غير متصل. نعرض آخر بيانات محفوظة — رمز QR يعمل في الاستقبال.",
+  "homeRefreshFailedSaved": "تعذّر تحديث عضويتك. نعرض آخر بيانات محفوظة."
 }

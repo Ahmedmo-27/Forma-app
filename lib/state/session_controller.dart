@@ -21,10 +21,22 @@ enum SessionStatus { restoring, signedOut, signedIn }
 /// App-wide session: who is signed in, for which gym, and that gym's palette.
 ///
 /// The theme listens to [palette]: Forma before sign-in, the gym's colors after.
-class SessionController extends ChangeNotifier {
-  SessionController({ApiClient? api, SessionStore? store})
+class SessionController extends ChangeNotifier with WidgetsBindingObserver {
+  SessionController({ApiClient? api, SessionStore? store, this.retryDelays = _defaultRetryDelays})
       : api = api ?? ApiClient(),
         _store = store ?? SessionStore();
+
+  static const _defaultRetryDelays = [
+    Duration(seconds: 5),
+    Duration(seconds: 10),
+    Duration(seconds: 20),
+    Duration(seconds: 40),
+    Duration(seconds: 60),
+  ];
+
+  /// Waits between automatic profile retries while the server cannot be
+  /// reached; the last one repeats until it answers.
+  final List<Duration> retryDelays;
 
   final ApiClient api;
   final SessionStore _store;
@@ -36,6 +48,18 @@ class SessionController extends ChangeNotifier {
   GymBranding? gym;
   MemberProfile? profile;
   bool mustChangePassword = false;
+
+  /// The last profile refresh failed (offline, slow, or a server error), so
+  /// [profile] is the copy saved on the phone, or null if there is none yet.
+  bool profileRefreshFailed = false;
+
+  /// That failure was the network (no answer or a timeout): the app retries
+  /// on its own and again when it comes back to the foreground.
+  bool offline = false;
+
+  Timer? _retryTimer;
+  int _retryAttempt = 0;
+  bool _observingLifecycle = false;
 
   /// Modules and payment modes for this person at this gym (see [AppConfig]).
   AppConfig appConfig = AppConfig.fallback;
@@ -72,10 +96,18 @@ class SessionController extends ChangeNotifier {
     api.token = token;
     gym = await _store.readGym();
     appConfig = await _store.readAppConfig() ?? AppConfig.fallback;
+    // The saved profile lets Home and the check-in QR open without a network.
+    final savedProfile = await _store.readProfileJson();
+    if (savedProfile != null) {
+      try {
+        profile = MemberProfile.fromJson(savedProfile);
+      } catch (_) {}
+    }
     status = SessionStatus.signedIn;
+    _observeLifecycle();
     notifyListeners();
     _registerPush();
-    // Offline is fine: the cached colors stay and the home screen shows the error.
+    // Offline is fine: the saved copy stays, Home says so, and the app retries.
     await _refreshQuietly();
   }
 
@@ -121,6 +153,7 @@ class SessionController extends ChangeNotifier {
     mustChangePassword = data['mustChangePassword'] == true;
     signOutNotice = null;
     status = SessionStatus.signedIn;
+    _observeLifecycle();
     notifyListeners();
     _registerPush();
 
@@ -141,6 +174,8 @@ class SessionController extends ChangeNotifier {
     try {
       final data = await api.get('/member-portal/me');
       profile = MemberProfile.fromJson(data);
+      _markProfileFresh();
+      unawaited(_store.writeProfileJson(data));
       final gymJson = data['gym'];
       if (gymJson is Map<String, dynamic>) {
         // The gym may have changed its colors or logo since the last launch.
@@ -153,8 +188,58 @@ class SessionController extends ChangeNotifier {
       return profile!;
     } on ApiException catch (e) {
       await handleApiError(e);
+      if (status == SessionStatus.signedIn) _markProfileFailed(network: e.statusCode == 0);
       rethrow;
     }
+  }
+
+  void _markProfileFresh() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _retryAttempt = 0;
+    profileRefreshFailed = false;
+    offline = false;
+  }
+
+  void _markProfileFailed({required bool network}) {
+    profileRefreshFailed = true;
+    offline = network;
+    notifyListeners();
+    if (network) _scheduleRetry();
+  }
+
+  /// Backs off while the server cannot be reached; a success stops it.
+  void _scheduleRetry() {
+    if (_retryTimer?.isActive == true || retryDelays.isEmpty) return;
+    final delay = retryDelays[_retryAttempt.clamp(0, retryDelays.length - 1)];
+    _retryAttempt++;
+    _retryTimer = Timer(delay, () {
+      _retryTimer = null;
+      if (status == SessionStatus.signedIn) unawaited(_refreshQuietly());
+    });
+  }
+
+  void _observeLifecycle() {
+    if (_observingLifecycle) return;
+    _observingLifecycle = true;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Back in the foreground after a failed refresh: try again straight away.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    if (status != SessionStatus.signedIn || !profileRefreshFailed) return;
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    unawaited(_refreshQuietly());
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    if (_observingLifecycle) WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   /// Re-reads only the app config, e.g. after the gym switched a module off.
@@ -358,15 +443,25 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  /// The longest a sign-out waits on the server before finishing on the phone.
+  static const signOutServerWait = Duration(seconds: 4);
+
   Future<void> _logout(String? notice) async {
-    // While the token still works, so the server stops pushing to this phone.
-    await push.unregister();
-    try {
-      if (api.token != null) await api.post('/member-portal/logout');
-    } catch (_) {
-      // Signing out locally is what matters.
-    }
+    // Tell the server while the token still works (so it stops pushing to this
+    // phone), both calls side by side and capped: on a weak connection each
+    // could otherwise wait out the full request timeout. Signing out locally is
+    // what matters; a call still in flight finishes or fails on its own.
+    final hadToken = api.token != null;
+    await Future.wait<void>([
+      push.unregister(),
+      if (hadToken) api.post('/member-portal/logout').then((_) {}, onError: (_) {}),
+    ]).timeout(signOutServerWait, onTimeout: () => const []);
     api.token = null;
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _retryAttempt = 0;
+    profileRefreshFailed = false;
+    offline = false;
     await _store.clear();
     gym = null;
     profile = null;

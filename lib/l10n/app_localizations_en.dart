@@ -1234,7 +1234,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachingMyPlan => 'My plan';
 
   @override
-  String get coachingProgress => 'Progress';
+  String get myProgress => 'InBody';
 
   @override
   String get coachingWorkout => 'Workout';
@@ -1667,4 +1667,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseBranch => 'Choose branch';
+
+  @override
+  String get homeOfflineSaved =>
+      'You\'re offline. Showing your last saved details — your QR still works at reception.';
+
+  @override
+  String get homeRefreshFailedSaved =>
+      'Could not refresh your membership. Showing your last saved details.';
 }

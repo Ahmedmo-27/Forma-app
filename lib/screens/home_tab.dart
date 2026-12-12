@@ -33,10 +33,20 @@ class _HomeTabState extends State<HomeTab> {
   GymOccupancy? _occupancy;
   String? _occupancyBranch;
   Timer? _occupancyTimer;
+  bool? _wasFailing;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The session retries on its own after a network failure; when it gets
+    // through, reload the rows that failed with it.
+    final failing = SessionScope.of(context).profileRefreshFailed;
+    if (_wasFailing == true && !failing) {
+      _error = null;
+      _loadNextClass();
+      _loadOccupancy();
+    }
+    _wasFailing = failing;
     if (!_bookingsLoaded) {
       _bookingsLoaded = true;
       _loadNextClass();
@@ -105,7 +115,7 @@ class _HomeTabState extends State<HomeTab> {
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s24),
         children: [
           if (profile == null)
-            _error == null
+            _error == null && !session.profileRefreshFailed
                 ? const _HomeSkeleton()
                 : AppAlert(
                     tone: Tone.error,
@@ -114,6 +124,17 @@ class _HomeTabState extends State<HomeTab> {
                     onAction: _refresh,
                   )
           else ...[
+            if (session.profileRefreshFailed) ...[
+              // Showing the copy saved on the phone; the QR still works at reception.
+              AppAlert(
+                tone: Tone.warning,
+                icon: session.offline ? Icons.wifi_off_rounded : null,
+                message: session.offline ? l10n.homeOfflineSaved : l10n.homeRefreshFailedSaved,
+                actionLabel: l10n.tryAgain,
+                onAction: _refresh,
+              ),
+              const SizedBox(height: AppSpace.s16),
+            ],
             Text(
               l10n.greeting(profile.member.firstName),
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -131,7 +152,8 @@ class _HomeTabState extends State<HomeTab> {
                 onBranchChanged: (id) => setState(() => _occupancyBranch = id),
               ),
             ],
-            if (session.appConfig.modules.coaching && !session.appConfig.isGuest) ...[
+            // Only with an active PT package: the backend sends `pt` only while sessions are left and it has not expired.
+            if (session.appConfig.modules.coaching && !session.appConfig.isGuest && profile.member.pt != null) ...[
               const SizedBox(height: AppSpace.gapSection),
               const CoachingEntryCard(),
             ],

@@ -790,7 +790,7 @@
   "coachingTab": "Coaching",
   "coachingToday": "Today",
   "coachingMyPlan": "My plan",
-  "coachingProgress": "Progress",
+  "myProgress": "InBody",
   "coachingWorkout": "Workout",
   "coachingMeals": "Meals",
   "coachingRestDay": "Rest day",
@@ -1005,5 +1005,7 @@
   },
   "peakOverToday": "Peak hours are over for today",
   "noPeakToday": "No peak hours today",
-  "chooseBranch": "Choose branch"
+  "chooseBranch": "Choose branch",
+  "homeOfflineSaved": "You're offline. Showing your last saved details — your QR still works at reception.",
+  "homeRefreshFailedSaved": "Could not refresh your membership. Showing your last saved details."
 }

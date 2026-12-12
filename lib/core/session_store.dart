@@ -22,10 +22,27 @@ class SessionStore {
   static const _appConfigKey = 'forma_member_app_config';
   static const _localeKey = 'forma_member_locale';
   static const _themeModeKey = 'forma_member_theme_mode';
+  static const _profileKey = 'forma_member_profile';
 
   Future<String?> readToken() => _secure.read(key: _tokenKey);
 
   Future<void> writeToken(String token) => _secure.write(key: _tokenKey, value: token);
+
+  /// The last `/me` answer, so the home screen and the check-in QR work
+  /// offline. It holds the member's details, so it lives in the keystore.
+  Future<Map<String, dynamic>?> readProfileJson() async {
+    final raw = await _secure.read(key: _profileKey);
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeProfileJson(Map<String, dynamic> json) =>
+      _secure.write(key: _profileKey, value: jsonEncode(json));
 
   Future<GymBranding?> readGym() async {
     final prefs = await SharedPreferences.getInstance();
@@ -103,6 +120,7 @@ class SessionStore {
   /// Signs out on this device. Keeps the last username to prefill the form.
   Future<void> clear() async {
     await _secure.delete(key: _tokenKey);
+    await _secure.delete(key: _profileKey);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_gymKey);
     await prefs.remove(_appConfigKey);

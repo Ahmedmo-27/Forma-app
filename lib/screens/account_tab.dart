@@ -7,9 +7,10 @@ import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 import '../widgets/privacy_link.dart';
 import 'change_password_screen.dart';
+import 'coaching/progress_view.dart';
 import 'delete_account_screen.dart';
 
-/// Member details, language, change password, sign out.
+/// Member details, InBody (coaching gyms), language, change password, sign out.
 class AccountTab extends StatelessWidget {
   const AccountTab({super.key});
 
@@ -48,6 +49,18 @@ class AccountTab extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s32),
       children: [
         _ProfileHeader(name: m?.name, username: username),
+        if (session.appConfig.modules.coaching && !guest) ...[
+          const SizedBox(height: AppSpace.gapSection),
+          ListGroup(
+            children: [
+              ListRow(
+                icon: Icons.monitor_weight_outlined,
+                title: l10n.myProgress,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProgressScreen())),
+              ),
+            ],
+          ),
+        ],
         if (details.isNotEmpty)
           ListGroup(
             header: l10n.accountProfile,

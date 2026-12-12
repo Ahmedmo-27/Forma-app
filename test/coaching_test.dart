@@ -7,7 +7,9 @@ import 'package:forma_member/core/coaching_api.dart';
 import 'package:forma_member/models/app_config.dart';
 import 'package:forma_member/models/coaching.dart';
 import 'package:forma_member/screens/coaching/add_measurement_screen.dart';
+import 'package:forma_member/screens/account_tab.dart';
 import 'package:forma_member/screens/coaching/coaching_screen.dart';
+import 'package:forma_member/screens/coaching/progress_view.dart';
 import 'package:forma_member/screens/home_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -353,13 +355,18 @@ void main() {
       expect(find.textContaining('PT period ended'), findsOneWidget);
     });
 
-    testWidgets('plan overview and progress', (tester) async {
+    testWidgets('plan overview, and no Progress tab in Coaching', (tester) async {
       final t = fullTransport();
       await pump(tester, CoachingHome(api: apiWith(t), initialTab: 1));
       expect(find.text('WORKOUT PLAN'), findsOneWidget);
       expect(find.textContaining('PT period ended'), findsOneWidget);
-      await tester.tap(find.text('Progress'));
-      await tester.pumpAndSettle();
+      expect(find.byType(Tab), findsNWidgets(2));
+    });
+
+    testWidgets('my progress screen', (tester) async {
+      final t = fullTransport();
+      await pump(tester, ProgressScreen(api: apiWith(t)));
+      expect(find.text('InBody'), findsOneWidget);
       expect(find.text('2'), findsWidgets); // streak
       expect(find.text('Weight trend'), findsOneWidget);
       expect(find.byTooltip('Delete'), findsOneWidget); // only the member's own recent entry
@@ -441,13 +448,39 @@ void main() {
         }
 
         noError();
-        for (final i in [1, 2]) {
-          await tester.tap(find.byType(Tab).at(i));
-          await tester.pumpAndSettle();
-          noError();
-        }
+        await tester.tap(find.byType(Tab).at(1));
+        await tester.pumpAndSettle();
+        noError();
+      });
+
+      testWidgets('my progress fits at 200% text ($lang)', (tester) async {
+        await pump(tester, ProgressScreen(api: apiWith(fullTransport())), lang: lang, textScale: 2);
+        final e = tester.takeException();
+        expect(e, isNull, reason: e is FlutterError ? e.diagnostics.map((d) => d.toStringDeep()).join('\n') : '$e');
       });
     }
+  });
+
+  group('profile', () {
+    Future<void> pumpAccount(WidgetTester tester, DemoSession session) async {
+      tester.view.physicalSize = const Size(360 * 3, 740 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(demoApp(session, const Scaffold(body: AccountTab())));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('My progress is on the profile page for members when coaching is on', (tester) async {
+      await pumpAccount(tester, DemoSession()..appConfig = const AppConfig(modules: AppModules(coaching: true)));
+      expect(find.text('InBody'), findsOneWidget);
+    });
+
+    testWidgets('no My progress without coaching, or for guests', (tester) async {
+      await pumpAccount(tester, DemoSession());
+      expect(find.text('InBody'), findsNothing);
+      await pumpAccount(tester, DemoSession(guest: true)..appConfig = const AppConfig(viewer: Viewer.guest, modules: AppModules(coaching: true)));
+      expect(find.text('InBody'), findsNothing);
+    });
   });
 
   group('shell', () {

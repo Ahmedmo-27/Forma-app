@@ -2090,11 +2090,11 @@ abstract class AppLocalizations {
   /// **'My plan'**
   String get coachingMyPlan;
 
-  /// No description provided for @coachingProgress.
+  /// No description provided for @myProgress.
   ///
   /// In en, this message translates to:
-  /// **'Progress'**
-  String get coachingProgress;
+  /// **'InBody'**
+  String get myProgress;
 
   /// No description provided for @coachingWorkout.
   ///
@@ -2845,6 +2845,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose branch'**
   String get chooseBranch;
+
+  /// No description provided for @homeOfflineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing your last saved details — your QR still works at reception.'**
+  String get homeOfflineSaved;
+
+  /// No description provided for @homeRefreshFailedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh your membership. Showing your last saved details.'**
+  String get homeRefreshFailedSaved;
 }
 
 class _AppLocalizationsDelegate

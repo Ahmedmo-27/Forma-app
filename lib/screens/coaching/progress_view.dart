@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/coaching_api.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
+import '../../state/session_scope.dart';
 import '../../theme/app_tokens.dart';
 import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
@@ -10,6 +11,33 @@ import '../../widgets/action_feedback.dart';
 import 'add_measurement_screen.dart';
 import 'coaching_charts.dart';
 import 'coaching_screen.dart';
+
+/// "My progress" as its own page, opened from the profile page.
+class ProgressScreen extends StatefulWidget {
+  const ProgressScreen({super.key, this.api});
+
+  /// For tests; built from the session otherwise.
+  final CoachingApi? api;
+
+  @override
+  State<ProgressScreen> createState() => _ProgressScreenState();
+}
+
+class _ProgressScreenState extends State<ProgressScreen> {
+  CoachingApi? _api;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _api ??= widget.api ?? coachingApiFor(SessionScope.read(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(context.l10n.myProgress)),
+        body: ProgressView(api: _api!),
+      );
+}
 
 /// Streak and the last 30 days of ticks, then the member's body measurements (InBody) with a weight trend.
 class ProgressView extends StatefulWidget {
