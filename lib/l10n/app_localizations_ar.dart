@@ -1632,6 +1632,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get busyPacked => 'مزدحم جدًا';
 
   @override
+  String capacityNow(int percent) {
+    return 'السعة الآن $percent%';
+  }
+
+  @override
   String get busyNowHint => 'الآن، حسب تسجيلات الدخول';
 
   @override
@@ -1678,4 +1683,85 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get homeRefreshFailedSaved =>
       'تعذّر تحديث عضويتك. نعرض آخر بيانات محفوظة.';
+
+  @override
+  String get coachingMachine => 'الجهاز';
+
+  @override
+  String get coachingHowTo => 'طريقة الأداء';
+
+  @override
+  String get coachingTips => 'نصائح';
+
+  @override
+  String get coachingWatchDemo => 'شاهد الشرح';
+
+  @override
+  String get coachingNoSteps => 'لا توجد خطوات لهذا التمرين بعد. اسأل مدربك.';
+
+  @override
+  String coachingMuscleName(String muscle) {
+    String _temp0 = intl.Intl.selectLogic(muscle, {
+      'chest': 'صدر',
+      'upper_back': 'ظهر علوي',
+      'lats': 'مجانص',
+      'lower_back': 'ظهر سفلي',
+      'traps': 'ترابيس',
+      'front_delts': 'كتف أمامي',
+      'side_delts': 'كتف جانبي',
+      'rear_delts': 'كتف خلفي',
+      'biceps': 'بايسبس',
+      'triceps': 'ترايسبس',
+      'forearms': 'سواعد',
+      'abs': 'بطن',
+      'obliques': 'جوانب البطن',
+      'glutes': 'أرداف',
+      'quads': 'أمامي الفخذ',
+      'hamstrings': 'خلفي الفخذ',
+      'adductors': 'ضامّات الفخذ',
+      'abductors': 'مبعّدات الفخذ',
+      'calves': 'سمانة',
+      'neck': 'رقبة',
+      'full_body': 'الجسم كله',
+      'cardio': 'كارديو',
+      'other': '$muscle',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get coachingMusclesWorked => 'العضلات المستهدفة';
+
+  @override
+  String coachingAlsoWorks(String muscles) {
+    return 'تعمل أيضًا: $muscles';
+  }
+
+  @override
+  String get classScanButton => 'مسح رمز الحصة';
+
+  @override
+  String get classScanTitle => 'مسح رمز الحصة';
+
+  @override
+  String get classScanHint => 'وجّه الكاميرا نحو رمز الحصة المعروض.';
+
+  @override
+  String get classScanCameraFailed =>
+      'تعذّر فتح الكاميرا. اسمح بالوصول إلى الكاميرا من الإعدادات وحاول مرة أخرى.';
+
+  @override
+  String get classScanNotClassCode => 'هذا ليس رمز تسجيل حضور حصة.';
+
+  @override
+  String get classScanExpired =>
+      'انتهت صلاحية هذا الرمز. امسح الرمز المعروض مرة أخرى.';
+
+  @override
+  String get classScanDone => 'تم تسجيل حضورك في الحصة.';
+
+  @override
+  String classScanDoneCredits(int count) {
+    return 'تم تسجيل حضورك في الحصة · المتبقي $count حصص';
+  }
 }

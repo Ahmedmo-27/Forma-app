@@ -1,5 +1,7 @@
 import 'package:clock/clock.dart';
 
+import 'catalog.dart';
+
 DateTime? _date(dynamic value) => value == null ? null : DateTime.tryParse(value.toString())?.toLocal();
 int? _int(dynamic value) => value == null ? null : (value is num ? value.toInt() : int.tryParse('$value'));
 
@@ -162,6 +164,7 @@ class Subscription {
     this.sessionsLeft,
     this.sessionCredits = 0,
     this.sessionCreditsUsed = 0,
+    this.sessionSplit = const [],
     this.freezeLimitDays = 0,
     this.invitationLimit = 0,
   });
@@ -177,6 +180,7 @@ class Subscription {
   final int? sessionsLeft;
   final int sessionCredits;
   final int sessionCreditsUsed;
+  final List<SessionSplitLine> sessionSplit;
   final int freezeLimitDays;
   final int invitationLimit;
 
@@ -201,6 +205,7 @@ class Subscription {
         sessionsLeft: _int(json['sessionsLeft']),
         sessionCredits: _int(json['sessionCredits']) ?? 0,
         sessionCreditsUsed: _int(json['sessionCreditsUsed']) ?? 0,
+        sessionSplit: SessionSplitLine.listFrom(json['sessionSplit']),
         freezeLimitDays: _int(json['freezeLimitDays']) ?? 0,
         invitationLimit: _int(json['invitationLimit']) ?? 0,
       );

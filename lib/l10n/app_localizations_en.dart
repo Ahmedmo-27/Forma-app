@@ -1633,6 +1633,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get busyPacked => 'Packed';
 
   @override
+  String capacityNow(int percent) {
+    return 'At $percent% capacity';
+  }
+
+  @override
   String get busyNowHint => 'Right now, based on check-ins';
 
   @override
@@ -1675,4 +1680,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeRefreshFailedSaved =>
       'Could not refresh your membership. Showing your last saved details.';
+
+  @override
+  String get coachingMachine => 'Machine';
+
+  @override
+  String get coachingHowTo => 'How to do it';
+
+  @override
+  String get coachingTips => 'Tips';
+
+  @override
+  String get coachingWatchDemo => 'Watch demo';
+
+  @override
+  String get coachingNoSteps =>
+      'No steps for this exercise yet. Ask your coach.';
+
+  @override
+  String coachingMuscleName(String muscle) {
+    String _temp0 = intl.Intl.selectLogic(muscle, {
+      'chest': 'Chest',
+      'upper_back': 'Upper back',
+      'lats': 'Lats',
+      'lower_back': 'Lower back',
+      'traps': 'Traps',
+      'front_delts': 'Front delts',
+      'side_delts': 'Side delts',
+      'rear_delts': 'Rear delts',
+      'biceps': 'Biceps',
+      'triceps': 'Triceps',
+      'forearms': 'Forearms',
+      'abs': 'Abs',
+      'obliques': 'Obliques',
+      'glutes': 'Glutes',
+      'quads': 'Quads',
+      'hamstrings': 'Hamstrings',
+      'adductors': 'Adductors',
+      'abductors': 'Abductors',
+      'calves': 'Calves',
+      'neck': 'Neck',
+      'full_body': 'Full body',
+      'cardio': 'Cardio',
+      'other': '$muscle',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get coachingMusclesWorked => 'Muscles worked';
+
+  @override
+  String coachingAlsoWorks(String muscles) {
+    return 'Also works: $muscles';
+  }
+
+  @override
+  String get classScanButton => 'Scan class QR';
+
+  @override
+  String get classScanTitle => 'Scan class QR';
+
+  @override
+  String get classScanHint =>
+      'Point your camera at the QR code shown for your class.';
+
+  @override
+  String get classScanCameraFailed =>
+      'Could not open the camera. Allow camera access in Settings and try again.';
+
+  @override
+  String get classScanNotClassCode => 'This isn\'t a class check-in code.';
+
+  @override
+  String get classScanExpired =>
+      'This code has expired. Scan the code on the screen again.';
+
+  @override
+  String get classScanDone => 'You\'re checked into the class.';
+
+  @override
+  String classScanDoneCredits(int count) {
+    return 'You\'re checked into the class · $count session credits left';
+  }
 }

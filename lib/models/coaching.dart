@@ -29,10 +29,10 @@ enum PlanEmptyReason {
   ptExpired;
 
   static PlanEmptyReason parse(dynamic v) => switch (v) {
-        'pt_expired' => PlanEmptyReason.ptExpired,
-        'hidden' => PlanEmptyReason.hidden,
-        _ => PlanEmptyReason.none,
-      };
+    'pt_expired' => PlanEmptyReason.ptExpired,
+    'hidden' => PlanEmptyReason.hidden,
+    _ => PlanEmptyReason.none,
+  };
 }
 
 /// An English and Arabic name; [of] picks the app language, falling back to the other one.
@@ -61,13 +61,13 @@ class PlanHeader {
   final DateTime? endDate;
 
   factory PlanHeader.fromJson(Map<String, dynamic> json) => PlanHeader(
-        id: '${json['id'] ?? ''}',
-        title: _str(json['title']) ?? '',
-        notes: _str(json['notes']) ?? '',
-        version: _int(json['version']) ?? 0,
-        goal: _str(json['goal']) ?? 'general',
-        endDate: _date(json['endDate']),
-      );
+    id: '${json['id'] ?? ''}',
+    title: _str(json['title']) ?? '',
+    notes: _str(json['notes']) ?? '',
+    version: _int(json['version']) ?? 0,
+    goal: _str(json['goal']) ?? 'general',
+    endDate: _date(json['endDate']),
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -86,13 +86,13 @@ class PlanSet {
   bool get isWarmup => type == 'warmup';
 
   factory PlanSet.fromJson(Map<String, dynamic> json) => PlanSet(
-        type: _str(json['type']) ?? 'working',
-        reps: _int(json['reps']),
-        repsMax: _int(json['repsMax']),
-        durationSec: _int(json['durationSec']),
-        targetWeightKg: _num(json['targetWeightKg']),
-        targetRpe: _num(json['targetRpe']),
-      );
+    type: _str(json['type']) ?? 'working',
+    reps: _int(json['reps']),
+    repsMax: _int(json['repsMax']),
+    durationSec: _int(json['durationSec']),
+    targetWeightKg: _num(json['targetWeightKg']),
+    targetRpe: _num(json['targetRpe']),
+  );
 
   /// "8–12", "10", or null when the set is timed.
   String? get repsLabel {
@@ -103,6 +103,8 @@ class PlanSet {
 
 class PlanExercise {
   const PlanExercise({
+    this.exerciseKind,
+    this.exerciseId,
     required this.name,
     this.primaryMuscle,
     this.thumbnailUrl,
@@ -114,6 +116,9 @@ class PlanExercise {
     this.sets = const [],
   });
 
+  /// "reference" or "custom" plus its id: opens the technique sheet. Null from an older server.
+  final String? exerciseKind;
+  final String? exerciseId;
   final LocalName name;
   final String? primaryMuscle;
   final String? thumbnailUrl;
@@ -124,17 +129,83 @@ class PlanExercise {
   final String notes;
   final List<PlanSet> sets;
 
+  bool get hasDetail => exerciseKind != null && exerciseId != null;
+
   factory PlanExercise.fromJson(Map<String, dynamic> json) => PlanExercise(
-        name: LocalName.fromJson(json['name']),
-        primaryMuscle: _str(json['primaryMuscle']),
-        thumbnailUrl: _str(json['thumbnailUrl']),
-        equipmentLabel: _str(json['equipmentLabel']),
-        supersetGroup: _str(json['supersetGroup']),
-        restSec: _int(json['restSec']),
-        tempo: _str(json['tempo']),
-        notes: _str(json['notes']) ?? '',
-        sets: _list(json['sets']).map(PlanSet.fromJson).toList(),
-      );
+    exerciseKind: _str(json['exerciseKind']),
+    exerciseId: _str(json['exerciseId']),
+    name: LocalName.fromJson(json['name']),
+    primaryMuscle: _str(json['primaryMuscle']),
+    thumbnailUrl: _str(json['thumbnailUrl']),
+    equipmentLabel: _str(json['equipmentLabel']),
+    supersetGroup: _str(json['supersetGroup']),
+    restSec: _int(json['restSec']),
+    tempo: _str(json['tempo']),
+    notes: _str(json['notes']) ?? '',
+    sets: _list(json['sets']).map(PlanSet.fromJson).toList(),
+  );
+}
+
+/// English and Arabic lists of lines (technique steps, cues); [of] picks the app language, falling back.
+class LocalLines {
+  const LocalLines({this.en = const [], this.ar = const []});
+
+  final List<String> en;
+  final List<String> ar;
+
+  static List<String> _lines(dynamic v) => (v is List ? v : const []).map(_str).whereType<String>().toList();
+
+  factory LocalLines.fromJson(dynamic json) {
+    final m = _map(json);
+    return LocalLines(en: _lines(m['en']), ar: _lines(m['ar']));
+  }
+
+  List<String> of(String languageCode) => languageCode == 'ar' ? (ar.isNotEmpty ? ar : en) : (en.isNotEmpty ? en : ar);
+}
+
+/// How to do one exercise of the plan: photos, the machine, steps and cues
+/// (GET /member-portal/coaching/exercises/:kind/:id).
+class ExerciseDetail {
+  const ExerciseDetail({
+    required this.name,
+    this.primaryMuscle,
+    this.secondaryMuscles = const [],
+    this.imageUrls = const [],
+    this.mediaUrl,
+    this.instructions = const LocalLines(),
+    this.cues = const LocalLines(),
+    this.machineName,
+    this.machineImageUrl,
+    this.gymMachineLabel,
+  });
+
+  final LocalName name;
+  final String? primaryMuscle;
+  final List<String> secondaryMuscles;
+  final List<String> imageUrls;
+  final String? mediaUrl;
+  final LocalLines instructions;
+  final LocalLines cues;
+  final LocalName? machineName;
+  final String? machineImageUrl;
+  final String? gymMachineLabel;
+
+  factory ExerciseDetail.fromJson(Map<String, dynamic> json) {
+    final e = _map(json['exercise']);
+    final machine = e['machine'] is Map<String, dynamic> ? e['machine'] as Map<String, dynamic> : null;
+    return ExerciseDetail(
+      name: LocalName.fromJson(e['name']),
+      primaryMuscle: _str(e['primaryMuscle']),
+      secondaryMuscles: (e['secondaryMuscles'] is List ? e['secondaryMuscles'] as List : const []).map(_str).whereType<String>().toList(),
+      imageUrls: _list(e['images']).map((i) => _str(i['url'])).whereType<String>().toList(),
+      mediaUrl: _str(e['mediaUrl']),
+      instructions: LocalLines.fromJson(e['instructions']),
+      cues: LocalLines.fromJson(e['cues']),
+      machineName: machine == null ? null : LocalName.fromJson(machine['name']),
+      machineImageUrl: machine == null ? null : _str(machine['imageUrl']),
+      gymMachineLabel: _str(e['gymMachineLabel']),
+    );
+  }
 }
 
 class WorkoutDay {
@@ -149,12 +220,12 @@ class WorkoutDay {
   final List<PlanExercise> exercises;
 
   factory WorkoutDay.fromJson(Map<String, dynamic> json) => WorkoutDay(
-        key: '${json['key'] ?? ''}',
-        name: _str(json['name']) ?? '',
-        weekdays: _ints(json['weekdays']),
-        notes: _str(json['notes']) ?? '',
-        exercises: _list(json['exercises']).map(PlanExercise.fromJson).toList(),
-      );
+    key: '${json['key'] ?? ''}',
+    name: _str(json['name']) ?? '',
+    weekdays: _ints(json['weekdays']),
+    notes: _str(json['notes']) ?? '',
+    exercises: _list(json['exercises']).map(PlanExercise.fromJson).toList(),
+  );
 
   int get setCount => exercises.fold(0, (n, e) => n + e.sets.length);
 }
@@ -169,11 +240,11 @@ class WorkoutDaySummary {
   final int exerciseCount;
 
   factory WorkoutDaySummary.fromJson(Map<String, dynamic> json) => WorkoutDaySummary(
-        key: '${json['key'] ?? ''}',
-        name: _str(json['name']) ?? '',
-        weekdays: _ints(json['weekdays']),
-        exerciseCount: _int(json['exerciseCount']) ?? 0,
-      );
+    key: '${json['key'] ?? ''}',
+    name: _str(json['name']) ?? '',
+    weekdays: _ints(json['weekdays']),
+    exerciseCount: _int(json['exerciseCount']) ?? 0,
+  );
 }
 
 /// One ticked set.
@@ -187,20 +258,20 @@ class SetEntry {
   double? actualWeightKg;
 
   factory SetEntry.fromJson(Map<String, dynamic> json) => SetEntry(
-        exerciseIdx: _int(json['exerciseIdx']) ?? 0,
-        setIdx: _int(json['setIdx']) ?? 0,
-        done: json['done'] == true,
-        actualReps: _int(json['actualReps']),
-        actualWeightKg: _num(json['actualWeightKg']),
-      );
+    exerciseIdx: _int(json['exerciseIdx']) ?? 0,
+    setIdx: _int(json['setIdx']) ?? 0,
+    done: json['done'] == true,
+    actualReps: _int(json['actualReps']),
+    actualWeightKg: _num(json['actualWeightKg']),
+  );
 
   Map<String, dynamic> toJson() => {
-        'exerciseIdx': exerciseIdx,
-        'setIdx': setIdx,
-        'done': done,
-        'actualReps': actualReps,
-        'actualWeightKg': actualWeightKg,
-      };
+    'exerciseIdx': exerciseIdx,
+    'setIdx': setIdx,
+    'done': done,
+    'actualReps': actualReps,
+    'actualWeightKg': actualWeightKg,
+  };
 }
 
 /// The member's ticks for one workout day, keyed by exercise and set.
@@ -305,12 +376,12 @@ class Nutrients {
   }
 
   Nutrients operator +(Nutrients o) => Nutrients(
-        kcal: kcal + o.kcal,
-        proteinG: proteinG + o.proteinG,
-        carbsG: carbsG + o.carbsG,
-        fatG: fatG + o.fatG,
-        fiberG: fiberG + o.fiberG,
-      );
+    kcal: kcal + o.kcal,
+    proteinG: proteinG + o.proteinG,
+    carbsG: carbsG + o.carbsG,
+    fatG: fatG + o.fatG,
+    fiberG: fiberG + o.fiberG,
+  );
 }
 
 /// The coach's daily targets; a null field has no target.
@@ -338,7 +409,14 @@ class NutritionTargets {
 }
 
 class MealItem {
-  const MealItem({required this.name, required this.quantity, this.unitLabel = 'g', this.grams = 0, this.nutrients = Nutrients.zero, this.alternatives = const []});
+  const MealItem({
+    required this.name,
+    required this.quantity,
+    this.unitLabel = 'g',
+    this.grams = 0,
+    this.nutrients = Nutrients.zero,
+    this.alternatives = const [],
+  });
 
   final LocalName name;
   final double quantity;
@@ -348,13 +426,13 @@ class MealItem {
   final List<MealItem> alternatives;
 
   factory MealItem.fromJson(Map<String, dynamic> json) => MealItem(
-        name: LocalName.fromJson(json['name']),
-        quantity: _num(json['quantity']) ?? 0,
-        unitLabel: _str(json['unitLabel']) ?? 'g',
-        grams: _num(json['grams']) ?? 0,
-        nutrients: Nutrients.fromJson(json),
-        alternatives: _list(json['alternatives']).map(MealItem.fromJson).toList(),
-      );
+    name: LocalName.fromJson(json['name']),
+    quantity: _num(json['quantity']) ?? 0,
+    unitLabel: _str(json['unitLabel']) ?? 'g',
+    grams: _num(json['grams']) ?? 0,
+    nutrients: Nutrients.fromJson(json),
+    alternatives: _list(json['alternatives']).map(MealItem.fromJson).toList(),
+  );
 }
 
 class Meal {
@@ -369,16 +447,23 @@ class Meal {
   final Nutrients totals;
 
   factory Meal.fromJson(Map<String, dynamic> json) => Meal(
-        name: _str(json['name']) ?? '',
-        time: _str(json['time']),
-        notes: _str(json['notes']) ?? '',
-        items: _list(json['items']).map(MealItem.fromJson).toList(),
-        totals: Nutrients.fromJson(json['totals']),
-      );
+    name: _str(json['name']) ?? '',
+    time: _str(json['time']),
+    notes: _str(json['notes']) ?? '',
+    items: _list(json['items']).map(MealItem.fromJson).toList(),
+    totals: Nutrients.fromJson(json['totals']),
+  );
 }
 
 class DayType {
-  const DayType({required this.key, required this.name, this.weekdays = const [], this.targets = const NutritionTargets(), this.meals = const [], this.totals = Nutrients.zero});
+  const DayType({
+    required this.key,
+    required this.name,
+    this.weekdays = const [],
+    this.targets = const NutritionTargets(),
+    this.meals = const [],
+    this.totals = Nutrients.zero,
+  });
 
   final String key;
   final String name;
@@ -388,13 +473,13 @@ class DayType {
   final Nutrients totals;
 
   factory DayType.fromJson(Map<String, dynamic> json) => DayType(
-        key: '${json['key'] ?? ''}',
-        name: _str(json['name']) ?? '',
-        weekdays: _ints(json['weekdays']),
-        targets: NutritionTargets.fromJson(json['targets']),
-        meals: _list(json['meals']).map(Meal.fromJson).toList(),
-        totals: Nutrients.fromJson(json['totals']),
-      );
+    key: '${json['key'] ?? ''}',
+    name: _str(json['name']) ?? '',
+    weekdays: _ints(json['weekdays']),
+    targets: NutritionTargets.fromJson(json['targets']),
+    meals: _list(json['meals']).map(Meal.fromJson).toList(),
+    totals: Nutrients.fromJson(json['totals']),
+  );
 }
 
 /// What the member ticked for one meal: the whole meal, or some of its items.
@@ -444,8 +529,7 @@ class MealTicks {
   }
 
   List<Map<String, dynamic>> toJson() {
-    final list = _byMeal.values.where((t) => t.done || t.itemsDone.isNotEmpty).toList()
-      ..sort((a, b) => a.mealIdx - b.mealIdx);
+    final list = _byMeal.values.where((t) => t.done || t.itemsDone.isNotEmpty).toList()..sort((a, b) => a.mealIdx - b.mealIdx);
     return [for (final t in list) t.toJson()];
   }
 }
@@ -493,11 +577,11 @@ class CoachingToday {
   final NutritionToday nutrition;
 
   factory CoachingToday.fromJson(Map<String, dynamic> json) => CoachingToday(
-        date: _str(json['date']) ?? '',
-        today: _str(json['today']) ?? _str(json['date']) ?? '',
-        workout: WorkoutToday.fromJson(_map(json['workout'])),
-        nutrition: NutritionToday.fromJson(_map(json['nutrition'])),
-      );
+    date: _str(json['date']) ?? '',
+    today: _str(json['today']) ?? _str(json['date']) ?? '',
+    workout: WorkoutToday.fromJson(_map(json['workout'])),
+    nutrition: NutritionToday.fromJson(_map(json['nutrition'])),
+  );
 
   bool get hasAnyPlan => workout.available || nutrition.available;
 }
@@ -538,7 +622,14 @@ class CoachingPlans {
 // History
 
 class HistoryDay {
-  const HistoryDay({required this.date, this.setsDone = 0, this.setsTotal = 0, this.workoutCompleted = false, this.mealsDone = 0, this.mealsTotal = 0});
+  const HistoryDay({
+    required this.date,
+    this.setsDone = 0,
+    this.setsTotal = 0,
+    this.workoutCompleted = false,
+    this.mealsDone = 0,
+    this.mealsTotal = 0,
+  });
 
   final String date;
   final int setsDone;
@@ -579,12 +670,12 @@ class CoachingHistory {
   final List<HistoryDay> days;
 
   factory CoachingHistory.fromJson(Map<String, dynamic> json) => CoachingHistory(
-        from: _str(json['from']) ?? '',
-        to: _str(json['to']) ?? '',
-        today: _str(json['today']) ?? _str(json['to']) ?? '',
-        streak: _int(json['streak']) ?? 0,
-        days: _list(json['days']).map(HistoryDay.fromJson).toList(),
-      );
+    from: _str(json['from']) ?? '',
+    to: _str(json['to']) ?? '',
+    today: _str(json['today']) ?? _str(json['to']) ?? '',
+    streak: _int(json['streak']) ?? 0,
+    days: _list(json['days']).map(HistoryDay.fromJson).toList(),
+  );
 
   HistoryDay? on(String date) {
     for (final d in days) {
@@ -716,20 +807,20 @@ class NewMeasurement {
   final String? notes;
 
   Map<String, dynamic> toJson() => {
-        'weightKg': weightKg,
-        if (measuredAt != null) 'measuredAt': measuredAt!.toUtc().toIso8601String(),
-        if (skeletalMuscleMassKg != null) 'skeletalMuscleMassKg': skeletalMuscleMassKg,
-        if (bodyFatMassKg != null) 'bodyFatMassKg': bodyFatMassKg,
-        if (bodyFatPct != null) 'bodyFatPct': bodyFatPct,
-        if (bmi != null) 'bmi': bmi,
-        if (visceralFatLevel != null) 'visceralFatLevel': visceralFatLevel,
-        if (bmrKcal != null) 'bmrKcal': bmrKcal,
-        if (totalBodyWaterL != null) 'totalBodyWaterL': totalBodyWaterL,
-        if (proteinKg != null) 'proteinKg': proteinKg,
-        if (mineralKg != null) 'mineralKg': mineralKg,
-        if (inbodyScore != null) 'inbodyScore': inbodyScore,
-        if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
-      };
+    'weightKg': weightKg,
+    if (measuredAt != null) 'measuredAt': measuredAt!.toUtc().toIso8601String(),
+    if (skeletalMuscleMassKg != null) 'skeletalMuscleMassKg': skeletalMuscleMassKg,
+    if (bodyFatMassKg != null) 'bodyFatMassKg': bodyFatMassKg,
+    if (bodyFatPct != null) 'bodyFatPct': bodyFatPct,
+    if (bmi != null) 'bmi': bmi,
+    if (visceralFatLevel != null) 'visceralFatLevel': visceralFatLevel,
+    if (bmrKcal != null) 'bmrKcal': bmrKcal,
+    if (totalBodyWaterL != null) 'totalBodyWaterL': totalBodyWaterL,
+    if (proteinKg != null) 'proteinKg': proteinKg,
+    if (mineralKg != null) 'mineralKg': mineralKg,
+    if (inbodyScore != null) 'inbodyScore': inbodyScore,
+    if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
+  };
 }
 
 /// "YYYY-MM-DD" ↔ a local calendar date (no time zone shift).

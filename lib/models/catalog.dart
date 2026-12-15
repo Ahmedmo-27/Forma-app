@@ -13,6 +13,24 @@ String? _str(dynamic v) {
 List<String> _strings(dynamic v) => (v as List? ?? const []).map((e) => '$e').where((e) => e.isNotEmpty).toList();
 List<Map<String, dynamic>> _maps(dynamic v) => (v as List? ?? const []).whereType<Map<String, dynamic>>().toList();
 
+/// One class or category's share of a package's class credits (e.g. Upper body 2).
+/// [left] is set only on a member's own subscription.
+class SessionSplitLine {
+  const SessionSplitLine({required this.name, required this.credits, this.left});
+
+  final String name;
+  final int credits;
+  final int? left;
+
+  factory SessionSplitLine.fromJson(Map<String, dynamic> j) => SessionSplitLine(
+        name: '${j['name'] ?? ''}',
+        credits: _int(j['credits']),
+        left: j['left'] == null ? null : _int(j['left']),
+      );
+
+  static List<SessionSplitLine> listFrom(dynamic v) => _maps(v).map(SessionSplitLine.fromJson).toList();
+}
+
 class CatalogPromotion {
   const CatalogPromotion({required this.type, required this.quantity, required this.name});
 
@@ -43,6 +61,7 @@ class CatalogPackage {
     this.sessions = const [],
     this.sessionCategories = const [],
     this.sessionCredits = 0,
+    this.sessionSplit = const [],
     this.sharedBy,
     this.branches = const [],
     this.promotions = const [],
@@ -66,6 +85,7 @@ class CatalogPackage {
   final List<String> sessions;
   final List<String> sessionCategories;
   final int sessionCredits;
+  final List<SessionSplitLine> sessionSplit;
 
   /// People sharing one package, or null when it is not shared.
   final int? sharedBy;
@@ -94,6 +114,7 @@ class CatalogPackage {
       sessions: _strings(j['sessions']),
       sessionCategories: _strings(j['sessionCategories']),
       sessionCredits: _int(j['sessionCredits']),
+      sessionSplit: SessionSplitLine.listFrom(j['sessionSplit']),
       sharedBy: shared is Map ? _int(shared['members']) : null,
       branches: _strings(j['branches']),
       promotions: _maps(j['promotions']).map(CatalogPromotion.fromJson).toList(),

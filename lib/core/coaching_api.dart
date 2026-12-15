@@ -207,22 +207,24 @@ class CoachingApi {
   }
 
   Future<SaveOutcome> saveWorkout({required PlanHeader plan, required String dayKey, required String date, required WorkoutTicks ticks}) =>
-      _save(PendingLog(kind: 'workout', body: {
-        'planId': plan.id,
-        'planVersion': plan.version,
-        'dayKey': dayKey,
-        'date': date,
-        'entries': ticks.toJson(),
-      }));
+      _save(
+        PendingLog(
+          kind: 'workout',
+          body: {'planId': plan.id, 'planVersion': plan.version, 'dayKey': dayKey, 'date': date, 'entries': ticks.toJson()},
+        ),
+      );
 
-  Future<SaveOutcome> saveNutrition({required PlanHeader plan, required String dayTypeKey, required String date, required MealTicks ticks}) =>
-      _save(PendingLog(kind: 'nutrition', body: {
-        'planId': plan.id,
-        'planVersion': plan.version,
-        'dayTypeKey': dayTypeKey,
-        'date': date,
-        'meals': ticks.toJson(),
-      }));
+  Future<SaveOutcome> saveNutrition({
+    required PlanHeader plan,
+    required String dayTypeKey,
+    required String date,
+    required MealTicks ticks,
+  }) => _save(
+    PendingLog(
+      kind: 'nutrition',
+      body: {'planId': plan.id, 'planVersion': plan.version, 'dayTypeKey': dayTypeKey, 'date': date, 'meals': ticks.toJson()},
+    ),
+  );
 
   /// One queue reader-writer at a time, across every [CoachingApi] on the phone: a flush and a save that overlap
   /// would each write back their own copy of the queue and drop the other's ticks.
@@ -307,18 +309,22 @@ class CoachingApi {
 
   Future<CoachingPlans> plans() async => CoachingPlans.fromJson(await _guard(() => transport.get('$_base/plans')));
 
+  Future<ExerciseDetail> exerciseDetail(PlanExercise ex) async => ExerciseDetail.fromJson(
+    await _guard(() => transport.get('$_base/exercises/${Uri.encodeComponent(ex.exerciseKind!)}/${Uri.encodeComponent(ex.exerciseId!)}')),
+  );
+
   Future<CoachingHistory> history({String? from, String? to}) async =>
       CoachingHistory.fromJson(await _guard(() => transport.get('$_base/history', query: {'from': ?from, 'to': ?to})));
 
-  Future<MeasurementList> measurements() async =>
-      MeasurementList.fromJson(await _guard(() => transport.get('$_base/measurements')));
+  Future<MeasurementList> measurements() async => MeasurementList.fromJson(await _guard(() => transport.get('$_base/measurements')));
 
   Future<Measurement> addMeasurement(NewMeasurement m) async =>
       Measurement.fromJson(await _guard(() => transport.post('$_base/measurements', m.toJson())));
 
   /// Reads an InBody printout (photo or PDF) into a draft the member checks before saving. Saves nothing.
   Future<InbodyScan> scanMeasurement(List<int> bytes, String filename) async => InbodyScan.fromJson(
-      await _guard(() => transport.postFile('$_base/measurements/scan', field: 'file', bytes: bytes, filename: filename)));
+    await _guard(() => transport.postFile('$_base/measurements/scan', field: 'file', bytes: bytes, filename: filename)),
+  );
 
   /// Keeps the printout with the entry the member saved.
   Future<void> attachMeasurementScan(String id, List<int> bytes, String filename) =>

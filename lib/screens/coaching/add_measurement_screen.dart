@@ -150,21 +150,23 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
     }
     setState(() => _saving = true);
     try {
-      final saved = await widget.api.addMeasurement(NewMeasurement(
-        weightKg: _weight.value!,
-        measuredAt: _measuredAt,
-        bodyFatPct: _fatPct.value,
-        skeletalMuscleMassKg: _muscle.value,
-        bodyFatMassKg: _fatMass.value,
-        bmi: _bmi.value,
-        visceralFatLevel: _visceral.value,
-        bmrKcal: _bmr.value,
-        totalBodyWaterL: _water.value,
-        proteinKg: _protein.value,
-        mineralKg: _mineral.value,
-        inbodyScore: _score.value,
-        notes: _notes.text,
-      ));
+      final saved = await widget.api.addMeasurement(
+        NewMeasurement(
+          weightKg: _weight.value!,
+          measuredAt: _measuredAt,
+          bodyFatPct: _fatPct.value,
+          skeletalMuscleMassKg: _muscle.value,
+          bodyFatMassKg: _fatMass.value,
+          bmi: _bmi.value,
+          visceralFatLevel: _visceral.value,
+          bmrKcal: _bmr.value,
+          totalBodyWaterL: _water.value,
+          proteinKg: _protein.value,
+          mineralKg: _mineral.value,
+          inbodyScore: _score.value,
+          notes: _notes.text,
+        ),
+      );
       var attached = true;
       final bytes = _fileBytes;
       if (bytes != null) {
@@ -198,24 +200,29 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
     final helper = scan == null
         ? null
         : scan.dropped.contains(f.key)
-            ? l10n.coachingScanDroppedField
-            : scan.unsure.contains(f.key)
-                ? l10n.coachingScanUnsureField
-                : scan.found.contains(f.key)
-                    ? l10n.coachingScanReadField
-                    : null;
+        ? l10n.coachingScanDroppedField
+        : scan.unsure.contains(f.key)
+        ? l10n.coachingScanUnsureField
+        : scan.found.contains(f.key)
+        ? l10n.coachingScanReadField
+        : null;
     final careful = scan != null && (scan.dropped.contains(f.key) || scan.unsure.contains(f.key));
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s12),
       child: TextFormField(
         controller: f.controller,
         keyboardType: TextInputType.numberWithOptions(decimal: f.decimal),
-        inputFormatters: [FilteringTextInputFormatter.allow(f.decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]')), LengthLimitingTextInputFormatter(7)],
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(f.decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]')),
+          LengthLimitingTextInputFormatter(7),
+        ],
         decoration: InputDecoration(
           labelText: f.label(l10n),
           helperText: helper,
           helperStyle: careful ? TextStyle(color: Theme.of(context).colorScheme.error) : null,
-          prefixIcon: helper == null ? null : Icon(careful ? Icons.warning_amber_rounded : Icons.document_scanner_outlined, size: AppSpace.s20),
+          prefixIcon: helper == null
+              ? null
+              : Icon(careful ? Icons.warning_amber_rounded : Icons.document_scanner_outlined, size: AppSpace.s20),
         ),
         validator: (v) => _validate(l10n, f, v, required: required),
       ),
@@ -237,7 +244,11 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
             if (bytes == null)
               Text(l10n.coachingScanBody, style: theme.textTheme.bodyMedium)
             else if (_fileIsPdf)
-              ListTile(contentPadding: EdgeInsetsDirectional.zero, leading: const Icon(Icons.picture_as_pdf_outlined), title: Text(_fileName ?? ''))
+              ListTile(
+                contentPadding: EdgeInsetsDirectional.zero,
+                leading: const Icon(Icons.picture_as_pdf_outlined),
+                title: Text(_fileName ?? ''),
+              )
             else
               GestureDetector(
                 onTap: () => showDialog<void>(
@@ -251,19 +262,33 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
               ),
             const SizedBox(height: AppSpace.s12),
             if (_scanning)
-              Row(children: [
-                const SizedBox.square(dimension: AppSpace.s20, child: CircularProgressIndicator(strokeWidth: 2)),
-                const SizedBox(width: AppSpace.s12),
-                Expanded(child: Text(l10n.coachingScanning)),
-              ])
+              Row(
+                children: [
+                  const SizedBox.square(dimension: AppSpace.s20, child: CircularProgressIndicator(strokeWidth: 2)),
+                  const SizedBox(width: AppSpace.s12),
+                  Expanded(child: Text(l10n.coachingScanning)),
+                ],
+              )
             else
               Wrap(
                 spacing: AppSpace.s8,
                 runSpacing: AppSpace.s8,
                 children: [
-                  OutlinedButton.icon(onPressed: () => _pick('camera'), icon: const Icon(Icons.photo_camera_outlined), label: Text(bytes == null ? l10n.coachingScanCamera : l10n.coachingScanAgain)),
-                  OutlinedButton.icon(onPressed: () => _pick('gallery'), icon: const Icon(Icons.photo_library_outlined), label: Text(l10n.coachingScanGallery)),
-                  OutlinedButton.icon(onPressed: () => _pick('pdf'), icon: const Icon(Icons.picture_as_pdf_outlined), label: Text(l10n.coachingScanPdf)),
+                  OutlinedButton.icon(
+                    onPressed: () => _pick('camera'),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(bytes == null ? l10n.coachingScanCamera : l10n.coachingScanAgain),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _pick('gallery'),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l10n.coachingScanGallery),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _pick('pdf'),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(l10n.coachingScanPdf),
+                  ),
                 ],
               ),
             if (_scan != null) ...[

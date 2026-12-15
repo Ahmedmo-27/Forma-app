@@ -8,6 +8,7 @@ import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
 import '../../widgets/action_feedback.dart';
 import 'coaching_screen.dart';
+import 'exercise_detail_sheet.dart';
 import 'meal_card.dart';
 import 'workout_card.dart';
 
@@ -53,7 +54,9 @@ class _PlanOverviewViewState extends State<PlanOverviewView> {
     if (p == null && _error == null) {
       children = const [SkeletonList()];
     } else if (p == null) {
-      children = [EmptyState(icon: Icons.cloud_off_outlined, message: actionErrorText(context, _error!), actionLabel: l10n.tryAgain, onAction: _load)];
+      children = [
+        EmptyState(icon: Icons.cloud_off_outlined, message: actionErrorText(context, _error!), actionLabel: l10n.tryAgain, onAction: _load),
+      ];
     } else if (p.workoutPlan == null && p.nutritionPlan == null) {
       children = [EmptyState(icon: Icons.fitness_center, title: l10n.coachingTab, message: planReasonText(l10n, p.workoutReason))];
     } else {
@@ -63,7 +66,7 @@ class _PlanOverviewViewState extends State<PlanOverviewView> {
           AppAlert(tone: Tone.neutral, message: planReasonText(l10n, p.workoutReason))
         else ...[
           _PlanTitle(plan: p.workoutPlan!),
-          for (final day in p.workoutDays) _WorkoutDayTile(day: day),
+          for (final day in p.workoutDays) _WorkoutDayTile(day: day, api: widget.api),
         ],
         SectionHeader(l10n.coachingMealPlan),
         if (p.nutritionPlan == null)
@@ -110,9 +113,10 @@ String _weekdays(BuildContext context, List<int> days) =>
     days.isEmpty ? context.l10n.coachingAnyDay : AppDates.list(context, [for (final d in days) weekdayName(context, d)]);
 
 class _WorkoutDayTile extends StatelessWidget {
-  const _WorkoutDayTile({required this.day});
+  const _WorkoutDayTile({required this.day, required this.api});
 
   final WorkoutDay day;
+  final CoachingApi api;
 
   @override
   Widget build(BuildContext context) {
@@ -130,24 +134,32 @@ class _WorkoutDayTile extends StatelessWidget {
           subtitle: Text('${_weekdays(context, day.weekdays)} · ${l10n.coachingExerciseCount(day.exercises.length)}'),
           childrenPadding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s12),
           children: [
-            if (day.notes.isNotEmpty) Align(alignment: AlignmentDirectional.centerStart, child: Text(day.notes, style: text.bodySmall)),
+            if (day.notes.isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(day.notes, style: text.bodySmall),
+              ),
             for (final ex in day.exercises)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: AppSpace.s8),
-                child: Row(
-                  children: [
-                    ExerciseThumb(url: ex.thumbnailUrl, size: 40),
-                    const SizedBox(width: AppSpace.s12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(ex.name.of(lang), style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                          Text(_setsSummary(l10n, ex), style: text.bodySmall?.copyWith(color: r.muted)),
-                        ],
+              InkWell(
+                onTap: ex.hasDetail ? () => showExerciseDetail(context, api, ex) : null,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpace.s8),
+                  child: Row(
+                    children: [
+                      ExerciseThumb(url: ex.thumbnailUrl, size: 40),
+                      const SizedBox(width: AppSpace.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(ex.name.of(lang), style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(_setsSummary(l10n, ex), style: text.bodySmall?.copyWith(color: r.muted)),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      if (ex.hasDetail) Icon(Icons.info_outline, size: 20, color: r.muted),
+                    ],
+                  ),
                 ),
               ),
           ],

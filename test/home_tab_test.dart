@@ -181,7 +181,7 @@ void main() {
           'branches': [
             {'locationId': 'l1', 'name': 'Maadi', 'level': 'quiet', 'isPeakNow': false, 'today': []},
             {
-              'locationId': 'l2', 'name': 'Nasr City', 'level': 'busy', 'count': 42, 'isPeakNow': true,
+              'locationId': 'l2', 'name': 'Nasr City', 'level': 'busy', 'count': 42, 'percent': 70, 'isPeakNow': true,
               'currentPeak': {'start': '17:00', 'end': '21:00'},
               'today': [{'start': '17:00', 'end': '21:00'}],
             },
@@ -197,6 +197,7 @@ void main() {
       expect(find.text(l10n.gymBusynessTitle.toUpperCase()), findsOneWidget);
       expect(find.text(l10n.busyBusy), findsOneWidget);
       expect(find.text(l10n.busyNowWithCount(42)), findsOneWidget);
+      expect(find.text(l10n.capacityNow(70)), findsOneWidget);
       expect(find.text(l10n.peakNowChip), findsOneWidget);
       expect(find.text('Nasr City'), findsWidgets);
 

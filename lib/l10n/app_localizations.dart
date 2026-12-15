@@ -2798,6 +2798,12 @@ abstract class AppLocalizations {
   /// **'Packed'**
   String get busyPacked;
 
+  /// No description provided for @capacityNow.
+  ///
+  /// In en, this message translates to:
+  /// **'At {percent}% capacity'**
+  String capacityNow(int percent);
+
   /// No description provided for @busyNowHint.
   ///
   /// In en, this message translates to:
@@ -2857,6 +2863,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not refresh your membership. Showing your last saved details.'**
   String get homeRefreshFailedSaved;
+
+  /// No description provided for @coachingMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine'**
+  String get coachingMachine;
+
+  /// No description provided for @coachingHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'How to do it'**
+  String get coachingHowTo;
+
+  /// No description provided for @coachingTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get coachingTips;
+
+  /// No description provided for @coachingWatchDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch demo'**
+  String get coachingWatchDemo;
+
+  /// No description provided for @coachingNoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'No steps for this exercise yet. Ask your coach.'**
+  String get coachingNoSteps;
+
+  /// No description provided for @coachingMuscleName.
+  ///
+  /// In en, this message translates to:
+  /// **'{muscle, select, chest{Chest} upper_back{Upper back} lats{Lats} lower_back{Lower back} traps{Traps} front_delts{Front delts} side_delts{Side delts} rear_delts{Rear delts} biceps{Biceps} triceps{Triceps} forearms{Forearms} abs{Abs} obliques{Obliques} glutes{Glutes} quads{Quads} hamstrings{Hamstrings} adductors{Adductors} abductors{Abductors} calves{Calves} neck{Neck} full_body{Full body} cardio{Cardio} other{{muscle}}}'**
+  String coachingMuscleName(String muscle);
+
+  /// No description provided for @coachingMusclesWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscles worked'**
+  String get coachingMusclesWorked;
+
+  /// No description provided for @coachingAlsoWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Also works: {muscles}'**
+  String coachingAlsoWorks(String muscles);
+
+  /// No description provided for @classScanButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan class QR'**
+  String get classScanButton;
+
+  /// No description provided for @classScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan class QR'**
+  String get classScanTitle;
+
+  /// No description provided for @classScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at the QR code shown for your class.'**
+  String get classScanHint;
+
+  /// No description provided for @classScanCameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the camera. Allow camera access in Settings and try again.'**
+  String get classScanCameraFailed;
+
+  /// No description provided for @classScanNotClassCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a class check-in code.'**
+  String get classScanNotClassCode;
+
+  /// No description provided for @classScanExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Scan the code on the screen again.'**
+  String get classScanExpired;
+
+  /// No description provided for @classScanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re checked into the class.'**
+  String get classScanDone;
+
+  /// No description provided for @classScanDoneCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re checked into the class · {count} session credits left'**
+  String classScanDoneCredits(int count);
 }
 
 class _AppLocalizationsDelegate

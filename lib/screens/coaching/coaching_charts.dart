@@ -8,14 +8,7 @@ import '../../theme/forma_roles.dart';
 
 /// A progress ring: eaten versus target for one macro, the value in numerals inside.
 class MacroRing extends StatelessWidget {
-  const MacroRing({
-    super.key,
-    required this.label,
-    required this.value,
-    this.target,
-    this.tolerancePct = 5,
-    this.size = 72,
-  });
+  const MacroRing({super.key, required this.label, required this.value, this.target, this.tolerancePct = 5, this.size = 72});
 
   final String label;
   final double value;

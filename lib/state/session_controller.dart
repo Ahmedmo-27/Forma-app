@@ -322,6 +322,11 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   Future<Map<String, dynamic>> resolveCardChoice(String entryId, String key) =>
       _guarded(() => api.post('/member-portal/card-checkin/$entryId/resolve', {'key': key}));
 
+  /// Check into a class with a scanned class QR (the code or the whole URL).
+  /// Throws [ApiException] when refused (expired code, no package for this class, full…).
+  Future<Map<String, dynamic>> classCheckIn(String code) =>
+      _guarded(() => api.post('/member-portal/class-check-in', {'token': code}));
+
   /// How busy the gym's branches are now, plus today's peak hours.
   Future<GymOccupancy> occupancy() =>
       _guarded(() async => GymOccupancy.fromJson(await api.get('/member-portal/occupancy')));

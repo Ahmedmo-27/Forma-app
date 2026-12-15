@@ -46,6 +46,7 @@ class BranchOccupancy {
     required this.name,
     this.level,
     this.count,
+    this.percent,
     this.isPeakNow = false,
     this.currentPeak,
     this.nextPeak,
@@ -60,6 +61,9 @@ class BranchOccupancy {
 
   /// Members in the branch now; null unless the gym shows the headcount.
   final int? count;
+
+  /// Percent of capacity (the gym's packed number = 100%); null when level is null.
+  final int? percent;
   final bool isPeakNow;
   final PeakWindow? currentPeak;
   final PeakWindow? nextPeak;
@@ -79,6 +83,7 @@ class BranchOccupancy {
           _ => null,
         },
         count: (json['count'] as num?)?.toInt(),
+        percent: (json['percent'] as num?)?.toInt(),
         isPeakNow: json['isPeakNow'] == true,
         currentPeak: PeakWindow.fromJson(json['currentPeak']),
         nextPeak: PeakWindow.fromJson(json['nextPeak']),

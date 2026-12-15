@@ -17,19 +17,15 @@ import 'today_view.dart';
 CoachingApi coachingApiFor(SessionController session) {
   // The username is saved at sign-in, so the key is right even on an offline launch before /me answers.
   final memberKey = session.lastUsername ?? session.profile?.member.id ?? 'anon';
-  return CoachingApi(
-    transport: ApiCoachingTransport(session.api),
-    store: CoachingStore(memberKey),
-    onApiError: session.handleApiError,
-  );
+  return CoachingApi(transport: ApiCoachingTransport(session.api), store: CoachingStore(memberKey), onApiError: session.handleApiError);
 }
 
 /// Why a plan is missing, in the member's words.
 String planReasonText(AppLocalizations l10n, PlanEmptyReason reason) => switch (reason) {
-      PlanEmptyReason.ptExpired => l10n.coachingPtExpired,
-      PlanEmptyReason.hidden => l10n.coachingPlanHidden,
-      PlanEmptyReason.none => l10n.coachingNoPlan,
-    };
+  PlanEmptyReason.ptExpired => l10n.coachingPtExpired,
+  PlanEmptyReason.hidden => l10n.coachingPlanHidden,
+  PlanEmptyReason.none => l10n.coachingNoPlan,
+};
 
 /// "60", "62.5": numbers without a pointless ".0".
 String fmtNum(num? v, {int places = 1}) {
@@ -73,7 +69,12 @@ class _CoachingHomeState extends State<CoachingHome> {
       initialIndex: widget.initialTab.clamp(0, 1),
       child: Column(
         children: [
-          TabBar(tabs: [Tab(text: l10n.coachingToday), Tab(text: l10n.coachingMyPlan)]),
+          TabBar(
+            tabs: [
+              Tab(text: l10n.coachingToday),
+              Tab(text: l10n.coachingMyPlan),
+            ],
+          ),
           Expanded(
             child: TabBarView(
               children: [
@@ -97,9 +98,9 @@ class CoachingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.l10n.coachingTab)),
-        body: CoachingHome(api: api, initialTab: initialTab),
-      );
+    appBar: AppBar(title: Text(context.l10n.coachingTab)),
+    body: CoachingHome(api: api, initialTab: initialTab),
+  );
 }
 
 /// Home's way in: goes to the Coaching tab when the shell has one, otherwise opens [CoachingScreen].

@@ -34,9 +34,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.l10n.myProgress)),
-        body: ProgressView(api: _api!),
-      );
+    appBar: AppBar(title: Text(context.l10n.myProgress)),
+    body: ProgressView(api: _api!),
+  );
 }
 
 /// Streak and the last 30 days of ticks, then the member's body measurements (InBody) with a weight trend.
@@ -81,15 +81,18 @@ class _ProgressViewState extends State<ProgressView> {
   }
 
   Future<void> _add() async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => AddMeasurementScreen(api: widget.api)),
-    );
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => AddMeasurementScreen(api: widget.api)));
     if (saved == true) _load();
   }
 
   Future<void> _delete(Measurement m) async {
     final l10n = context.l10n;
-    final ok = await confirmAction(context, title: l10n.coachingDeleteTitle, body: l10n.coachingDeleteBody, confirmLabel: l10n.coachingDelete);
+    final ok = await confirmAction(
+      context,
+      title: l10n.coachingDeleteTitle,
+      body: l10n.coachingDeleteBody,
+      confirmLabel: l10n.coachingDelete,
+    );
     if (!ok || !mounted) return;
     try {
       await widget.api.deleteMeasurement(m.id);
@@ -110,9 +113,19 @@ class _ProgressViewState extends State<ProgressView> {
     if (!_loaded) {
       children = const [SkeletonList()];
     } else if (h == null || m == null) {
-      children = [EmptyState(icon: Icons.cloud_off_outlined, message: _error == null ? l10n.loadFailed : actionErrorText(context, _error!), actionLabel: l10n.tryAgain, onAction: _load)];
+      children = [
+        EmptyState(
+          icon: Icons.cloud_off_outlined,
+          message: _error == null ? l10n.loadFailed : actionErrorText(context, _error!),
+          actionLabel: l10n.tryAgain,
+          onAction: _load,
+        ),
+      ];
     } else {
-      final weights = [for (final x in m.items) if (x.weightKg != null) TrendPoint(x.measuredAt, x.weightKg!)];
+      final weights = [
+        for (final x in m.items)
+          if (x.weightKg != null) TrendPoint(x.measuredAt, x.weightKg!),
+      ];
       children = [
         _HistoryCard(history: h),
         SectionHeader(l10n.coachingMeasurements),
@@ -121,7 +134,12 @@ class _ProgressViewState extends State<ProgressView> {
           const SizedBox(height: AppSpace.s12),
         ],
         if (m.items.isEmpty)
-          EmptyState(icon: Icons.monitor_weight_outlined, message: l10n.coachingNoMeasurements, actionLabel: l10n.coachingAddMeasurement, onAction: _add)
+          EmptyState(
+            icon: Icons.monitor_weight_outlined,
+            message: l10n.coachingNoMeasurements,
+            actionLabel: l10n.coachingAddMeasurement,
+            onAction: _add,
+          )
         else ...[
           if (weights.length >= 2) ...[
             SurfaceCard(
@@ -131,10 +149,7 @@ class _ProgressViewState extends State<ProgressView> {
                   Text(l10n.coachingWeightTrend, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                   if (m.sinceFirstWeightKg != null || m.sinceFirstBodyFatPct != null)
                     Text(
-                      '${l10n.coachingSinceStart}: ${[
-                        if (m.sinceFirstWeightKg != null) '${_signed(m.sinceFirstWeightKg!)} ${l10n.coachingKg}',
-                        if (m.sinceFirstBodyFatPct != null) '${l10n.coachingBodyFat} ${_signed(m.sinceFirstBodyFatPct!)}%',
-                      ].join(' · ')}',
+                      '${l10n.coachingSinceStart}: ${[if (m.sinceFirstWeightKg != null) '${_signed(m.sinceFirstWeightKg!)} ${l10n.coachingKg}', if (m.sinceFirstBodyFatPct != null) '${l10n.coachingBodyFat} ${_signed(m.sinceFirstBodyFatPct!)}%'].join(' · ')}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: FormaRoles.of(context).muted),
                     ),
                   const SizedBox(height: AppSpace.s12),
@@ -144,7 +159,9 @@ class _ProgressViewState extends State<ProgressView> {
             ),
             const SizedBox(height: AppSpace.s12),
           ],
-          ListGroup(children: [for (final x in m.items) _MeasurementRow(m: x, onDelete: x.canDelete ? () => _delete(x) : null)]),
+          ListGroup(
+            children: [for (final x in m.items) _MeasurementRow(m: x, onDelete: x.canDelete ? () => _delete(x) : null)],
+          ),
         ],
       ];
     }
@@ -195,9 +212,7 @@ class _HistoryCard extends StatelessWidget {
           Wrap(
             spacing: AppSpace.s4,
             runSpacing: AppSpace.s4,
-            children: [
-              for (final key in days) _DayCell(date: key, day: history.on(key), isToday: key == history.today),
-            ],
+            children: [for (final key in days) _DayCell(date: key, day: history.on(key), isToday: key == history.today)],
           ),
         ],
       ),
@@ -256,7 +271,8 @@ class _MeasurementRow extends StatelessWidget {
     final l10n = context.l10n;
     final r = FormaRoles.of(context);
     final parts = <String>[
-      if (m.weightKg != null) '${fmtNum(m.weightKg)} ${l10n.coachingKg}${m.deltaWeightKg != null && m.deltaWeightKg != 0 ? ' (${_signed(m.deltaWeightKg!)})' : ''}',
+      if (m.weightKg != null)
+        '${fmtNum(m.weightKg)} ${l10n.coachingKg}${m.deltaWeightKg != null && m.deltaWeightKg != 0 ? ' (${_signed(m.deltaWeightKg!)})' : ''}',
       if (m.bodyFatPct != null) '${l10n.coachingBodyFat} ${fmtNum(m.bodyFatPct)}%',
       if (m.skeletalMuscleMassKg != null) '${l10n.coachingMuscle} ${fmtNum(m.skeletalMuscleMassKg)} ${l10n.coachingKg}',
     ];
@@ -271,7 +287,11 @@ class _MeasurementRow extends StatelessWidget {
       icon: Icons.monitor_weight_outlined,
       trailing: onDelete == null
           ? null
-          : IconButton(tooltip: l10n.coachingDelete, onPressed: onDelete, icon: Icon(Icons.delete_outline, color: r.muted)),
+          : IconButton(
+              tooltip: l10n.coachingDelete,
+              onPressed: onDelete,
+              icon: Icon(Icons.delete_outline, color: r.muted),
+            ),
     );
   }
 }

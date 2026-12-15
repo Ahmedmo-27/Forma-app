@@ -974,6 +974,14 @@
   "busyModerate": "Moderate",
   "busyBusy": "Busy",
   "busyPacked": "Packed",
+  "capacityNow": "At {percent}% capacity",
+  "@capacityNow": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "busyNowHint": "Right now, based on check-ins",
   "busyNowWithCount": "{count, plural, =1{1 member in now} other{{count} members in now}}",
   "@busyNowWithCount": {
@@ -1007,5 +1015,24 @@
   "noPeakToday": "No peak hours today",
   "chooseBranch": "Choose branch",
   "homeOfflineSaved": "You're offline. Showing your last saved details — your QR still works at reception.",
-  "homeRefreshFailedSaved": "Could not refresh your membership. Showing your last saved details."
+  "homeRefreshFailedSaved": "Could not refresh your membership. Showing your last saved details.",
+  "coachingMachine": "Machine",
+  "coachingHowTo": "How to do it",
+  "coachingTips": "Tips",
+  "coachingWatchDemo": "Watch demo",
+  "coachingNoSteps": "No steps for this exercise yet. Ask your coach.",
+  "coachingMuscleName": "{muscle, select, chest{Chest} upper_back{Upper back} lats{Lats} lower_back{Lower back} traps{Traps} front_delts{Front delts} side_delts{Side delts} rear_delts{Rear delts} biceps{Biceps} triceps{Triceps} forearms{Forearms} abs{Abs} obliques{Obliques} glutes{Glutes} quads{Quads} hamstrings{Hamstrings} adductors{Adductors} abductors{Abductors} calves{Calves} neck{Neck} full_body{Full body} cardio{Cardio} other{{muscle}}}",
+  "coachingMusclesWorked": "Muscles worked",
+  "coachingAlsoWorks": "Also works: {muscles}",
+  "@coachingMuscleName": {"placeholders": {"muscle": {"type": "String"}}},
+  "@coachingAlsoWorks": {"placeholders": {"muscles": {"type": "String"}}},
+  "classScanButton": "Scan class QR",
+  "classScanTitle": "Scan class QR",
+  "classScanHint": "Point your camera at the QR code shown for your class.",
+  "classScanCameraFailed": "Could not open the camera. Allow camera access in Settings and try again.",
+  "classScanNotClassCode": "This isn't a class check-in code.",
+  "classScanExpired": "This code has expired. Scan the code on the screen again.",
+  "classScanDone": "You're checked into the class.",
+  "classScanDoneCredits": "You're checked into the class · {count} session credits left",
+  "@classScanDoneCredits": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -15,6 +15,7 @@ import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 import '../widgets/action_feedback.dart';
 import '../widgets/gym_busyness_card.dart';
+import 'class_scan_screen.dart';
 import 'coaching/coaching_screen.dart';
 
 /// Greeting, the brand block (current package scoreboard + check-in pass),
@@ -144,6 +145,15 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: AppSpace.gapSection),
             ..._alerts(profile.member),
             _BrandBlock(member: profile.member, subscription: profile.currentSubscription),
+            if (!session.appConfig.isGuest) ...[
+              const SizedBox(height: AppSpace.s12),
+              OutlinedButton.icon(
+                onPressed: () => scanClassQr(context),
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(l10n.classScanButton),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              ),
+            ],
             if (_occupancy?.branch(_occupancyBranch) case final b? when !b.isEmpty) ...[
               SectionHeader(context.l10n.gymBusynessTitle),
               GymBusynessCard(

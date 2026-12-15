@@ -20,6 +20,7 @@ class ExerciseCard extends StatelessWidget {
     required this.ticks,
     required this.onChanged,
     this.onSetDone,
+    this.onOpenDetail,
     this.readOnly = false,
   });
 
@@ -32,6 +33,9 @@ class ExerciseCard extends StatelessWidget {
 
   /// A set was just ticked done (starts the rest timer).
   final ValueChanged<PlanExercise>? onSetDone;
+
+  /// Opens the technique sheet (photos, machine, steps) when the header is tapped.
+  final ValueChanged<PlanExercise>? onOpenDetail;
   final bool readOnly;
 
   @override
@@ -49,29 +53,30 @@ class ExerciseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ExerciseThumb(url: exercise.thumbnailUrl),
-              const SizedBox(width: AppSpace.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      [if (exercise.supersetGroup != null) exercise.supersetGroup!, exercise.name.of(lang)].join(' · '),
-                      style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    if (meta.isNotEmpty) Text(meta.join(' · '), style: text.bodySmall?.copyWith(color: r.muted)),
-                  ],
+          InkWell(
+            onTap: onOpenDetail != null && exercise.hasDetail ? () => onOpenDetail!(exercise) : null,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExerciseThumb(url: exercise.thumbnailUrl),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        [if (exercise.supersetGroup != null) exercise.supersetGroup!, exercise.name.of(lang)].join(' · '),
+                        style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      if (meta.isNotEmpty) Text(meta.join(' · '), style: text.bodySmall?.copyWith(color: r.muted)),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                if (onOpenDetail != null && exercise.hasDetail) Icon(Icons.info_outline, size: 20, color: r.muted),
+              ],
+            ),
           ),
-          if (exercise.notes.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s8),
-            Text(exercise.notes, style: text.bodySmall),
-          ],
+          if (exercise.notes.isNotEmpty) ...[const SizedBox(height: AppSpace.s8), Text(exercise.notes, style: text.bodySmall)],
           const SizedBox(height: AppSpace.s8),
           for (var s = 0; s < exercise.sets.length; s++)
             SetRow(
@@ -153,10 +158,7 @@ class _SetRowState extends State<SetRow> {
 
   String _target(AppLocalizations l10n) {
     final s = widget.set;
-    final parts = <String>[
-      if (s.repsLabel != null) s.repsLabel!,
-      if (s.repsLabel == null && s.durationSec != null) '${s.durationSec}s',
-    ];
+    final parts = <String>[if (s.repsLabel != null) s.repsLabel!, if (s.repsLabel == null && s.durationSec != null) '${s.durationSec}s'];
     final reps = parts.join();
     final kg = s.targetWeightKg == null ? null : '${fmtNum(s.targetWeightKg, places: 2)} ${l10n.coachingKg}';
     return [if (reps.isNotEmpty) reps, ?kg].join(' × ');
@@ -188,7 +190,9 @@ class _SetRowState extends State<SetRow> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.set.isWarmup ? '${l10n.coachingSetLabel(widget.number)} · ${l10n.coachingWarmup}' : l10n.coachingSetLabel(widget.number),
+                  widget.set.isWarmup
+                      ? '${l10n.coachingSetLabel(widget.number)} · ${l10n.coachingWarmup}'
+                      : l10n.coachingSetLabel(widget.number),
                   style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: e.done ? r.muted : r.ink),
                 ),
                 if (target.isNotEmpty)
@@ -238,15 +242,18 @@ class _NumField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 72,
-        child: TextField(
-          controller: controller,
-          enabled: enabled,
-          textAlign: TextAlign.center,
-          keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-          inputFormatters: [FilteringTextInputFormatter.allow(decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]')), LengthLimitingTextInputFormatter(6)],
-          decoration: InputDecoration(labelText: label, isDense: true),
-          onChanged: onChanged,
-        ),
-      );
+    width: 72,
+    child: TextField(
+      controller: controller,
+      enabled: enabled,
+      textAlign: TextAlign.center,
+      keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]')),
+        LengthLimitingTextInputFormatter(6),
+      ],
+      decoration: InputDecoration(labelText: label, isDense: true),
+      onChanged: onChanged,
+    ),
+  );
 }

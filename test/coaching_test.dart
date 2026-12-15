@@ -31,6 +31,8 @@ Map<String, dynamic> todayJson({String date = '2026-12-10', bool restDay = false
                 'weekdays': [0, 4],
                 'exercises': [
                   {
+                    'exerciseKind': 'reference',
+                    'exerciseId': 'bench1',
                     'name': {'en': 'Bench press', 'ar': 'بنش برس'},
                     'restSec': 90,
                     'tempo': '3-1-1',
@@ -169,6 +171,28 @@ class GatedTransport extends FakeTransport {
 CoachingApi apiWith(FakeTransport t) => CoachingApi(transport: t, store: CoachingStore('m1'));
 
 void main() {
+  test('exercise detail parses steps, photos and the machine, falling back across languages', () {
+    final d = ExerciseDetail.fromJson({
+      'exercise': {
+        'name': {'en': 'Bench press', 'ar': null},
+        'images': [
+          {'url': '/media/exercises/fedb/bench/0.webp', 'position': 'start'},
+        ],
+        'instructions': {'en': ['Lie down.', 'Press.'], 'ar': []},
+        'cues': {'en': [], 'ar': ['المرفقين 45']},
+        'machine': {'name': {'en': 'Flat bench'}, 'imageUrl': '/media/exercises/fedb/bench/1.webp'},
+        'gymMachineLabel': 'Bench 2',
+      },
+    });
+    expect(d.imageUrls, ['/media/exercises/fedb/bench/0.webp']);
+    expect(d.instructions.of('ar'), ['Lie down.', 'Press.']);
+    expect(d.cues.of('en'), ['المرفقين 45']);
+    expect(d.machineName?.of('en'), 'Flat bench');
+    expect(d.machineImageUrl, '/media/exercises/fedb/bench/1.webp');
+    expect(PlanExercise.fromJson({'exerciseKind': 'reference', 'exerciseId': 'x', 'name': {'en': 'A'}}).hasDetail, isTrue);
+    expect(PlanExercise.fromJson({'name': {'en': 'A'}}).hasDetail, isFalse);
+  });
+
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('models', () {
@@ -323,6 +347,29 @@ void main() {
       await tester.tap(find.text('Skip'));
       await tester.pump();
       expect(find.text('Skip'), findsNothing);
+    });
+
+    testWidgets('today: tapping an exercise opens its steps and machine', (tester) async {
+      final t = fullTransport();
+      t.routes['$base/exercises/reference/bench1'] = {
+        'exercise': {
+          'name': {'en': 'Bench press'},
+          'instructions': {'en': ['Lie on the bench.'], 'ar': []},
+          'cues': {'en': ['Elbows at 45°'], 'ar': []},
+          'primaryMuscle': 'chest',
+          'secondaryMuscles': ['triceps', 'front_delts'],
+          'machine': {'name': {'en': 'Flat bench'}, 'imageUrl': null},
+        },
+      };
+      await pump(tester, CoachingHome(api: apiWith(t)));
+      await tester.tap(find.text('Bench press'));
+      await tester.pumpAndSettle();
+      expect(find.text('HOW TO DO IT'), findsOneWidget);
+      expect(find.text('Lie on the bench.'), findsOneWidget);
+      expect(find.text('Elbows at 45°'), findsOneWidget);
+      expect(find.text('Flat bench'), findsOneWidget);
+      expect(find.text('Chest'), findsOneWidget);
+      expect(find.textContaining('Triceps'), findsOneWidget);
     });
 
     testWidgets('today: a tick is saved even when the day changes right after it', (tester) async {

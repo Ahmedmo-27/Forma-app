@@ -63,6 +63,7 @@ List<PackageFeature> packageFeatures(BuildContext context, CatalogPackage p) {
         l10n.classesList(AppDates.list(context, [...p.sessions, ...p.sessionCategories])),
       ),
     if (p.sessionCredits > 0) f(Icons.confirmation_number_outlined, l10n.classCredits(p.sessionCredits)),
+    for (final s in p.sessionSplit) f(Icons.confirmation_number_outlined, '${s.name}: ${l10n.classCredits(s.credits)}'),
     if (p.ptSessions > 0) f(Icons.sports_gymnastics, l10n.freePtSessions(p.ptSessions)),
     if (p.freezeLimitDays > 0) f(Icons.ac_unit, l10n.freezeUpTo(p.freezeLimitDays)),
     if (p.invitationLimit > 0) f(Icons.group_outlined, l10n.guestInvitations(p.invitationLimit)),

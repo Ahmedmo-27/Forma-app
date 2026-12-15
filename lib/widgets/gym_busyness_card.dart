@@ -6,7 +6,7 @@ import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 
-/// Home-screen card: how busy the member's branch is now, as a four-step meter,
+/// Home-screen card: how busy the member's branch is now, as a percent of capacity,
 /// and today's peak hours. A branch switcher shows when the gym has several.
 class GymBusynessCard extends StatelessWidget {
   const GymBusynessCard({super.key, required this.occupancy, required this.branchId, required this.onBranchChanged});
@@ -30,6 +30,8 @@ class GymBusynessCard extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final level = b.level;
+    // Older servers send no percent: approximate from the level.
+    final percent = b.percent ?? ((level?.index ?? 0) + 1) * 25;
     final peakLine = _peakLine(context, b);
 
     return SurfaceCard(
@@ -51,12 +53,13 @@ class GymBusynessCard extends StatelessWidget {
           ),
           if (level != null) ...[
             const SizedBox(height: AppSpace.s4),
+            Text(l10n.capacityNow(percent), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             Text(
               b.count != null ? l10n.busyNowWithCount(b.count!) : l10n.busyNowHint,
               style: text.bodySmall?.copyWith(color: r.muted),
             ),
             const SizedBox(height: AppSpace.s12),
-            _LevelMeter(level: level),
+            _CapacityBar(level: level, percent: percent),
           ],
           if (peakLine != null) ...[
             const SizedBox(height: AppSpace.s12),
@@ -101,33 +104,26 @@ class GymBusynessCard extends StatelessWidget {
   }
 }
 
-/// Four segments, filled up to the current level, in that level's tone.
-class _LevelMeter extends StatelessWidget {
-  const _LevelMeter({required this.level});
+/// A bar filled to the capacity percent, in the level's tone.
+class _CapacityBar extends StatelessWidget {
+  const _CapacityBar({required this.level, required this.percent});
   final BusyLevel level;
+  final int percent;
 
   @override
   Widget build(BuildContext context) {
     final r = FormaRoles.of(context);
-    final on = GymBusynessCard.toneOf(level).filled(r).$1;
     return Semantics(
-      label: GymBusynessCard._levelLabel(context, level),
+      label: '${GymBusynessCard._levelLabel(context, level)}, ${context.l10n.capacityNow(percent)}',
       child: ExcludeSemantics(
-        child: Row(
-          children: [
-            for (var i = 0; i < BusyLevel.values.length; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpace.s4),
-              Expanded(
-                child: Container(
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: i <= level.index ? on : r.surfaceSunken,
-                    borderRadius: BorderRadius.circular(AppRadius.xs),
-                  ),
-                ),
-              ),
-            ],
-          ],
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          child: LinearProgressIndicator(
+            value: percent.clamp(0, 100) / 100,
+            minHeight: 10,
+            color: GymBusynessCard.toneOf(level).filled(r).$1,
+            backgroundColor: r.surfaceSunken,
+          ),
         ),
       ),
     );

@@ -52,6 +52,7 @@ class _PackageCard extends StatelessWidget {
         (l10n.sessions, l10n.sessionsUsedLeft(sub.sessionsUsed ?? 0, sub.sessionsLeft ?? 0)),
       if (sub.sessionCredits > 0)
         (l10n.sessionCredits, l10n.countOfTotal(sub.sessionCredits - sub.sessionCreditsUsed, sub.sessionCredits)),
+      for (final s in sub.sessionSplit) (s.name, l10n.countOfTotal(s.left ?? s.credits, s.credits)),
       if (sub.freezeLimitDays > 0) (l10n.freezeAllowance, l10n.daysCount(sub.freezeLimitDays)),
       if (sub.invitationLimit > 0) (l10n.invitations, '${sub.invitationLimit}'),
     ];

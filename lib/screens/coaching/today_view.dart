@@ -11,6 +11,7 @@ import '../../ui/ui.dart';
 import '../../widgets/action_feedback.dart';
 import 'coaching_screen.dart';
 import 'meal_card.dart';
+import 'exercise_detail_sheet.dart';
 import 'workout_card.dart';
 
 /// Today's workout and meals with ticks. The member can step back up to 7 days to fill in what they missed.
@@ -178,13 +179,20 @@ class _TodayViewState extends State<TodayView> {
     if (_loading && d == null) {
       body = ListView(padding: const EdgeInsetsDirectional.all(AppSpace.gutter), children: const [SkeletonList()]);
     } else if (d == null) {
-      body = ListView(children: [
-        EmptyState(icon: Icons.cloud_off_outlined, message: _error == null ? l10n.loadFailed : actionErrorText(context, _error!), actionLabel: l10n.tryAgain, onAction: _load),
-      ]);
+      body = ListView(
+        children: [
+          EmptyState(
+            icon: Icons.cloud_off_outlined,
+            message: _error == null ? l10n.loadFailed : actionErrorText(context, _error!),
+            actionLabel: l10n.tryAgain,
+            onAction: _load,
+          ),
+        ],
+      );
     } else if (!d.hasAnyPlan) {
-      body = ListView(children: [
-        EmptyState(icon: Icons.fitness_center, title: l10n.coachingTab, message: planReasonText(l10n, d.workout.reason)),
-      ]);
+      body = ListView(
+        children: [EmptyState(icon: Icons.fitness_center, title: l10n.coachingTab, message: planReasonText(l10n, d.workout.reason))],
+      );
     } else {
       body = _content(context, d);
     }
@@ -279,6 +287,7 @@ class _TodayViewState extends State<TodayView> {
           ticks: w.ticks,
           onChanged: _workoutChanged,
           onSetDone: _startRest,
+          onOpenDetail: (ex) => showExerciseDetail(context, widget.api, ex),
         ),
       ],
     ];
@@ -293,7 +302,9 @@ class _TodayViewState extends State<TodayView> {
     return [
       Text(day.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: AppSpace.s8),
-      SurfaceCard(child: MacroRings(eaten: eaten, targets: day.targets, tolerancePct: n.tolerancePct)),
+      SurfaceCard(
+        child: MacroRings(eaten: eaten, targets: day.targets, tolerancePct: n.tolerancePct),
+      ),
       const SizedBox(height: AppSpace.s8),
       Stat(value: '${n.ticks.mealsDone(day)}', total: '${day.meals.length}', label: l10n.coachingMealsDone, size: StatSize.sm),
       for (var i = 0; i < day.meals.length; i++) ...[
@@ -325,11 +336,7 @@ class _DayStrip extends StatelessWidget {
     final r = FormaRoles.of(context);
     return Row(
       children: [
-        IconButton(
-          tooltip: l10n.coachingPreviousDay,
-          onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left),
-        ),
+        IconButton(tooltip: l10n.coachingPreviousDay, onPressed: onPrevious, icon: const Icon(Icons.chevron_left)),
         Expanded(
           child: Column(
             children: [
@@ -339,17 +346,17 @@ class _DayStrip extends StatelessWidget {
                 style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               if (isToday)
-                Text(AppDates.day(context, DateKey.parse(date)), textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: r.muted))
+                Text(
+                  AppDates.day(context, DateKey.parse(date)),
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(color: r.muted),
+                )
               else if (onToday != null)
                 TextButton(onPressed: onToday, child: Text(l10n.coachingBackToToday)),
             ],
           ),
         ),
-        IconButton(
-          tooltip: l10n.coachingNextDay,
-          onPressed: onNext,
-          icon: const Icon(Icons.chevron_right),
-        ),
+        IconButton(tooltip: l10n.coachingNextDay, onPressed: onNext, icon: const Icon(Icons.chevron_right)),
       ],
     );
   }
@@ -383,7 +390,10 @@ class _RestBar extends StatelessWidget {
                   liveRegion: true,
                   label: '${l10n.coachingRestTimer} $m:$s',
                   excludeSemantics: true,
-                  child: Text('${l10n.coachingRestTimer}  $m:$s', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: r.onInk, fontWeight: FontWeight.w800)),
+                  child: Text(
+                    '${l10n.coachingRestTimer}  $m:$s',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: r.onInk, fontWeight: FontWeight.w800),
+                  ),
                 ),
               ),
             ),
