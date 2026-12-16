@@ -279,6 +279,9 @@ class ScheduleSlot {
   bool get hasHeldSpot => waitlistStatus == 'NOTIFIED' && reservationExpiresAt != null;
   bool get isBooked => bookingId != null;
 
+  /// A drop-in already paid, at the gym or by card: the gym cancels it, not the member.
+  bool get isPaidBooking => bookingCoveredBy == 'drop_in' && bookingStatus == 'confirmed';
+
   factory ScheduleSlot.fromJson(Map<String, dynamic> j) {
     final loc = j['location'] is Map ? j['location'] as Map : const {};
     final dropIn = j['dropIn'];

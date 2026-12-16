@@ -10,6 +10,7 @@ import '../widgets/action_feedback.dart';
 import '../ui/ui.dart';
 import '../widgets/catalog_widgets.dart';
 import '../widgets/order_progress.dart';
+import '../widgets/reload_on_show.dart';
 import 'card_pay_screen.dart';
 import 'instapay_pay_screen.dart';
 
@@ -23,17 +24,12 @@ class _Loader<T> extends StatefulWidget {
   State<_Loader<T>> createState() => _LoaderState<T>();
 }
 
-class _LoaderState<T> extends State<_Loader<T>> {
+class _LoaderState<T> extends State<_Loader<T>> with ReloadOnShow {
   T? _data;
   bool _failed = false;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
-  }
-
-  Future<void> _reload() async {
+  Future<void> reload() async {
     try {
       final data = await widget.load();
       if (mounted) {
@@ -52,7 +48,7 @@ class _LoaderState<T> extends State<_Loader<T>> {
     final data = _data;
     if (data == null) {
       return RefreshIndicator(
-        onRefresh: _reload,
+        onRefresh: reload,
         child: ListView(
           children: [
             if (_failed)
@@ -60,7 +56,7 @@ class _LoaderState<T> extends State<_Loader<T>> {
                 icon: Icons.cloud_off_outlined,
                 message: context.l10n.loadFailed,
                 actionLabel: context.l10n.tryAgain,
-                onAction: _reload,
+                onAction: reload,
               )
             else
               const SkeletonList(),
@@ -68,7 +64,7 @@ class _LoaderState<T> extends State<_Loader<T>> {
         ),
       );
     }
-    return RefreshIndicator(onRefresh: _reload, child: widget.builder(context, data, _reload));
+    return RefreshIndicator(onRefresh: reload, child: widget.builder(context, data, reload));
   }
 }
 
@@ -158,10 +154,9 @@ class _BookingCard extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final awaitingCard = booking.isActive && (booking.order?.awaitingCard ?? false);
-    final paidByCard = booking.order?.isOnline == true && booking.order!.paid;
     final (label, tone) = switch (booking.status) {
       'reserved' when awaitingCard => (l10n.bookingPayByCard, Tone.warning),
-      'confirmed' when paidByCard => (l10n.bookedPaid, Tone.success),
+      'confirmed' when booking.isPaid => (l10n.bookedPaid, Tone.success),
       'reserved' => (l10n.bookedPayAtGym, Tone.warning),
       'confirmed' => (l10n.bookedLabel, Tone.success),
       'attended' => (l10n.bookingAttended, Tone.success),
@@ -194,7 +189,7 @@ class _BookingCard extends StatelessWidget {
               ],
             ),
           ],
-          if (booking.isActive && paidByCard) ...[
+          if (booking.isActive && booking.isPaid) ...[
             const SizedBox(height: AppSpace.s4),
             // Paid classes are refunded by the gym, so the member contacts them to cancel.
             Text(l10n.paidClassCancelHint, style: muted),

@@ -577,10 +577,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingConfirmTitle => 'Book this class?';
 
   @override
-  String get bookingIncluded =>
-      'Included in your package. Show your check-in code when you arrive.';
-
-  @override
   String bookingDropInBody(String amount) {
     return 'This class is not in your package. Pay $amount EGP at reception when you arrive.';
   }
@@ -1064,7 +1060,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookedPaid => 'Booked · paid';
 
   @override
-  String get paidClassCancelHint => 'Paid by card. To cancel, contact the gym.';
+  String get paidClassCancelHint => 'Already paid. To cancel, contact the gym.';
 
   @override
   String get payNow => 'Pay now';
@@ -1085,6 +1081,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueToPayment => 'Continue to payment';
+
+  @override
+  String get errAlreadyCheckedIn => 'You are already checked in to this class.';
 
   @override
   String get errPaidBooking =>

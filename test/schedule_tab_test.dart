@@ -124,9 +124,37 @@ void main() {
 
     await t.tap(find.widgetWithText(FilledButton, 'Book'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Book it'));
-    await t.pumpAndSettle();
     expect(session.booked, ['s1']);
+  });
+
+  testWidgets('a paid drop-in and a checked-in class cannot be cancelled', (t) async {
+    final session = _session([
+      _slot('s1', 'Spinning', _at(1, 7), booking: {'id': 'b1', 'status': 'confirmed', 'coveredBy': 'drop_in'}),
+      _slot('s2', 'Yoga', _at(1, 9), bookable: null, extra: {'mine': true}),
+    ]);
+    await t.pumpWidget(_app(session));
+    await t.pumpAndSettle();
+
+    expect(find.widgetWithText(StatusChip, 'Booked · paid'), findsOneWidget);
+    expect(find.widgetWithText(StatusChip, "You're in"), findsOneWidget);
+    expect(find.text('Cancel booking'), findsNothing);
+  });
+
+  testWidgets('coming back to the schedule drops Cancel once the gym checked the member in', (t) async {
+    final slots = [_slot('s1', 'Yoga', _at(1, 9), booking: {'id': 'b1', 'status': 'confirmed', 'coveredBy': 'package'})];
+    final session = _session(slots);
+    await t.pumpWidget(_app(session));
+    await t.pumpAndSettle();
+    expect(find.text('Cancel booking'), findsOneWidget);
+
+    slots[0] = _slot('s1', 'Yoga', _at(1, 9), bookable: null, extra: {'mine': true});
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused,
+        AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+    await t.pumpAndSettle();
+    expect(find.text('Cancel booking'), findsNothing);
+    expect(find.widgetWithText(StatusChip, "You're in"), findsOneWidget);
   });
 
   testWidgets('full classes offer the waitlist, a place in line, and a held spot to claim', (t) async {
@@ -157,8 +185,6 @@ void main() {
     expect(session.joined, ['s1']);
 
     await t.tap(find.widgetWithText(FilledButton, 'Claim spot'));
-    await t.pump(const Duration(milliseconds: 500));
-    await t.tap(find.text('Book it'));
     await t.pump(const Duration(milliseconds: 500));
     expect(session.booked, ['s3']);
   });

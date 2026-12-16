@@ -400,7 +400,6 @@
   "bookClass": "Book",
   "bookDropIn": "Book · pay at the gym",
   "bookingConfirmTitle": "Book this class?",
-  "bookingIncluded": "Included in your package. Show your check-in code when you arrive.",
   "bookingDropInBody": "This class is not in your package. Pay {amount} EGP at reception when you arrive.",
   "@bookingDropInBody": {
     "placeholders": {
@@ -696,7 +695,7 @@
   },
   "bookingPayByCard": "Pay to confirm",
   "bookedPaid": "Booked · paid",
-  "paidClassCancelHint": "Paid by card. To cancel, contact the gym.",
+  "paidClassCancelHint": "Already paid. To cancel, contact the gym.",
   "payNow": "Pay now",
   "orderStatusPayByCard": "Waiting for card payment",
   "orderStatusPaidCard": "Paid",
@@ -710,6 +709,7 @@
     }
   },
   "continueToPayment": "Continue to payment",
+  "errAlreadyCheckedIn": "You are already checked in to this class.",
   "errPaidBooking": "You paid for this class. Please contact the gym to cancel it.",
   "errPaymentPage": "The payment page could not open. Try again in a moment.",
   "statSessionsLeft": "Sessions left",

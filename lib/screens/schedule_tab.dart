@@ -12,6 +12,7 @@ import '../state/session_scope.dart';
 import '../widgets/action_feedback.dart';
 import '../ui/ui.dart';
 import '../widgets/catalog_widgets.dart';
+import '../widgets/reload_on_show.dart';
 import 'card_pay_screen.dart';
 
 /// Upcoming classes for the next days: a day strip, then that day's classes. With the
@@ -26,7 +27,7 @@ class ScheduleTab extends StatefulWidget {
   State<ScheduleTab> createState() => _ScheduleTabState();
 }
 
-class _ScheduleTabState extends State<ScheduleTab> {
+class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
   Schedule? _schedule;
   String? _branchId;
   bool _failed = false;
@@ -34,10 +35,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
   DateTime? _day;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-  }
+  Future<void> reload() => _load();
 
   Future<void> _load() async {
     try {
@@ -69,9 +67,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
     }
     final card = mode == 'online';
     final body = [
-      if (!dropIn)
-        l10n.bookingIncluded
-      else if (card && slot.dropInPrice != null)
+      if (card && slot.dropInPrice != null)
         l10n.bookingDropInCardBody(formatAmount(slot.dropInPrice!))
       else if (slot.dropInPrice != null)
         l10n.bookingDropInBody(formatAmount(slot.dropInPrice!))
@@ -80,7 +76,8 @@ class _ScheduleTabState extends State<ScheduleTab> {
       if (!card) l10n.cancelUntil(config.cancelCutoffHours),
     ].join('\n\n');
     final held = slot.hasHeldSpot;
-    final ok = await confirmAction(
+    // In the member's package: one tap books it. Only a class they pay for asks first.
+    final ok = !dropIn || await confirmAction(
       context,
       title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
       body: body,
@@ -403,15 +400,20 @@ class ClassSlotRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           StatusChip(
-            label: reserved ? l10n.bookedPayAtGym : l10n.bookedLabel,
+            label: reserved
+                ? l10n.bookedPayAtGym
+                : slot.isPaidBooking
+                ? l10n.bookedPaid
+                : l10n.bookedLabel,
             tone: reserved ? Tone.warning : Tone.success,
             icon: reserved ? null : Icons.check,
           ),
-          TextButton(
-            onPressed: onCancel,
-            style: TextButton.styleFrom(foregroundColor: r.error, minimumSize: const Size(48, 48)),
-            child: Text(l10n.cancelBooking, textAlign: TextAlign.end),
-          ),
+          if (!slot.isPaidBooking)
+            TextButton(
+              onPressed: onCancel,
+              style: TextButton.styleFrom(foregroundColor: r.error, minimumSize: const Size(48, 48)),
+              child: Text(l10n.cancelBooking, textAlign: TextAlign.end),
+            ),
         ],
       );
     } else if (slot.mine) {

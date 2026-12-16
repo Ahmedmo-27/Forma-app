@@ -586,9 +586,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookingConfirmTitle => 'حجز هذه الحصة؟';
 
   @override
-  String get bookingIncluded => 'مشمولة في باقتك. اعرض كود الدخول عند وصولك.';
-
-  @override
   String bookingDropInBody(String amount) {
     return 'هذه الحصة غير مشمولة في باقتك. ادفع $amount جنيه في الاستقبال عند وصولك.';
   }
@@ -1068,8 +1065,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bookedPaid => 'محجوز · مدفوع';
 
   @override
-  String get paidClassCancelHint =>
-      'تم الدفع بالبطاقة. للإلغاء تواصل مع الجيم.';
+  String get paidClassCancelHint => 'تم الدفع. للإلغاء تواصل مع الجيم.';
 
   @override
   String get payNow => 'ادفع الآن';
@@ -1090,6 +1086,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get continueToPayment => 'المتابعة إلى الدفع';
+
+  @override
+  String get errAlreadyCheckedIn => 'تم تسجيل حضورك في هذه الحصة بالفعل.';
 
   @override
   String get errPaidBooking =>

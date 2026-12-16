@@ -64,13 +64,16 @@ class MyBooking {
   /// reserved, confirmed, attended, cancelled, no_show
   final String status;
 
-  /// "package" (included in their package) or "drop_in" (pays at the gym).
+  /// "package" (included in their package) or "drop_in" (paid on its own).
   final String coveredBy;
   final OrderRef? order;
   final String? cancelledBy;
 
   bool get isActive => status == 'reserved' || status == 'confirmed';
   bool get isDropIn => coveredBy == 'drop_in';
+
+  /// A drop-in already paid, at the gym or by card: the gym cancels it, not the member.
+  bool get isPaid => isDropIn && (status == 'confirmed' || (order?.paid ?? false));
 
   factory MyBooking.fromJson(Map<String, dynamic> j) => MyBooking(
         id: '${j['id']}',

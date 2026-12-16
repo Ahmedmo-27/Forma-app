@@ -28,6 +28,7 @@ String actionErrorText(BuildContext context, Object error) {
     'ORDER_NOT_AWAITING_PROOF' || 'PROOF_NOT_NEEDED' => l10n.errProofClosed,
     'ORDER_NOT_OPEN' || 'NOT_A_CARD_ORDER' => l10n.orderNotPayable,
     'PAID_BOOKING' => l10n.errPaidBooking,
+    'ALREADY_CHECKED_IN' => l10n.errAlreadyCheckedIn,
     'PAYMENT_PROVIDER_ERROR' => l10n.errPaymentPage,
     'APP_MODULE_DISABLED' || 'PAYMENT_MODE_UNAVAILABLE' || 'MEMBERS_ONLY' => l10n.errNotAvailable,
     _ => error.message,

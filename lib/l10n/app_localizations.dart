@@ -956,12 +956,6 @@ abstract class AppLocalizations {
   /// **'Book this class?'**
   String get bookingConfirmTitle;
 
-  /// No description provided for @bookingIncluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Included in your package. Show your check-in code when you arrive.'**
-  String get bookingIncluded;
-
   /// No description provided for @bookingDropInBody.
   ///
   /// In en, this message translates to:
@@ -1799,7 +1793,7 @@ abstract class AppLocalizations {
   /// No description provided for @paidClassCancelHint.
   ///
   /// In en, this message translates to:
-  /// **'Paid by card. To cancel, contact the gym.'**
+  /// **'Already paid. To cancel, contact the gym.'**
   String get paidClassCancelHint;
 
   /// No description provided for @payNow.
@@ -1837,6 +1831,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue to payment'**
   String get continueToPayment;
+
+  /// No description provided for @errAlreadyCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already checked in to this class.'**
+  String get errAlreadyCheckedIn;
 
   /// No description provided for @errPaidBooking.
   ///

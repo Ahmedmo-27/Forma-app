@@ -25,7 +25,13 @@ class StatusChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: AppSpace.s4)],
-          Text(label, style: Theme.of(context).textTheme.labelMedium!.copyWith(color: fg, fontSize: 12, fontWeight: FontWeight.w700)),
+          // Wraps instead of overflowing in a narrow column or at large text sizes.
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium!.copyWith(color: fg, fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );
