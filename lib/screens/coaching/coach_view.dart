@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../../core/coaching_api.dart';
+import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
 import '../../models/training.dart';
@@ -17,11 +19,14 @@ import 'monthly_report_screen.dart';
 /// Coaching → My coach: who the coach is, form clips for them (PT only), and their latest notes on the member's
 /// workouts. Notes only, no replies.
 class CoachView extends StatefulWidget {
-  const CoachView({super.key, required this.api, this.pickVideo, this.shrinker = const ClipShrinker()});
+  const CoachView({super.key, required this.api, this.pickVideo, this.shrinker = const ClipShrinker(), this.tourPrefix = 'coachingTab'});
 
   final CoachingApi api;
   final VideoPicker? pickVideo;
   final ClipShrinker shrinker;
+
+  /// Tour key prefix, from [CoachingHome].
+  final String tourPrefix;
 
   @override
   State<CoachView> createState() => _CoachViewState();
@@ -82,6 +87,7 @@ class _CoachViewState extends State<CoachView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final d = _data;
+    Key tour(String id) => TourKeys.of('${widget.tourPrefix}_$id');
     final List<Widget> children;
     if (d == null && _error == null) {
       children = const [SkeletonList()];
@@ -93,25 +99,39 @@ class _CoachViewState extends State<CoachView> {
       children = [
         if (d.coach != null) ...[CoachProfileCard(coach: d.coach!), const SizedBox(height: AppSpace.s8)],
         if (d.renewal case final renewal?) ...[
-          PtRenewalCard(renewal: renewal, onRenew: _renewing ? null : _renew),
+          PtRenewalCard(key: tour('renew'), renewal: renewal, onRenew: _renewing ? null : _renew),
           const SizedBox(height: AppSpace.s8),
         ],
         // Members without PT don't see booking unless they still have bookings to show.
         if (_pt case final pt? when pt.reason != 'PT_REQUIRED' || pt.bookings.isNotEmpty) ...[
-          PtBookingSection(api: widget.api, data: pt, onChanged: _load),
+          PtBookingSection(headerKey: tour('booking'), api: widget.api, data: pt, onChanged: _load),
           const SizedBox(height: AppSpace.s8),
         ],
         if (_checkIn case final c? when c.activePt) ...[
           // Keyed by week so a new week starts with a fresh form.
-          WeeklyCheckInSection(key: ValueKey(c.weekKey), api: widget.api, data: c, onChanged: _load),
+          WeeklyCheckInSection(
+            key: ValueKey(c.weekKey),
+            headerKey: tour('checkIn'),
+            api: widget.api,
+            data: c,
+            onChanged: _load,
+          ),
           const SizedBox(height: AppSpace.s8),
         ],
         if (_clips case final clips? when clips.activePt || clips.clips.isNotEmpty) ...[
-          FormClipsSection(api: widget.api, data: clips, onChanged: _load, pickVideo: widget.pickVideo, shrinker: widget.shrinker),
+          FormClipsSection(
+            headerKey: tour('clips'),
+            api: widget.api,
+            data: clips,
+            onChanged: _load,
+            pickVideo: widget.pickVideo,
+            shrinker: widget.shrinker,
+          ),
           const SizedBox(height: AppSpace.s8),
         ],
         if (d.coach != null) ...[
           ListGroup(
+            key: tour('report'),
             children: [
               ListRow(
                 icon: Icons.insights_outlined,
@@ -123,7 +143,7 @@ class _CoachViewState extends State<CoachView> {
           ),
           const SizedBox(height: AppSpace.s8),
         ],
-        SectionHeader(l10n.coachNotesTitle),
+        SectionHeader(l10n.coachNotesTitle, key: tour('notes')),
         if (d.notes.isEmpty)
           AppAlert(tone: Tone.neutral, icon: Icons.sports_outlined, message: l10n.coachNotesEmpty)
         else
@@ -143,6 +163,8 @@ class _CoachViewState extends State<CoachView> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
+        // Build it all so tours can spotlight sections further down.
+        scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
         children: children,
       ),

@@ -82,6 +82,7 @@ class AccountTab extends StatelessWidget {
         ],
         if (details.isNotEmpty)
           ListGroup(
+            key: TourKeys.of('accountDetails'),
             header: l10n.accountProfile,
             children: [
               for (final (icon, label, v, ltr) in details)
@@ -122,12 +123,14 @@ class AccountTab extends StatelessWidget {
           header: l10n.privacyAndData,
           children: [
             ListRow(
+              key: TourKeys.of('accountPrivacy'),
               icon: Icons.privacy_tip_outlined,
               title: l10n.privacyPolicy,
               trailing: Icon(Icons.open_in_new, size: 20, color: r.muted),
               onTap: () => openPrivacyPolicy(context),
             ),
             ListRow(
+              key: TourKeys.of('accountDelete'),
               icon: Icons.person_remove_outlined,
               iconColor: r.error,
               title: l10n.deleteAccount,
@@ -140,6 +143,7 @@ class AccountTab extends StatelessWidget {
         ListGroup(
           children: [
             ListRow(
+              key: TourKeys.of('accountSignOut'),
               icon: AppIcons.signOut,
               iconColor: r.error,
               title: l10n.signOut,

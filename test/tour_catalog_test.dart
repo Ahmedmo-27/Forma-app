@@ -22,6 +22,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'coaching_test.dart' show historyJson, measurementsJson, plansJson, todayJson;
 import 'support/demo_session.dart';
 import 'training_test.dart' show overviewJson;
 
@@ -43,14 +44,17 @@ void main() {
       expect(_overview(_member), ['nav_home', 'nav_packages', 'nav_checkins', 'nav_account', 'shellHelp']);
       expect(_ids(_member), [
         'app-overview',
+        'notifications',
         'show-qr',
         'class-scan',
         'home-today',
         'my-packages',
         'my-checkins',
+        'your-details',
         'profile-photo',
         'language-appearance',
         'change-password',
+        'privacy-sign-out',
       ]);
     });
 
@@ -112,10 +116,21 @@ void main() {
 
     test('guests get no member-only tours', () {
       final ids = _ids(_guest);
-      for (final id in ['show-qr', 'class-scan', 'home-today', 'my-packages', 'my-checkins']) {
+      for (final id in ['show-qr', 'class-scan', 'home-today', 'my-packages', 'my-checkins', 'my-requests']) {
         expect(ids, isNot(contains(id)));
       }
       expect(ids, contains('browse-packages')); // Catalog on, no payment mode set up.
+      expect(ids, contains('guest-welcome'));
+      expect(_ids(_full), isNot(contains('guest-welcome')));
+    });
+
+    test('contact tour needs a WhatsApp number and a Shop; see-schedule replaces booking when it is off', () {
+      const shop = AppConfig(modules: AppModules(catalog: true), contactWhatsapp: '+20 101');
+      expect(_ids(shop), containsAll(['contact-gym', 'see-schedule']));
+      expect(_ids(shop), isNot(contains('book-class')));
+      expect(_ids(const AppConfig(contactWhatsapp: '+20 101')), isNot(contains('contact-gym')));
+      expect(_ids(_full), isNot(contains('contact-gym')));
+      expect(_ids(_full), isNot(contains('see-schedule')));
     });
 
     group('packages and payments', () {
@@ -178,7 +193,16 @@ void main() {
     });
 
     group('coaching and training', () {
-      const coach = ['coaching-today', 'coaching-plan', 'my-coach'];
+      const plans = [
+        'coaching-today',
+        'log-plan-workout',
+        'exercise-how-to',
+        'log-meals',
+        'coaching-plan',
+        'my-coach',
+      ];
+      const withPtOnly = ['pt-booking', 'weekly-check-in', 'form-clips', 'monthly-report'];
+      const coach = [...plans, ...withPtOnly];
       const full = AppConfig(
         modules: AppModules(
           catalog: true,
@@ -191,7 +215,11 @@ void main() {
       );
 
       test('coaching: its own tab, or the Home card when the member has an active PT', () {
-        expect(_ids(const AppConfig(modules: AppModules(coaching: true))), containsAll(coach));
+        final noPt = _ids(const AppConfig(modules: AppModules(coaching: true)));
+        expect(noPt, containsAll(plans));
+        for (final id in withPtOnly) {
+          expect(noPt, isNot(contains(id)));
+        }
         // Full bar: no Coaching tab, and without PT Home has no card either.
         expect(_ids(full), isNot(contains('coaching-today')));
         final withPt = [for (final s in availableScenarios(full, demoProfile(pt: true))) s.id];
@@ -206,7 +234,7 @@ void main() {
           training: TrainingParts(measurements: true, ptPreview: true),
         );
         final ids = [for (final s in availableScenarios(guest, demoProfile(guest: true, pt: true))) s.id];
-        for (final id in [...coach, 'log-workout', 'pt-preview', 'my-progress']) {
+        for (final id in [...coach, 'log-workout', 'training-progress', 'pt-preview', 'my-progress']) {
           expect(ids, isNot(contains(id)));
         }
       });
@@ -235,14 +263,14 @@ void main() {
           for (final s in availableScenarios(full, p))
             if (s.tabsFor(full, p).contains('training')) s.id,
         ];
-        expect(trainingIds, ['log-workout']);
+        expect(trainingIds, ['log-workout', 'training-progress']);
       });
     });
 
     group('classes, orders and requests', () {
       test('a full gym gets every class, order and request tour; drop-ins need a way to pay', () {
         final ids = _ids(_full);
-        for (final id in ['book-class', 'waitlist', 'my-bookings', 'track-order', 'freeze-request', 'pt-request']) {
+        for (final id in ['book-class', 'waitlist', 'my-bookings', 'track-order', 'freeze-request', 'pt-request', 'my-requests']) {
           expect(ids, contains(id));
         }
         expect(ids, isNot(contains('drop-in')));
@@ -252,6 +280,9 @@ void main() {
         const noCatalog = AppConfig(modules: AppModules(booking: true));
         expect(_ids(noCatalog), contains('my-bookings'));
         expect(_ids(noCatalog), isNot(contains('book-class')));
+        String cancelText(AppConfig c) => scenarioById('my-bookings')!.stepsFor(c, null)[1].text(_en, c);
+        expect(cancelText(noCatalog), isNot(contains('Schedule')));
+        expect(cancelText(_full), contains('Schedule'));
         const noClasses = AppConfig(modules: AppModules(catalog: true, booking: true), hasSchedule: false);
         expect(_ids(noClasses), isNot(contains('book-class')));
         expect(_ids(noClasses), isNot(contains('waitlist')));
@@ -308,7 +339,14 @@ void main() {
         for (final s in availableScenarios(_member, null))
           if (s.tabsFor(_member, null).contains('account')) s.id,
       ];
-      expect(account, ['profile-photo', 'language-appearance', 'change-password']);
+      expect(account, [
+        'notifications',
+        'your-details',
+        'profile-photo',
+        'language-appearance',
+        'change-password',
+        'privacy-sign-out',
+      ]);
     });
   });
 
@@ -390,7 +428,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(tours.active, isFalse);
 
-    // The ? on Account offers its three tours as a list.
+    // The ? on Account offers its tours as a list.
     await t.tap(find.byTooltip('Help & tutorials'));
     await t.pumpAndSettle();
     expect(find.byType(HelpPage), findsOneWidget);
@@ -425,16 +463,47 @@ void main() {
         for (final s in availableScenarios(session.appConfig, session.profile))
           if (s.section == TourSection.coaching || s.section == TourSection.training) s.id,
       ];
-      expect(ids, ['coaching-today', 'coaching-plan', 'my-coach', 'log-workout', 'pt-preview', 'my-progress']);
+      expect(ids, [
+        'coaching-today',
+        'log-plan-workout',
+        'exercise-how-to',
+        'log-meals',
+        'coaching-plan',
+        'my-coach',
+        'pt-booking',
+        'weekly-check-in',
+        'form-clips',
+        'monthly-report',
+        'log-workout',
+        'training-progress',
+        'pt-preview',
+        'my-progress',
+      ]);
       bool tab(String id) => shellTabsFor(session.appConfig).any((t) => t.id == id);
       expect(tab('coaching'), small);
       for (final id in ids) {
         final shown = await _runTour(t, id);
         expect(shown.first, switch (id) {
           'my-progress' => 'accountProgress',
-          'log-workout' || 'pt-preview' => tab('training') ? 'nav_training' : 'homeTraining',
+          'log-workout' || 'training-progress' || 'pt-preview' => tab('training') ? 'nav_training' : 'homeTraining',
           _ => small ? 'nav_coaching' : 'homeCoaching',
         }, reason: id);
+        // The server here has data for every section, so each one gets its own spotlight.
+        final parts = [for (final s in shown.skip(1)) s.split('_').last];
+        final wanted = switch (id) {
+          'log-plan-workout' => ['today', 'exercise', 'exercise', 'days'],
+          'exercise-how-to' => ['today', 'exercise'],
+          'log-meals' => ['today', 'rings', 'meal'],
+          'my-coach' => ['coach', 'notes', 'renew'],
+          'pt-booking' => ['coach', 'booking'],
+          'weekly-check-in' => ['coach', 'checkIn'],
+          'form-clips' => ['coach', 'clips'],
+          'monthly-report' => ['coach', 'report'],
+          'training-progress' => ['score', 'tips', 'records', 'workouts'],
+          'my-progress' => ['progressHistory', 'progressAdd', 'progressTrend', 'progressList'],
+          _ => null,
+        };
+        if (wanted != null) expect(parts, wanted, reason: id);
         if (id == 'coaching-plan') {
           // "Done" on My plan opens that inner tab.
           await t.pump(const Duration(milliseconds: 600));
@@ -448,6 +517,48 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('coaching tours still finish when nothing loads: the tab bar stands in', (t) async {
+    final session = _CoachSession(small: true, data: false);
+    await _pumpShell(t, session);
+    for (final id in ['log-plan-workout', 'log-meals', 'my-coach', 'pt-booking', 'form-clips']) {
+      expect((await _runTour(t, id)).last, 'coachingTab_tabs', reason: id);
+      TourController.instance.navigatorKey.currentState!.popUntil((r) => r.isFirst);
+      await t.pump(const Duration(milliseconds: 600));
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a slow section: the tab bar first, then the spotlight moves to the section', (t) async {
+    await _pumpShell(t, _CoachSession(small: true, delay: const Duration(seconds: 4)));
+    final tours = TourController.instance..start('pt-booking');
+    Future<void> settle() async {
+      for (var w = 0; w < 30 && tours.waiting; w++) {
+        await t.pump(const Duration(milliseconds: 150));
+      }
+      await t.pump(const Duration(milliseconds: 400));
+    }
+
+    for (var i = 0; i < 2; i++) {
+      await settle();
+      await t.tap(find.byType(FilledButton).last);
+    }
+    await t.pump();
+    await settle();
+    expect(tours.visibleId, 'coachingTab_tabs');
+    for (var w = 0; w < 40; w++) {
+      await t.pump(const Duration(milliseconds: 150));
+    }
+    expect(tours.visibleId, 'coachingTab_booking');
+    tours.stop();
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('see-schedule: classes without booking, with the branch filter', (t) async {
+    await _pumpShell(t, _TwoBranchSession());
+    expect(await _runTour(t, 'see-schedule'), ['scheduleBranches', 'scheduleDays', 'scheduleSlot0']);
+    await t.pumpWidget(const SizedBox());
+  });
 
   for (final (layout, make) in [('category tiles', _TwoCategorySession.new), ('a flat list', DemoSession.new)]) {
     testWidgets('buy-package from $layout walks into a package and explains each way to pay, without buying', (
@@ -565,7 +676,8 @@ Future<List<String>> _runTour(WidgetTester t, String id) async {
     await t.pump(const Duration(milliseconds: 400));
     if (!tours.active) break; // Trailing optional steps that never showed.
     expect(tours.noTarget, isFalse, reason: '$id: step ${tours.current?.target} found nothing on screen');
-    shown.add(tours.current!.target);
+    // What the spotlight is really on: a fallback must not pass for the section itself.
+    shown.add(tours.visibleId!);
     await t.tap(find.byType(FilledButton).last);
   }
   await t.pump(const Duration(milliseconds: 400));
@@ -573,16 +685,36 @@ Future<List<String>> _runTour(WidgetTester t, String id) async {
   return shown;
 }
 
-/// Coaching and training on, with an active PT; the training overview comes from a fake server.
+/// Answers by path after /member-portal/.
+final _coachRoutes = <String, Map<String, dynamic>>{
+  'training': overviewJson(),
+  'training/measurements': measurementsJson,
+  'coaching/today': todayJson(),
+  'coaching/plans': plansJson,
+  'coaching/history': historyJson,
+  'coaching/measurements': measurementsJson,
+  'coaching/coach': {
+    'coach': {'id': 'c1', 'name': 'Salma'},
+    'notes': [],
+    'renewal': {'reason': 'few_sessions', 'sessionsLeft': 2},
+  },
+  'coaching/pt-sessions': {'reason': null, 'canBook': true, 'bookings': [], 'slots': []},
+  'coaching/check-in': {'activePt': true},
+  'coaching/clips': {'activePt': true, 'retentionDays': 7, 'maxSeconds': 60, 'clips': []},
+};
+
+/// Coaching and training on, with an active PT. [data] false: every request fails.
 class _CoachSession extends DemoSession {
-  _CoachSession({required bool small})
+  _CoachSession({required bool small, bool data = true, Duration delay = Duration.zero})
     : super(
         pt: true,
         api: ApiClient(
           baseUrl: 'http://test',
           httpClient: MockClient((req) async {
-            if (req.url.path.endsWith('/member-portal/training')) {
-              return http.Response(jsonEncode(overviewJson()), 200, headers: {'content-type': 'application/json'});
+            final json = data ? _coachRoutes[req.url.path.split('/member-portal/').last] : null;
+            if (json != null) {
+              if (delay > Duration.zero) await Future<void>.delayed(delay);
+              return http.Response(jsonEncode(json), 200, headers: {'content-type': 'application/json; charset=utf-8'});
             }
             return http.Response('{"message":"not in this test"}', 404, headers: {'content-type': 'application/json'});
           }),
@@ -603,6 +735,26 @@ class _CoachSession extends DemoSession {
             training: parts,
             paymentModes: ['at_gym'],
           );
+  }
+}
+
+/// Shows its classes but takes no bookings; classes at two branches.
+class _TwoBranchSession extends DemoSession {
+  _TwoBranchSession() {
+    appConfig = const AppConfig(modules: AppModules(catalog: true));
+  }
+
+  @override
+  Future<Schedule> catalogSchedule({String? branchId}) async {
+    final s = await super.catalogSchedule(branchId: branchId);
+    return Schedule(
+      enabled: true,
+      branches: const [
+        Branch(id: 'l1', name: 'Nasr City'),
+        Branch(id: 'l2', name: 'Maadi'),
+      ],
+      slots: s.slots,
+    );
   }
 }
 

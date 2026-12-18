@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../../core/coaching_api.dart';
+import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
 import '../../theme/app_tokens.dart';
@@ -17,9 +19,12 @@ import 'workout_card.dart';
 /// Today's workout and meals with ticks. The member can step back up to 7 days to fill in what they missed.
 /// Ticks save on their own a moment after the last change, and wait on the phone when there is no signal.
 class TodayView extends StatefulWidget {
-  const TodayView({super.key, required this.api});
+  const TodayView({super.key, required this.api, this.tourPrefix = 'coachingTab'});
 
   final CoachingApi api;
+
+  /// Tour key prefix, from [CoachingHome].
+  final String tourPrefix;
 
   @override
   State<TodayView> createState() => _TodayViewState();
@@ -216,9 +221,12 @@ class _TodayViewState extends State<TodayView> {
     final n = d.nutrition;
     final earliest = DateKey.add(d.today, -CoachingLimits.pastDays);
     return ListView(
+      // Build it all so tours can spotlight the meals under a long workout.
+      scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
       padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s64 + AppSpace.s32),
       children: [
         _DayStrip(
+          key: TourKeys.of('${widget.tourPrefix}_days'),
           date: d.date,
           isToday: d.date == d.today,
           onPrevious: d.date.compareTo(earliest) > 0 ? () => _goTo(DateKey.add(d.date, -1)) : null,
@@ -244,6 +252,7 @@ class _TodayViewState extends State<TodayView> {
     if (day == null) {
       return [
         SurfaceCard(
+          key: TourKeys.of('${widget.tourPrefix}_rest'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -280,14 +289,17 @@ class _TodayViewState extends State<TodayView> {
       ],
       for (var i = 0; i < day.exercises.length; i++) ...[
         const SizedBox(height: AppSpace.s12),
-        ExerciseCard(
-          key: ValueKey('ex-$_generation-${d.date}-${day.key}-$i'),
-          index: i,
-          exercise: day.exercises[i],
-          ticks: w.ticks,
-          onChanged: _workoutChanged,
-          onSetDone: _startRest,
-          onOpenDetail: (ex) => showExerciseDetail(context, widget.api, ex),
+        KeyedSubtree(
+          key: i == 0 ? TourKeys.of('${widget.tourPrefix}_exercise') : null,
+          child: ExerciseCard(
+            key: ValueKey('ex-$_generation-${d.date}-${day.key}-$i'),
+            index: i,
+            exercise: day.exercises[i],
+            ticks: w.ticks,
+            onChanged: _workoutChanged,
+            onSetDone: _startRest,
+            onOpenDetail: (ex) => showExerciseDetail(context, widget.api, ex),
+          ),
         ),
       ],
     ];
@@ -303,13 +315,17 @@ class _TodayViewState extends State<TodayView> {
       Text(day.name, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: AppSpace.s8),
       SurfaceCard(
+        key: TourKeys.of('${widget.tourPrefix}_rings'),
         child: MacroRings(eaten: eaten, targets: day.targets, tolerancePct: n.tolerancePct),
       ),
       const SizedBox(height: AppSpace.s8),
       Stat(value: '${n.ticks.mealsDone(day)}', total: '${day.meals.length}', label: l10n.coachingMealsDone, size: StatSize.sm),
       for (var i = 0; i < day.meals.length; i++) ...[
         const SizedBox(height: AppSpace.s12),
-        MealCard(index: i, meal: day.meals[i], ticks: n.ticks, onChanged: _mealsChanged),
+        MealCard(
+          key: i == 0 ? TourKeys.of('${widget.tourPrefix}_meal') : null,
+          index: i, meal: day.meals[i], ticks: n.ticks, onChanged: _mealsChanged,
+        ),
       ],
     ];
   }
@@ -321,7 +337,7 @@ abstract final class CoachingLimits {
 }
 
 class _DayStrip extends StatelessWidget {
-  const _DayStrip({required this.date, required this.isToday, this.onPrevious, this.onNext, this.onToday});
+  const _DayStrip({super.key, required this.date, required this.isToday, this.onPrevious, this.onNext, this.onToday});
 
   final String date;
   final bool isToday;

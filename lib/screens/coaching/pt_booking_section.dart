@@ -11,7 +11,10 @@ import '../../widgets/action_feedback.dart';
 /// My coach → PT sessions: book one of the coach's free times, see and cancel bookings. Booking only holds the time;
 /// the session is used when the member checks in at the desk.
 class PtBookingSection extends StatefulWidget {
-  const PtBookingSection({super.key, required this.api, required this.data, required this.onChanged});
+  const PtBookingSection({super.key, this.headerKey, required this.api, required this.data, required this.onChanged});
+
+  /// On the section title, for tours.
+  final Key? headerKey;
 
   final CoachingApi api;
   final PtSessions data;
@@ -81,7 +84,7 @@ class _PtBookingSectionState extends State<PtBookingSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.ptSessionsTitle),
+        SectionHeader(l10n.ptSessionsTitle, key: widget.headerKey),
         Text(l10n.ptSessionsLeft(d.sessionsLeft), style: text.bodyMedium?.copyWith(color: r.muted)),
         const SizedBox(height: AppSpace.s8),
         for (final b in upcoming)

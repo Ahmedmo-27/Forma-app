@@ -2577,7 +2577,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHelpButtonBody =>
-      'دوس على ؟ عشان تشوف شروحات الشاشة اللي إنت فيها.';
+      'دوس على ؟ عشان تشوف شروحات الشاشة اللي إنت فيها. كل الشروحات موجودة في الحساب > المساعدة والشروحات. وتقدر تدوّر فيها هناك.';
 
   @override
   String get tourPhotoTitle => 'صورتك الشخصية';
@@ -2617,14 +2617,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourQrBody =>
-      'اعرض كود QR ده في الاستقبال عشان تسجل حضورك. دوس عليه عشان يكبر ويبقى أسهل في المسح.';
+      'اعرض كود QR ده في الاستقبال عشان تسجل حضورك. دوس عليه عشان يكبر ويبقى أسهل في المسح. بيشتغل من غير نت كمان، طالما التطبيق اتفتح مرة وفيه نت.';
 
   @override
   String get tourScanSub => 'سجّل حضورك في الكلاس بكود QR';
 
   @override
   String get tourScanBody =>
-      'وإنت في الكلاس، دوس هنا ووجّه الكاميرا على بوستر الـ QR بتاع الكلاس. كده حضورك اتسجل في الكلاس.';
+      'وإنت في الكلاس، دوس هنا ووجّه الكاميرا على بوستر الـ QR بتاع الكلاس. كده حضورك اتسجل في الكلاس. لو الكلاس بيتخصم من رصيدك، هتشوف فاضلك كام.';
 
   @override
   String get tourHomeTitle => 'الشاشة الرئيسية';
@@ -2637,7 +2637,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHomePackageBody =>
-      'باقتك الحالية: الحصص الفاضلة والأيام الفاضلة وإمتى بتخلص. كارت الدخول بتاعك تحتها على طول.';
+      'باقتك الحالية: الحصص الفاضلة والأيام الفاضلة وإمتى بتخلص. كارت الدخول بتاعك تحتها على طول. لو اشتراكك متجمد أو موقوف، هيظهر تنبيه فوق. اسحب لتحت عشان تحدّث.';
 
   @override
   String get tourHomeBusyBody =>
@@ -2655,7 +2655,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourShopBody =>
-      'كل اللي الجيم بيبيعه هنا. لو الباقات متقسمة مجموعات، افتح مجموعة عشان تشوف باقاتها.';
+      'كل اللي الجيم بيبيعه هنا. لو الباقات متقسمة مجموعات، افتح مجموعة عشان تشوف باقاتها وتدوّر فيها بالاسم.';
 
   @override
   String get tourOpenPackageTitle => 'افتح باقة';
@@ -2696,7 +2696,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourPayCardBody =>
-      'ادفع على صفحة الدفع الآمنة بتاعة الجيم. باقتك بتبقى جاهزة أول ما الدفع يتم.';
+      'ادفع على صفحة الدفع الآمنة بتاعة الجيم. باقتك بتبقى جاهزة أول ما الدفع يتم. لو الدفع ماتمش، تقدر تحاول تاني.';
 
   @override
   String get tourPayInstapayTitle => 'الدفع بإنستاباي';
@@ -2723,7 +2723,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourMyPackagesBody =>
-      'كل الباقات اللي كانت معاك، الأحدث الأول: الحصص الفاضلة، وتاريخ البداية والنهاية، ورصيد كل كلاس، وأيام التجميد. لما تشتري باقة هتظهر هنا.';
+      'كل الباقات اللي كانت معاك، الأحدث الأول: الحصص الفاضلة، وتاريخ البداية والنهاية، ورصيد كل كلاس، وأيام التجميد، ودعوات الضيوف. لما تشتري باقة هتظهر هنا.';
 
   @override
   String get tourCheckInsTitle => 'حضورك';
@@ -2733,7 +2733,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourCheckInsBody =>
-      'كل مرة سجلت حضور في الجيم، متقسمة بالشهر مع العدد. زياراتك هتظهر هنا بعد أول تسجيل حضور.';
+      'كل مرة سجلت حضور، للجيم أو كلاس أو تدريب شخصي، متقسمة بالشهر مع العدد. زياراتك هتظهر هنا بعد أول تسجيل حضور.';
 
   @override
   String get tourBookTitle => 'احجز كلاس';
@@ -2761,7 +2761,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourWaitlistBody =>
-      'لما الكلاس يكون كامل، تقدر تدخل قائمة الانتظار بدل الحجز. لو مكان فضي، بنحجزهولك وقت قصير ونبعتلك إشعار. أكّده من التطبيق قبل ما الوقت يخلص. قائمة الانتظار بتقفل قبل الكلاس بساعة.';
+      'لما الكلاس يكون كامل، تقدر تدخل قائمة الانتظار بدل الحجز وتشوف ترتيبك. لو مكان فضي، بنحجزهولك وقت قصير ونبعتلك إشعار. دوس «احجز المكان» قبل ما العداد يخلص. تقدر تخرج من قائمة الانتظار في أي وقت، وهي بتقفل قبل الكلاس بساعة.';
 
   @override
   String get tourDropInTitle => 'احضر كلاس بالحصة';
@@ -2791,7 +2791,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourMyBookingsBody =>
-      'الكلاسات الجاية الأول، وبعدها اللي فاتت. كل حجز بيوضح هل هو مؤكد ولا لسه محتاج دفع. كلاساتك هتظهر هنا أول ما تحجز.';
+      'الكلاسات الجاية الأول، وبعدها اللي فاتت. كل حجز بيوضح هل هو مؤكد ولا لسه محتاج دفع. كلاساتك هتظهر هنا أول ما تحجز. واللي فات بيوضح حضرت ولا فاتك.';
 
   @override
   String get tourCancelBody =>
@@ -2816,7 +2816,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourFreezeBody =>
-      'اطلب من الجيم يجمّد باقتك كام يوم، في حدود أيام التجميد اللي في باقتك. الجيم بيرد عليك في التطبيق.';
+      'اطلب من الجيم يجمّد باقتك كام يوم، في حدود أيام التجميد اللي في باقتك. الجيم بيرد عليك في التطبيق. اختار تاريخ البداية وعدد الأيام، وضيف ملاحظة لو تحب.';
 
   @override
   String get tourPtRequestSub => 'اطلب حصة تدريب شخصي';
@@ -2851,7 +2851,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourCoachPlanBody =>
-      'خطتك كلها في مكان واحد: كل أيام التمرين في الأسبوع، وكل يوم أكل بوجباته وأهدافه.';
+      'خطتك كلها في مكان واحد: كل أيام التمرين في الأسبوع، وكل يوم أكل بوجباته وأهدافه. دوس على اليوم عشان يفتح، وبعدين على التمرين عشان تشوف بيتعمل إزاي.';
 
   @override
   String get tourMyCoachSub =>
@@ -2866,7 +2866,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourLogBody =>
-      'دوس هنا عشان تسجل تمرين: اختار التمارين واكتب المجموعات. تمارينك متسجلة تحت، ومعاها أي ملاحظة من الكوتش، وتقدر تعدّل أي تمرين لحد 30 يوم.';
+      'دوس هنا عشان تسجل تمرين: اكتب له اسم لو تحب، واختار اليوم، وضيف التمارين واكتب المجموعات.';
 
   @override
   String get tourPtPreviewTitle => 'التدريب الشخصي';
@@ -2879,9 +2879,278 @@ class AppLocalizationsAr extends AppLocalizations {
       'شوف التدريب الشخصي هنا شغال إزاي، وخطة مثال، والكوتشز. لو مهتم، قول للجيم من هناك.';
 
   @override
-  String get tourProgressSub => 'قياسات جسمك مع الوقت';
+  String get tourProgressSub => 'القياسات ومسح InBody وأيامك المتتالية';
 
   @override
   String get tourProgressBody =>
-      'قياسات جسمك، زي نتايج InBody، مع اتجاه وزنك. تقدر تضيف قياس جديد من هناك.';
+      'قياسات جسمك، زي نتايج InBody، موجودة هنا. دوس عشان تفتحها.';
+
+  @override
+  String get tourGuestSub => 'إزاي تشترك في الجيم';
+
+  @override
+  String get tourGuestBody =>
+      'إنت متسجل ضيف دلوقتي. روح الاستقبال واختار باقة عشان تبقى عضو.';
+
+  @override
+  String get tourGuestShopBody =>
+      'إنت متسجل ضيف دلوقتي. دوس على «تصفّح الباقات» عشان تشوف الجيم بيقدم إيه وتبقى عضو.';
+
+  @override
+  String get tourGuestWaysTitle => 'طرق الاشتراك';
+
+  @override
+  String get tourGuestWaysBody => 'فريق الاستقبال يساعدك تختار باقة.';
+
+  @override
+  String get tourGuestWhatsappBody => 'دوس على سطر واتساب عشان تكلم الجيم.';
+
+  @override
+  String get tourGuestScheduleBody => 'وتقدر كمان تفتح جدول الكلاسات من هنا.';
+
+  @override
+  String get tourContactTitle => 'كلّم الجيم';
+
+  @override
+  String get tourContactSub => 'رقم واتساب بتاع الجيم';
+
+  @override
+  String get tourContactBody =>
+      'رقم واتساب بتاع الجيم هنا في أول المتجر. دوس عليه مطوّل عشان تنسخه.';
+
+  @override
+  String get tourNotifyTitle => 'الإشعارات';
+
+  @override
+  String get tourNotifySub => 'الجيم بيبلغك بإيه، وبأي لغة';
+
+  @override
+  String get tourNotifyBody =>
+      'التطبيق بيبعتلك إشعارات عن حاجات زي الطلبات والحجوزات ورسايل الجيم. دوس على الإشعار يفتحلك الشاشة المناسبة. الإشعارات بتوصل باللغة اللي تختارها هنا. عشان تشغلها أو تقفلها، ادخل على إعدادات موبايلك.';
+
+  @override
+  String get tourCardTitle => 'لو معاك كارت دخول';
+
+  @override
+  String get tourCardBody =>
+      'بعض الجيمات بتديك كارت تلمسه على الجهاز عند الدخول. لو ممكن تكون جاي لأكتر من حاجة، التطبيق هيسألك جاي لإيه: كلاس حاجزه، أو تدريب شخصي، أو الجيم. اختار واحدة وحضورك يتسجل.';
+
+  @override
+  String get tourBranchesTitle => 'اختار الفرع';
+
+  @override
+  String get tourBranchesBody =>
+      'اعرض كلاسات كل الفروع، أو الفرع اللي بتروحه بس.';
+
+  @override
+  String get tourSeeScheduleTitle => 'شوف الكلاسات';
+
+  @override
+  String get tourSeeScheduleSub => 'المواعيد والكوتشز والفروع';
+
+  @override
+  String get tourSeeScheduleBody =>
+      'كل كلاس بيوضح ميعاده ومدته والكوتش والفرع. عشان تحجز مكان، روح الاستقبال.';
+
+  @override
+  String get tourBookingPayBody =>
+      'لو اخترت تدفع لكلاس بالكارت وماكملتش، دوس «ادفع الآن» على الحجز. مكانك محجوز لوقت قصير بس.';
+
+  @override
+  String get tourOrdersInstapayBody =>
+      'افتح الطلب عشان تنسخ بيانات إنستاباي بتاعة الجيم وكود الطلب. اكتب الكود في ملاحظة التحويل، وبعدين ابعت السكرين شوت. لو الجيم ماقبلهاش، هتشوف السبب وتقدر تبعت واحدة جديدة. لو الجيم حاطط رابط للدفع، زرار «افتح إنستاباي» يوديك عليه على طول.';
+
+  @override
+  String get tourOrdersCancelBody =>
+      'غيّرت رأيك؟ طول ما الطلب لسه مستني الدفع، دوس «إلغاء الطلب» عليه.';
+
+  @override
+  String get tourRequestsTitle => 'تابع طلباتك من الجيم';
+
+  @override
+  String get tourRequestsSub => 'رد الجيم، والإلغاء';
+
+  @override
+  String get tourRequestsBody =>
+      'كل طلب تجميد أو تدريب شخصي بعته، بحالته ورد الجيم. طول ما الطلب مستني، تقدر تلغيه. طلباتك هتظهر هنا أول ما تبعت طلب.';
+
+  @override
+  String get tourSetsTitle => 'سجّل مجموعاتك';
+
+  @override
+  String get tourSetsSub => 'العدّات والوزن وعداد الراحة والأيام اللي فاتت';
+
+  @override
+  String get tourSetsBody =>
+      'علّم على كل مجموعة لما تخلصها، واكتب العدّات والوزن اللي عملتهم فعلاً. الكوتش بتاعك بيشوفهم. في يوم الراحة، تقدر تختار تمرين وتتمرن برضه.';
+
+  @override
+  String get tourRestBody =>
+      'لو التمرين له وقت راحة، العداد بيبدأ أول ما تعلّم على مجموعة. دوس «تخطّي» لو جاهز قبلها.';
+
+  @override
+  String get tourDaysBackTitle => 'فاتك يوم؟';
+
+  @override
+  String get tourDaysBackBody =>
+      'استخدم الأسهم عشان ترجع لحد 7 أيام وتسجل اللي عملته.';
+
+  @override
+  String get tourHowToTitle => 'التمرين بيتعمل إزاي';
+
+  @override
+  String get tourHowToSub => 'صور والجهاز والخطوات ونصايح';
+
+  @override
+  String get tourHowToBody =>
+      'دوس على التمرين اللي عليه علامة المعلومات عشان تشوف الصور والعضلات اللي بيشغلها والجهاز والخطوات والنصايح. بعضها له فيديو كمان. تحت الاسم ممكن تلاقي وقت الراحة وسرعة الأداء. التمارين اللي عليها نفس الحرف بتتعمل مع بعض.';
+
+  @override
+  String get tourMealsTitle => 'علّم على وجباتك';
+
+  @override
+  String get tourMealsSub => 'الوجبات والبدائل وأهداف اليوم';
+
+  @override
+  String get tourMealsBody =>
+      'علّم على الوجبة كلها، أو على اللي أكلته منها بس. السطر اللي بيبدأ بـ \"أو\" ده بديل تقدر تاكله مكانه.';
+
+  @override
+  String get tourRingsTitle => 'السعرات والأهداف';
+
+  @override
+  String get tourRingsBody =>
+      'الدواير بتتملي وإنت بتعلّم على الوجبات: السعرات والبروتين والكارب والدهون قصاد أهداف اليوم من الكوتش.';
+
+  @override
+  String get tourOpenMyCoachBody =>
+      'كل حاجة بينك وبين الكوتش في التاب ده. دوس عشان يفتح.';
+
+  @override
+  String get tourNotesBody =>
+      'ملاحظات الكوتش على تمارينك بتظهر هنا، الأحدث الأول.';
+
+  @override
+  String get tourRenewTitle => 'جدّد التدريب الشخصي';
+
+  @override
+  String get tourRenewBody =>
+      'لما التدريب الشخصي يقرب يخلص، الكارت ده بيوريك تقدمك لحد دلوقتي. دوس على الزرار عشان تطلب التجديد، والجيم هيتواصل معاك.';
+
+  @override
+  String get tourPtBookTitle => 'احجز حصة تدريب شخصي';
+
+  @override
+  String get tourPtBookSub => 'اختار وقت فاضي عند الكوتش';
+
+  @override
+  String get tourPtBookBody =>
+      'الأوقات الفاضية عند الكوتش متقسمة بالأيام. دوس على وقت عشان تحجزه. الحجز بيمسك حصة من حصصك، وبتتحسب لما تسجل حضورك. حجوزاتك كمان بتظهر هنا، وتقدر تلغي الحجز لحد الوقت المكتوب عليه. وهتشوف كمان فاضلك كام حصة وآخر حصصك.';
+
+  @override
+  String get tourWeeklyTitle => 'المتابعة الأسبوعية';
+
+  @override
+  String get tourWeeklySub => 'قول للكوتش أسبوعك كان عامل إزاي';
+
+  @override
+  String get tourWeeklyBody =>
+      'قيّم طاقتك ونومك والضغط من 1 لـ 5، وضيف وزنك أو تعليق لو تحب، وبعدين ابعت. تقدر تعدّلها في نفس الأسبوع. رد الكوتش بيظهر هنا.';
+
+  @override
+  String get tourClipsTitle => 'ابعت فيديو لأدائك';
+
+  @override
+  String get tourClipsSub => 'خلي الكوتش يراجع أداءك';
+
+  @override
+  String get tourClipsBody =>
+      'صوّر مجموعة أو اختار فيديو، وضيف اسم التمرين وملاحظة لو تحب. خليك متصل بالنت لحد ما يترفع. ملاحظة الكوتش بتظهر تحت الفيديو، وتقدر تمسح أي فيديو في أي وقت. نصايح التصوير وأقصى مدة بيظهروا قبل ما تبدأ، وتقدر تلغي وهو بيتبعت.';
+
+  @override
+  String get tourReportBody =>
+      'افتح ده عشان تشوف شهرك مع الكوتش: الحصص والزيارات والتمارين والأرقام الجديدة ومشيت على الخطة قد إيه وملاحظات الكوتش. اختار شهر قديم من فوق. وكمان الوجبات وتغيّر وزنك والمتابعات الأسبوعية لو موجودة.';
+
+  @override
+  String get tourLogTipsTitle => 'سجّل أسرع';
+
+  @override
+  String get tourLogTipsBody =>
+      'ابدأ بنسخة من آخر تمرين، أو دوّر في مكتبة التمارين. التمرين اللي عملته قبل كده بيبدأ بآخر أرقامه. مفيش نت؟ التمرين بيستنى على موبايلك ويترفع بعدين.';
+
+  @override
+  String get tourTrainProgTitle => 'تمرينك لحد دلوقتي';
+
+  @override
+  String get tourTrainProgSub =>
+      'الأسابيع المتتالية والنصايح والأرقام والتمارين القديمة';
+
+  @override
+  String get tourStreakBody =>
+      'اتمرنت كام أسبوع ورا بعض، وعدد زياراتك، وفاضل كام زيارة للهدف اللي بعده.';
+
+  @override
+  String get tourTipsBody =>
+      'نصايح قصيرة من تمرينك إنت، زي رقم جديد أو تمرين وزنه ثابت بقاله فترة.';
+
+  @override
+  String get tourRecordsBody =>
+      'أحسن مجموعة ليك في كل تمرين، واليوم اللي عملتها فيه.';
+
+  @override
+  String get tourWorkoutsBody =>
+      'كل تمرين سجلته، وعليه علامة لو الكوتش ساب ملاحظة. دوس على أي تمرين من آخر 30 يوم عشان تعدّله أو تمسحه.';
+
+  @override
+  String get tourHistoryBody =>
+      'أيامك المتتالية والأيام اللي اتحركت فيها. كل ما اللون يبقى أغمق، تبقى عملت أكتر من خطة اليوم.';
+
+  @override
+  String get tourAddMeasureBody =>
+      'اكتب وزنك وأي أرقام تانية، أو امسح ورقة InBody بالكاميرا أو صورة أو PDF. التطبيق بيملا الأرقام؛ راجع كل رقم قبل ما تحفظ. غيّر يوم القياس لو ماكانش النهارده. الكوتش بيشوف قياساتك بس طول ما معاك تدريب شخصي.';
+
+  @override
+  String get tourTrendBody => 'وزنك اتغير إزاي مع الوقت، والفرق من أول قياس.';
+
+  @override
+  String get tourMeasureListBody =>
+      'كل قياساتك، مع الفرق عن اللي قبله وأي تعليق من الكوتش. تقدر تمسح القياسات اللي إنت ضفتها.';
+
+  @override
+  String get tourDetailsTitle => 'بياناتك';
+
+  @override
+  String get tourDetailsSub => 'رقمك وموبايلك وفرعك والكوتش';
+
+  @override
+  String get tourDetailsBody =>
+      'البيانات المتسجلة ليك في الجيم، زي رقمك وموبايلك وفرعك. لو فيه حاجة غلط، اطلب من الاستقبال يغيّرها.';
+
+  @override
+  String get tourPrivacyTitle => 'الخصوصية وتسجيل الخروج';
+
+  @override
+  String get tourPrivacySub => 'سياسة الخصوصية والخروج ومسح الحساب';
+
+  @override
+  String get tourPrivacyBody => 'اقرا بياناتك بتتستخدم إزاي. بتفتح في المتصفح.';
+
+  @override
+  String get tourDeleteBody =>
+      'ده بيمسح دخولك للتطبيق نهائي، بعد ما تكتب كلمة السر. الجيم بيحتفظ بسجلات اشتراكك. عشان تستخدم التطبيق تاني، هتحتاج دخول جديد من الجيم.';
+
+  @override
+  String get tourSignOutBody =>
+      'اخرج من الحساب على الموبايل ده. هتحتاج اسم المستخدم وكلمة السر عشان تدخل تاني.';
+
+  @override
+  String get tourLogPrivacyTitle => 'مين يقدر يشوف تمارينك';
+
+  @override
+  String get tourLogPrivacyBody =>
+      'إنت بس، إلا لو معاك تدريب شخصي. طول ما هو شغال، الكوتش بيشوف التمارين اللي بتسجلها، حتى اللي قبل ما تبدأ معاه.';
+
+  @override
+  String get tourCancelScheduleBody =>
+      'وتقدر كمان تلغي من الكلاس نفسه في الجدول.';
 }

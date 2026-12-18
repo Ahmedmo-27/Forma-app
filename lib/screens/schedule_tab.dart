@@ -216,6 +216,7 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
           if (!canBook) ...[const VisitReceptionCard(), const SizedBox(height: AppSpace.s12)],
           if ((schedule?.branches.length ?? 0) > 1) ...[
             SingleChildScrollView(
+              key: TourKeys.of('scheduleBranches'),
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [

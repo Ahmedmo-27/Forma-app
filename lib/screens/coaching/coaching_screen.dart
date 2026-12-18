@@ -104,6 +104,7 @@ class _CoachingHomeState extends State<CoachingHome> with SingleTickerProviderSt
     return Column(
       children: [
         TabBar(
+          key: TourKeys.of('${p}_tabs'),
           controller: _tabs,
           tabs: [
             Tab(key: TourKeys.of('${p}_today'), text: l10n.coachingToday),
@@ -115,9 +116,9 @@ class _CoachingHomeState extends State<CoachingHome> with SingleTickerProviderSt
           child: TabBarView(
             controller: _tabs,
             children: [
-              TodayView(api: api),
+              TodayView(api: api, tourPrefix: p),
               PlanOverviewView(api: api),
-              CoachView(api: api),
+              CoachView(api: api, tourPrefix: p),
             ],
           ),
         ),

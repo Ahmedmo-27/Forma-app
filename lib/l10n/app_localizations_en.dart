@@ -2587,7 +2587,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHelpButtonBody =>
-      'Tap ? to see the tutorials for the screen you are on.';
+      'Tap ? to see the tutorials for the screen you are on. All of them are in Account > Help & tutorials. You can search them there.';
 
   @override
   String get tourPhotoTitle => 'Your profile picture';
@@ -2628,14 +2628,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourQrBody =>
-      'Show this QR code at reception to check in. Tap it to open a big version that\'s easier to scan.';
+      'Show this QR code at reception to check in. Tap it to open a big version that\'s easier to scan. It works without internet too, once the app has opened online.';
 
   @override
   String get tourScanSub => 'Check in to a class with its QR code';
 
   @override
   String get tourScanBody =>
-      'In class, tap here and point your camera at the class\'s QR poster. That checks you in to the class.';
+      'In class, tap here and point your camera at the class\'s QR poster. That checks you in to the class. If the class uses session credits, you\'ll see how many you have left.';
 
   @override
   String get tourHomeTitle => 'Your Home screen';
@@ -2648,7 +2648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomePackageBody =>
-      'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it.';
+      'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. Pull down to refresh.';
 
   @override
   String get tourHomeBusyBody =>
@@ -2667,7 +2667,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourShopBody =>
-      'Everything the gym sells is here. If packages are grouped, open a group to see its packages.';
+      'Everything the gym sells is here. If packages are grouped, open a group to see its packages and search them by name.';
 
   @override
   String get tourOpenPackageTitle => 'Open a package';
@@ -2708,7 +2708,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourPayCardBody =>
-      'Pay on the gym\'s secure payment page. Your package is ready as soon as the payment goes through.';
+      'Pay on the gym\'s secure payment page. Your package is ready as soon as the payment goes through. If a payment doesn\'t go through, you can try again.';
 
   @override
   String get tourPayInstapayTitle => 'Pay by InstaPay';
@@ -2734,7 +2734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourMyPackagesBody =>
-      'Every package you\'ve had, newest first: sessions left, start and end dates, credits for each class, and freeze days. When you buy one, it appears here.';
+      'Every package you\'ve had, newest first: sessions left, start and end dates, credits for each class, freeze days and guest invitations. When you buy one, it appears here.';
 
   @override
   String get tourCheckInsTitle => 'Your check-ins';
@@ -2744,7 +2744,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourCheckInsBody =>
-      'Every time you checked in at the gym, grouped by month with a count for each. Your visits appear here after your first check-in.';
+      'Every time you checked in, for the gym, a class or personal training, grouped by month with a count for each. Your visits appear here after your first check-in.';
 
   @override
   String get tourBookTitle => 'Book a class';
@@ -2772,7 +2772,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourWaitlistBody =>
-      'When a class is full, you can join its waitlist instead of booking. If a place opens, we hold it for you for a short time and send a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.';
+      'When a class is full, you can join its waitlist instead of booking, and see your place in line. If a place opens, we hold it for you for a short time and send a notification. Tap Claim spot before the countdown ends. You can leave the waitlist any time, and it closes an hour before the class.';
 
   @override
   String get tourDropInTitle => 'Drop in to a class';
@@ -2802,7 +2802,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourMyBookingsBody =>
-      'Your upcoming classes come first, then past ones. Each shows whether it\'s confirmed or still needs paying. Your classes appear here once you book.';
+      'Your upcoming classes come first, then past ones. Each shows whether it\'s confirmed or still needs paying. Your classes appear here once you book. Past ones show if you attended or missed them.';
 
   @override
   String get tourCancelBody =>
@@ -2827,7 +2827,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourFreezeBody =>
-      'Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app.';
+      'Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app. Choose the start date and how many days, and add a note if you like.';
 
   @override
   String get tourPtRequestSub => 'Ask for a personal training session';
@@ -2862,7 +2862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourCoachPlanBody =>
-      'Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets.';
+      'Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets. Tap a day to open it, then tap an exercise to see how to do it.';
 
   @override
   String get tourMyCoachSub => 'Notes, form videos, check-ins and PT sessions';
@@ -2876,7 +2876,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourLogBody =>
-      'Tap here to log a workout: pick the exercises and enter your sets. Your workouts are listed further down, with any note from your coach, and you can change one for up to 30 days.';
+      'Tap here to log a workout: give it a name if you like, pick the day, add exercises and enter your sets.';
 
   @override
   String get tourPtPreviewTitle => 'Personal training';
@@ -2889,9 +2889,282 @@ class AppLocalizationsEn extends AppLocalizations {
       'See how personal training works here, a sample plan and the coaches. If you\'re interested, tell the gym from there.';
 
   @override
-  String get tourProgressSub => 'Your body measurements over time';
+  String get tourProgressSub => 'Measurements, InBody scan and day streak';
 
   @override
   String get tourProgressBody =>
-      'Your body measurements, such as InBody results, with your weight trend. You can add a new measurement there.';
+      'Your body measurements, such as InBody results, live here. Tap to open them.';
+
+  @override
+  String get tourGuestSub => 'How to join the gym';
+
+  @override
+  String get tourGuestBody =>
+      'You\'re registered as a guest for now. Visit reception to choose a package and become a member.';
+
+  @override
+  String get tourGuestShopBody =>
+      'You\'re registered as a guest for now. Tap Browse packages to see what the gym offers and become a member.';
+
+  @override
+  String get tourGuestWaysTitle => 'Ways to join';
+
+  @override
+  String get tourGuestWaysBody =>
+      'The reception team can help you choose a package.';
+
+  @override
+  String get tourGuestWhatsappBody =>
+      'Tap the WhatsApp row to message the gym.';
+
+  @override
+  String get tourGuestScheduleBody =>
+      'You can also open the class schedule from here.';
+
+  @override
+  String get tourContactTitle => 'Contact the gym';
+
+  @override
+  String get tourContactSub => 'Find the gym\'s WhatsApp number';
+
+  @override
+  String get tourContactBody =>
+      'The gym\'s WhatsApp number is here at the top of Shop. Press and hold it to copy it.';
+
+  @override
+  String get tourNotifyTitle => 'Notifications';
+
+  @override
+  String get tourNotifySub => 'What the gym tells you, and in which language';
+
+  @override
+  String get tourNotifyBody =>
+      'The app notifies you about things like orders, bookings and messages from the gym. Tap a notification to open the right screen. They come in the language you pick here. To turn them on or off, use your phone\'s settings.';
+
+  @override
+  String get tourCardTitle => 'If you have an entry card';
+
+  @override
+  String get tourCardBody =>
+      'Some gyms give you a card to tap at the entrance. If you could be there for more than one thing, the app asks what you\'re checking in for: a booked class, personal training or open gym. Choose one and you\'re checked in.';
+
+  @override
+  String get tourBranchesTitle => 'Pick a branch';
+
+  @override
+  String get tourBranchesBody =>
+      'Show classes at all branches, or only the one you go to.';
+
+  @override
+  String get tourSeeScheduleTitle => 'See the classes';
+
+  @override
+  String get tourSeeScheduleSub => 'Times, coaches and branches';
+
+  @override
+  String get tourSeeScheduleBody =>
+      'Each class shows its time, length, coach and branch. To book a place, visit reception.';
+
+  @override
+  String get tourBookingPayBody =>
+      'If you chose to pay for a class by card and didn\'t finish, tap Pay now on the booking. Your place is held only for a short time.';
+
+  @override
+  String get tourOrdersInstapayBody =>
+      'Open the order to copy the gym\'s InstaPay details and the order code. Write the code in the transfer note, then send the screenshot. If the gym can\'t accept it, you\'ll see why and can send a new one. If the gym added a payment link, Open InstaPay takes you straight there.';
+
+  @override
+  String get tourOrdersCancelBody =>
+      'Changed your mind? While an order is still waiting for payment, tap Cancel order on it.';
+
+  @override
+  String get tourRequestsTitle => 'Follow your requests';
+
+  @override
+  String get tourRequestsSub => 'The gym\'s answer, and cancelling';
+
+  @override
+  String get tourRequestsBody =>
+      'Every freeze or personal training request you sent, with its status and the gym\'s reply. While one is still waiting, you can cancel it. Your requests appear here once you send one.';
+
+  @override
+  String get tourSetsTitle => 'Log your sets';
+
+  @override
+  String get tourSetsSub => 'Reps, weight, rest timer and past days';
+
+  @override
+  String get tourSetsBody =>
+      'Tick each set when you finish it, and type the reps and weight you really did. Your coach can see them. On a rest day, you can pick a workout and train anyway.';
+
+  @override
+  String get tourRestBody =>
+      'If the exercise has a rest time, a countdown starts when you tick a set. Tap Skip if you\'re ready sooner.';
+
+  @override
+  String get tourDaysBackTitle => 'Missed a day?';
+
+  @override
+  String get tourDaysBackBody =>
+      'Use the arrows to go back up to 7 days and fill in what you did.';
+
+  @override
+  String get tourHowToTitle => 'How to do an exercise';
+
+  @override
+  String get tourHowToSub => 'Photos, machine, steps and tips';
+
+  @override
+  String get tourHowToBody =>
+      'Tap an exercise with the info icon to see photos, the muscles it works, the machine, the steps and tips. Some have a demo video too. Under the name you may see the rest time and tempo. Exercises marked with the same letter are done together.';
+
+  @override
+  String get tourMealsTitle => 'Tick your meals';
+
+  @override
+  String get tourMealsSub => 'Meals, swaps and daily targets';
+
+  @override
+  String get tourMealsBody =>
+      'Tick a whole meal, or only the items you ate. A line that starts with \"or\" is something you can eat instead.';
+
+  @override
+  String get tourRingsTitle => 'Calories and targets';
+
+  @override
+  String get tourRingsBody =>
+      'The rings fill as you tick meals: calories, protein, carbs and fat against the day\'s targets from your coach.';
+
+  @override
+  String get tourOpenMyCoachBody =>
+      'Everything between you and your coach is on this tab. Tap to open it.';
+
+  @override
+  String get tourNotesBody =>
+      'The notes your coach leaves on your workouts appear here, newest first.';
+
+  @override
+  String get tourRenewTitle => 'Renew personal training';
+
+  @override
+  String get tourRenewBody =>
+      'When your personal training is about to end, this card shows your progress so far. Tap the button to ask to renew, and the gym will contact you.';
+
+  @override
+  String get tourPtBookTitle => 'Book a PT session';
+
+  @override
+  String get tourPtBookSub => 'Pick one of your coach\'s free times';
+
+  @override
+  String get tourPtBookBody =>
+      'Your coach\'s free times are listed by day. Tap one to book it. Booking holds one of your sessions, and it\'s used when you check in. Your bookings show here too, and you can cancel one until the time written on it. You\'ll also see how many sessions you have left and your last sessions.';
+
+  @override
+  String get tourWeeklyTitle => 'Weekly check-in';
+
+  @override
+  String get tourWeeklySub => 'Tell your coach how your week went';
+
+  @override
+  String get tourWeeklyBody =>
+      'Rate your energy, sleep and stress from 1 to 5, add your weight or a comment if you like, then send. You can change it during the same week. Your coach\'s answer appears here.';
+
+  @override
+  String get tourClipsTitle => 'Send a form video';
+
+  @override
+  String get tourClipsSub => 'Let your coach check how you lift';
+
+  @override
+  String get tourClipsBody =>
+      'Film a set or pick a video, and add the exercise and a note if you like. Stay online while it uploads. Your coach\'s note appears under the video, and you can delete a video any time. Tips on filming and the length limit show before you start, and you can cancel while it\'s sending.';
+
+  @override
+  String get tourReportBody =>
+      'Open this to see a month with your coach: sessions, visits, workouts, new records, how much of the plan you followed, and your coach\'s notes. Pick an earlier month at the top. It also shows your meals, weight change and weekly check-ins when there are any.';
+
+  @override
+  String get tourLogTipsTitle => 'Log faster';
+
+  @override
+  String get tourLogTipsBody =>
+      'Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later.';
+
+  @override
+  String get tourTrainProgTitle => 'Your training so far';
+
+  @override
+  String get tourTrainProgSub => 'Streak, tips, records and past workouts';
+
+  @override
+  String get tourStreakBody =>
+      'How many weeks in a row you trained, your total visits, and how many are left to the next milestone.';
+
+  @override
+  String get tourTipsBody =>
+      'Short tips based on your own training, such as a new record or a lift that stopped moving.';
+
+  @override
+  String get tourRecordsBody =>
+      'Your best set for each exercise, and the day you did it.';
+
+  @override
+  String get tourWorkoutsBody =>
+      'Every workout you logged, with a mark when your coach left a note. Tap one from the last 30 days to change or delete it.';
+
+  @override
+  String get tourHistoryBody =>
+      'Your streak and active days. A stronger colour means you did more of that day\'s plan.';
+
+  @override
+  String get tourAddMeasureBody =>
+      'Type your weight and any other numbers, or scan your InBody printout with the camera, a photo or a PDF. The app fills in the numbers; check each one before you save. Set the day you were measured if it wasn\'t today. Your coach sees your measurements only while you have personal training.';
+
+  @override
+  String get tourTrendBody =>
+      'How your weight moved over time, and the change since your first measurement.';
+
+  @override
+  String get tourMeasureListBody =>
+      'All your measurements, with the change from the one before and any comment from your coach. You can delete the ones you added.';
+
+  @override
+  String get tourDetailsTitle => 'Your details';
+
+  @override
+  String get tourDetailsSub => 'Your ID, phone, branch and coach';
+
+  @override
+  String get tourDetailsBody =>
+      'What the gym has on file for you, such as your ID number, phone and branch. If something is wrong, ask reception to change it.';
+
+  @override
+  String get tourPrivacyTitle => 'Privacy and signing out';
+
+  @override
+  String get tourPrivacySub => 'Privacy policy, sign out, delete your account';
+
+  @override
+  String get tourPrivacyBody =>
+      'Read how your data is used. It opens in your browser.';
+
+  @override
+  String get tourDeleteBody =>
+      'This removes your app login for good, after you enter your password. The gym keeps its own records of your membership. To use the app again, you\'d need a new login from the gym.';
+
+  @override
+  String get tourSignOutBody =>
+      'Sign out of this phone. You\'ll need your username and password to sign in again.';
+
+  @override
+  String get tourLogPrivacyTitle => 'Who can see your workouts';
+
+  @override
+  String get tourLogPrivacyBody =>
+      'Only you, unless you have personal training. While it\'s active, your coach can see the workouts you log, including the ones from before you started.';
+
+  @override
+  String get tourCancelScheduleBody =>
+      'You can also cancel from the class in Schedule.';
 }

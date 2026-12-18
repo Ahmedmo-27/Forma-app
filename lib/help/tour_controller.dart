@@ -50,12 +50,18 @@ class TourController extends ChangeNotifier {
   TourStep? get current => active && index < steps.length ? steps[index] : null;
   bool get isLast => index >= steps.length - 1;
 
+  /// ~1.5 s of looking before an optional step is skipped or a fallback is used.
+  static const _graceTries = 12;
+
   Timer? _poll;
   int _tries = 0;
   bool _selfPopping = false;
 
   /// Which of the step's target / alts was last found on screen.
   String? _visible;
+
+  @visibleForTesting
+  String? get visibleId => _visible;
 
   /// The tab the tour last switched to; switching again would rebuild My activity.
   (String, String?)? _lastDest;
@@ -215,14 +221,17 @@ class TourController extends ChangeNotifier {
       return;
     }
     if (hole() != null) {
-      _poll?.cancel();
+      // On a fallback, keep looking: the real section may still be loading.
+      final standIn = step.fallbacks.contains(_visible);
+      if (!standIn) _poll?.cancel();
+      if (standIn && !waiting) return;
       waiting = false;
       notifyListeners();
       return;
     }
     _tries++;
     // ~1.5 s for runtime-only targets, ~6 s for the rest (data still loading).
-    if (_tries < (step.optional ? 12 : 50)) return;
+    if (_tries < (step.optional ? _graceTries : 50)) return;
     _poll?.cancel();
     if (step.optional) {
       if (isLast) {
@@ -251,7 +260,7 @@ class TourController extends ChangeNotifier {
       // IndexedStack keeps hidden tabs laid out: only measure the visible one.
       if (dest == null || currentTab?.call() != dest.$1) return null;
     }
-    for (final id in [step.target, ...step.alts]) {
+    for (final id in [step.target, ...step.alts, if (_tries >= _graceTries) ...step.fallbacks]) {
       final rect = _rectOf(id, scroll);
       if (rect != null) {
         _visible = id;

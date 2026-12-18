@@ -13,6 +13,7 @@ import '../widgets/card_choice_sheet.dart';
 import 'account_tab.dart';
 import 'attendance_tab.dart';
 import 'coaching/coaching_screen.dart';
+import 'coaching/progress_view.dart';
 import 'guest_home_tab.dart';
 import 'home_tab.dart';
 import 'my_actions_tabs.dart';
@@ -231,7 +232,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     TourController.instance
       ..attach(SessionScope.of(context))
       ..selectTab = _selectForTour
-      ..currentTab = _currentTabId;
+      ..currentTab = _currentTabId
+      ..bind('accountProgress', _tourOpenProgress);
     final push = SessionScope.of(context).push;
     if (identical(push, _push)) return;
     _push?.opened.removeListener(_onPushOpened);
@@ -274,6 +276,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     setState(() => _current = tab);
     if (section != null) _focusActivity(section);
   }
+
+  // Tour action: the My progress row of Account.
+  void _tourOpenProgress() =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressScreen()));
 
   /// Show a My activity inner tab, even if it was picked before and the member
   /// swiped away since (a ValueNotifier ignores the same value twice).
@@ -330,7 +336,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _push?.opened.removeListener(_onPushOpened);
     _activityFocus.dispose();
-    final tours = TourController.instance;
+    final tours = TourController.instance..unbind('accountProgress', _tourOpenProgress);
     for (final MapEntry(:key, :value) in _navActions.entries) {
       tours.unbind('nav_$key', value);
     }

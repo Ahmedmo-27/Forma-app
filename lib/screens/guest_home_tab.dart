@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
@@ -38,10 +39,12 @@ class GuestHomeTab extends StatelessWidget {
             const SizedBox(height: AppSpace.s16),
           ],
           _WelcomeBlock(
+            key: TourKeys.of('guestWelcome'),
             gymName: gymName,
             onShop: hasShop ? () => shell!.select('shop') : null,
           ),
           ListGroup(
+            key: TourKeys.of('guestWays'),
             header: hasShop ? l10n.guestOtherWays : l10n.guestHowToJoin,
             children: [
               ListRow(icon: Icons.storefront_outlined, title: l10n.guestVisitReception, subtitle: l10n.guestVisitReceptionHint),
@@ -83,7 +86,7 @@ Uri? whatsappUri(String number) {
 
 /// The brand block: guest badge, welcome, what to do next, and the way to the shop.
 class _WelcomeBlock extends StatelessWidget {
-  const _WelcomeBlock({required this.gymName, required this.onShop});
+  const _WelcomeBlock({super.key, required this.gymName, required this.onShop});
   final String gymName;
   final VoidCallback? onShop;
 

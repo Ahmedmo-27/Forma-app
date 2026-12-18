@@ -103,7 +103,7 @@ class _TrainingHomeState extends State<TrainingHome> {
           ),
           const SizedBox(height: AppSpace.s12),
         ],
-        if (data.streakWeeks != null) ...[_ScoreCard(data: data), const SizedBox(height: AppSpace.s12)],
+        if (data.streakWeeks != null) ...[_ScoreCard(key: TourKeys.of('${p}_score'), data: data), const SizedBox(height: AppSpace.s12)],
         FilledButton.icon(
           key: TourKeys.of('${p}_log'),
           onPressed: _log,
@@ -112,7 +112,7 @@ class _TrainingHomeState extends State<TrainingHome> {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSpace.targetMin)),
         ),
         if (data.insights.isNotEmpty) ...[
-          SectionHeader(l10n.trainingTips),
+          SectionHeader(l10n.trainingTips, key: TourKeys.of('${p}_tips')),
           for (final i in data.insights) ...[
             _InsightCard(
               insight: i,
@@ -145,6 +145,7 @@ class _TrainingHomeState extends State<TrainingHome> {
         ],
         if (data.records.isNotEmpty)
           ListGroup(
+            key: TourKeys.of('${p}_records'),
             header: l10n.trainingRecords,
             children: [
               for (final rec in data.records)
@@ -156,7 +157,7 @@ class _TrainingHomeState extends State<TrainingHome> {
                 ),
             ],
           ),
-        SectionHeader(l10n.trainingMyWorkouts),
+        SectionHeader(l10n.trainingMyWorkouts, key: TourKeys.of('${p}_workouts')),
         if (data.workouts.isEmpty)
           EmptyState(icon: Icons.fitness_center, message: l10n.trainingNoWorkouts)
         else
@@ -209,7 +210,7 @@ class TrainingScreen extends StatelessWidget {
 
 /// Week streak, visits and how many are left to the next milestone.
 class _ScoreCard extends StatelessWidget {
-  const _ScoreCard({required this.data});
+  const _ScoreCard({super.key, required this.data});
 
   final TrainingOverview data;
 

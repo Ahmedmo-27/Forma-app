@@ -12,7 +12,10 @@ import '../../widgets/coach_note_card.dart';
 /// My coach → weekly check-in (PT only): energy, sleep and stress 1-5, optional weight, one comment. Sending again in
 /// the same week updates it; the coach's note stays. Last week's coach note shows below.
 class WeeklyCheckInSection extends StatefulWidget {
-  const WeeklyCheckInSection({super.key, required this.api, required this.data, required this.onChanged});
+  const WeeklyCheckInSection({super.key, this.headerKey, required this.api, required this.data, required this.onChanged});
+
+  /// On the section title, for tours.
+  final Key? headerKey;
 
   final CoachingApi api;
   final WeeklyCheckInList data;
@@ -101,7 +104,7 @@ class _WeeklyCheckInSectionState extends State<WeeklyCheckInSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.checkInTitle),
+        SectionHeader(l10n.checkInTitle, key: widget.headerKey),
         if (!d.activePt)
           AppAlert(tone: Tone.neutral, icon: Icons.info_outline, message: l10n.checkInNeedsPt)
         else

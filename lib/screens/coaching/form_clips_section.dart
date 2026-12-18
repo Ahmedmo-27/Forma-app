@@ -60,7 +60,10 @@ class ClipShrinker {
 
 /// My coach → Form clips: send a short video of a lift, see the coach's note on it, delete it. PT members only.
 class FormClipsSection extends StatefulWidget {
-  const FormClipsSection({super.key, required this.api, required this.data, required this.onChanged, this.pickVideo, this.shrinker = const ClipShrinker()});
+  const FormClipsSection({super.key, this.headerKey, required this.api, required this.data, required this.onChanged, this.pickVideo, this.shrinker = const ClipShrinker()});
+
+  /// On the section title, for tours.
+  final Key? headerKey;
 
   final CoachingApi api;
   final FormClipList data;
@@ -186,7 +189,7 @@ class _FormClipsSectionState extends State<FormClipsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.formClipsTitle),
+        SectionHeader(l10n.formClipsTitle, key: widget.headerKey),
         if (d.activePt) ...[
           Text(days == null ? l10n.formClipsHintKept : l10n.formClipsHint(days), style: text.bodyMedium?.copyWith(color: r.muted)),
           const SizedBox(height: AppSpace.s12),

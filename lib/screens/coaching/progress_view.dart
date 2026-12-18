@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../../core/coaching_api.dart';
+import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
 import '../../state/session_scope.dart';
@@ -131,14 +133,20 @@ class _ProgressViewState extends State<ProgressView> {
           if (x.weightKg != null) TrendPoint(x.measuredAt, x.weightKg!),
       ];
       children = [
-        if (h != null) _HistoryCard(history: h),
+        if (h != null) _HistoryCard(key: TourKeys.of('progressHistory'), history: h),
         SectionHeader(l10n.coachingMeasurements),
         if (m.items.isNotEmpty) ...[
-          OutlinedButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: Text(l10n.coachingAddMeasurement)),
+          OutlinedButton.icon(
+            key: TourKeys.of('progressAdd'),
+            onPressed: _add,
+            icon: const Icon(Icons.add),
+            label: Text(l10n.coachingAddMeasurement),
+          ),
           const SizedBox(height: AppSpace.s12),
         ],
         if (m.items.isEmpty)
           EmptyState(
+            key: TourKeys.of('progressEmpty'),
             icon: Icons.monitor_weight_outlined,
             message: l10n.coachingNoMeasurements,
             actionLabel: l10n.coachingAddMeasurement,
@@ -147,6 +155,7 @@ class _ProgressViewState extends State<ProgressView> {
         else ...[
           if (weights.length >= 2) ...[
             SurfaceCard(
+              key: TourKeys.of('progressTrend'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -164,6 +173,7 @@ class _ProgressViewState extends State<ProgressView> {
             const SizedBox(height: AppSpace.s12),
           ],
           ListGroup(
+            key: TourKeys.of('progressList'),
             children: [for (final x in m.items) _MeasurementRow(m: x, onDelete: x.canDelete ? () => _delete(x) : null)],
           ),
         ],
@@ -172,6 +182,8 @@ class _ProgressViewState extends State<ProgressView> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
+        // Build it all so tours can spotlight sections further down.
+        scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
         children: children,
       ),
@@ -183,7 +195,7 @@ String _signed(double v) => '${v > 0 ? '+' : ''}${fmtNum(v)}';
 
 /// Streak, active days, and a 30-day grid: a filled square for a day with ticks, stronger the more was done.
 class _HistoryCard extends StatelessWidget {
-  const _HistoryCard({required this.history});
+  const _HistoryCard({super.key, required this.history});
 
   final CoachingHistory history;
 

@@ -439,10 +439,11 @@ class MyRequestsView extends StatelessWidget {
                 child: Text(l10n.requestWaiting, style: muted),
               ),
             if (data.requests.isEmpty)
-              EmptyState(icon: Icons.inbox_outlined, message: l10n.noRequests)
+              EmptyState(key: TourKeys.of('requestsEmpty'), icon: Icons.inbox_outlined, message: l10n.noRequests)
             else ...[
               SectionHeader(l10n.tabRequests),
-              for (final r in data.requests) _spaced(_RequestCard(request: r, onChanged: reload)),
+              for (final (i, r) in data.requests.indexed)
+                _spaced(_RequestCard(key: i == 0 ? TourKeys.of('requestsFirst') : null, request: r, onChanged: reload)),
             ],
           ],
         );
@@ -476,7 +477,7 @@ class MyRequestsView extends StatelessWidget {
 }
 
 class _RequestCard extends StatelessWidget {
-  const _RequestCard({required this.request, required this.onChanged});
+  const _RequestCard({super.key, required this.request, required this.onChanged});
   final MyRequest request;
   final Future<void> Function() onChanged;
 

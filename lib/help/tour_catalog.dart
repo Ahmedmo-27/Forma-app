@@ -19,6 +19,7 @@ class TourStep {
     this.bodyFor,
     this.tab,
     this.alts = const [],
+    this.fallbacks = const [],
     this.blockAction = true,
     this.optional = false,
     this.available = _always,
@@ -36,6 +37,10 @@ class TourStep {
   /// same thing in another layout (flat list vs. category screen) or the
   /// empty state of a list. "Next" runs the action bound to whichever shows.
   final List<String> alts;
+
+  /// Shown only when nothing above turned up after a moment (still loading, or
+  /// this person has no such section): the screen's own tab bar, say.
+  final List<String> fallbacks;
 
   /// True: "Next" only explains. False: "Next" (or a tap on the hole) runs the
   /// action the screen bound for [target]. Bound actions only navigate.
@@ -192,8 +197,29 @@ List<TourStep> _openSteps(String tab, String card, TourText title, TourText body
 TourStep _coachingTab(String id, TourText title, TourText body) =>
     TourStep(target: 'coachingTab_$id', alts: ['coachingScreen_$id'], blockAction: false, title: title, body: body);
 
-TourStep _trainingStep(String id, TourText title, TourText body) =>
-    TourStep(target: 'trainingTab_$id', alts: ['trainingScreen_$id'], title: title, body: body);
+/// A section inside one of Coaching's inner tabs, else [alt], else the tab bar.
+TourStep _coachingPart(String id, TourText title, TourText body, {String? alt}) => TourStep(
+  target: 'coachingTab_$id',
+  alts: ['coachingScreen_$id', if (alt != null) ...['coachingTab_$alt', 'coachingScreen_$alt']],
+  fallbacks: const ['coachingTab_tabs', 'coachingScreen_tabs'],
+  title: title,
+  body: body,
+);
+
+/// Parts of My coach that need an active PT package.
+bool _coachingPt(AppConfig c, MemberProfile? p) => _coaching(c, p) && p?.member.pt != null;
+
+TourStep _trainingStep(String id, TourText title, TourText body, {bool optional = false}) =>
+    TourStep(target: 'trainingTab_$id', alts: ['trainingScreen_$id'], optional: optional, title: title, body: body);
+
+/// Schedule's branch filter, shown when classes run at more than one branch.
+final _branchesStep = TourStep(
+  target: 'scheduleBranches',
+  tab: 'schedule',
+  optional: true,
+  title: (l) => l.tourBranchesTitle,
+  body: (l) => l.tourBranchesBody,
+);
 
 /// A bottom-bar destination step, shown only when the gym has that tab.
 TourStep _navStep(String id, TourText title, TourText body) =>
@@ -221,12 +247,79 @@ final List<TourScenario> tourCatalog = [
     ],
   ),
   TourScenario(
+    id: 'guest-welcome',
+    section: TourSection.gettingStarted,
+    title: (l) => l.tabWelcome,
+    subtitle: (l) => l.tourGuestSub,
+    available: (c, _) => c.isGuest,
+    steps: [
+      TourStep(
+        target: 'guestWelcome',
+        tab: 'home',
+        title: (l) => l.tabWelcome,
+        bodyFor: (l, c) => c.modules.catalog ? l.tourGuestShopBody : l.tourGuestBody,
+      ),
+      TourStep(
+        target: 'guestWays',
+        tab: 'home',
+        title: (l) => l.tourGuestWaysTitle,
+        bodyFor: (l, c) => [
+          l.tourGuestWaysBody,
+          if (c.contactWhatsapp != null) l.tourGuestWhatsappBody,
+          if (resolveTab(c, 'schedule') != null) l.tourGuestScheduleBody,
+        ].join(' '),
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'contact-gym',
+    section: TourSection.gettingStarted,
+    title: (l) => l.tourContactTitle,
+    subtitle: (l) => l.tourContactSub,
+    available: (c, _) => c.contactWhatsapp != null,
+    steps: [
+      TourStep(
+        target: 'shopReception',
+        tab: 'shop',
+        title: (l) => l.tourContactTitle,
+        body: (l) => l.tourContactBody,
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'notifications',
+    section: TourSection.gettingStarted,
+    title: (l) => l.tourNotifyTitle,
+    subtitle: (l) => l.tourNotifySub,
+    steps: [
+      TourStep(
+        target: 'accountLanguage',
+        tab: 'account',
+        title: (l) => l.tourNotifyTitle,
+        body: (l) => l.tourNotifyBody,
+      ),
+    ],
+  ),
+  TourScenario(
     id: 'show-qr',
     section: TourSection.homeCheckIn,
     title: (l) => l.tourQrTitle,
     subtitle: (l) => l.tourQrSub,
     available: _member,
-    steps: [TourStep(target: 'homePass', tab: 'home', title: (l) => l.tourQrTitle, body: (l) => l.tourQrBody)],
+    steps: [
+      TourStep(
+        target: 'homePass',
+        tab: 'home',
+        title: (l) => l.tourQrTitle,
+        body: (l) => l.tourQrBody,
+      ),
+      TourStep(
+        target: 'homePass',
+        tab: 'home',
+        title: (l) => l.tourCardTitle,
+        body: (l) => l.tourCardBody,
+      ),
+    ],
   ),
   TourScenario(
     id: 'class-scan',
@@ -378,6 +471,7 @@ final List<TourScenario> tourCatalog = [
     subtitle: (l) => l.tourBookSub,
     available: _booking, // Schedule tab: catalog + a gym type with classes (resolved from the shell).
     steps: [
+      _branchesStep,
       TourStep(
         target: 'scheduleDays',
         alts: const ['scheduleEmpty'],
@@ -392,6 +486,30 @@ final List<TourScenario> tourCatalog = [
         title: (l) => l.tourBookTitle,
         bodyFor: (l, c) =>
             '${l.tourBookBody(c.bookingWindowDays, c.maxActiveBookings)} ${l.cancelUntil(c.cancelCutoffHours)}',
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'see-schedule',
+    section: TourSection.classes,
+    title: (l) => l.tourSeeScheduleTitle,
+    subtitle: (l) => l.tourSeeScheduleSub,
+    available: (c, _) => !c.modules.booking,
+    steps: [
+      _branchesStep,
+      TourStep(
+        target: 'scheduleDays',
+        alts: const ['scheduleEmpty'],
+        tab: 'schedule',
+        title: (l) => l.tourDaysTitle,
+        body: (l) => l.tourDaysBody,
+      ),
+      TourStep(
+        target: 'scheduleSlot0',
+        alts: const ['scheduleDayEmpty', 'scheduleEmpty'],
+        tab: 'schedule',
+        title: (l) => l.tourSeeScheduleTitle,
+        body: (l) => l.tourSeeScheduleBody,
       ),
     ],
   ),
@@ -458,7 +576,19 @@ final List<TourScenario> tourCatalog = [
         alts: const ['bookingsPastFirst', 'bookingsEmpty'],
         tab: 'bookings',
         title: (l) => l.cancelBooking,
-        bodyFor: (l, c) => '${l.cancelUntil(c.cancelCutoffHours)} ${l.tourCancelBody}',
+        bodyFor: (l, c) => [
+          l.cancelUntil(c.cancelCutoffHours),
+          l.tourCancelBody,
+          if (resolveTab(c, 'schedule') != null) l.tourCancelScheduleBody,
+        ].join(' '),
+      ),
+      TourStep(
+        target: 'bookingsFirst',
+        alts: const ['bookingsPastFirst', 'bookingsEmpty'],
+        tab: 'bookings',
+        available: (c, _) => c.hasDropIns && c.canPayOnline,
+        title: (l) => l.payNow,
+        body: (l) => l.tourBookingPayBody,
       ),
     ],
   ),
@@ -483,6 +613,21 @@ final List<TourScenario> tourCatalog = [
         title: (l) => l.payNow,
         body: (l) => l.tourOrdersPayBody,
       ),
+      TourStep(
+        target: 'ordersFirst',
+        alts: const ['ordersEmpty'],
+        tab: 'orders',
+        available: (c, _) => c.canPayInstapay,
+        title: (l) => l.payByInstapay,
+        body: (l) => l.tourOrdersInstapayBody,
+      ),
+      TourStep(
+        target: 'ordersFirst',
+        alts: const ['ordersEmpty'],
+        tab: 'orders',
+        title: (l) => l.cancelOrder,
+        body: (l) => l.tourOrdersCancelBody,
+      ),
     ],
   ),
   TourScenario(
@@ -504,6 +649,22 @@ final List<TourScenario> tourCatalog = [
     steps: [TourStep(target: 'requestPt', tab: 'requests', title: (l) => l.askPt, body: (l) => l.tourPtRequestBody)],
   ),
   TourScenario(
+    id: 'my-requests',
+    section: TourSection.ordersRequests,
+    title: (l) => l.tourRequestsTitle,
+    subtitle: (l) => l.tourRequestsSub,
+    available: _member,
+    steps: [
+      TourStep(
+        target: 'requestsFirst',
+        alts: const ['requestsEmpty'],
+        tab: 'requests',
+        title: (l) => l.tourRequestsTitle,
+        body: (l) => l.tourRequestsBody,
+      ),
+    ],
+  ),
+  TourScenario(
     id: 'coaching-today',
     section: TourSection.coaching,
     title: (l) => l.tourCoachTodayTitle,
@@ -513,6 +674,48 @@ final List<TourScenario> tourCatalog = [
     steps: [
       ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
       _coachingTab('today', (l) => l.coachingToday, (l) => l.tourCoachTodayBody),
+    ],
+  ),
+  TourScenario(
+    id: 'log-plan-workout',
+    section: TourSection.coaching,
+    title: (l) => l.tourSetsTitle,
+    subtitle: (l) => l.tourSetsSub,
+    available: _coaching,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('today', (l) => l.coachingToday, (l) => l.tourCoachTodayBody),
+      _coachingPart('exercise', (l) => l.tourSetsTitle, (l) => l.tourSetsBody, alt: 'rest'),
+      _coachingPart('exercise', (l) => l.coachingRestTimer, (l) => l.tourRestBody, alt: 'rest'),
+      _coachingPart('days', (l) => l.tourDaysBackTitle, (l) => l.tourDaysBackBody),
+    ],
+  ),
+  TourScenario(
+    id: 'exercise-how-to',
+    section: TourSection.coaching,
+    title: (l) => l.tourHowToTitle,
+    subtitle: (l) => l.tourHowToSub,
+    available: _coaching,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('today', (l) => l.coachingToday, (l) => l.tourCoachTodayBody),
+      _coachingPart('exercise', (l) => l.tourHowToTitle, (l) => l.tourHowToBody, alt: 'rest'),
+    ],
+  ),
+  TourScenario(
+    id: 'log-meals',
+    section: TourSection.coaching,
+    title: (l) => l.tourMealsTitle,
+    subtitle: (l) => l.tourMealsSub,
+    available: _coaching,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('today', (l) => l.coachingToday, (l) => l.tourCoachTodayBody),
+      _coachingPart('rings', (l) => l.tourRingsTitle, (l) => l.tourRingsBody),
+      _coachingPart('meal', (l) => l.tourMealsTitle, (l) => l.tourMealsBody),
     ],
   ),
   TourScenario(
@@ -537,6 +740,66 @@ final List<TourScenario> tourCatalog = [
     steps: [
       ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
       _coachingTab('coach', (l) => l.coachMyCoachTab, (l) => l.tourMyCoachBody),
+      _coachingPart('notes', (l) => l.coachNotesTitle, (l) => l.tourNotesBody),
+      TourStep(
+        target: 'coachingTab_renew',
+        alts: const ['coachingScreen_renew'],
+        optional: true,
+        title: (l) => l.tourRenewTitle,
+        body: (l) => l.tourRenewBody,
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'pt-booking',
+    section: TourSection.coaching,
+    title: (l) => l.tourPtBookTitle,
+    subtitle: (l) => l.tourPtBookSub,
+    available: _coachingPt,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('coach', (l) => l.coachMyCoachTab, (l) => l.tourOpenMyCoachBody),
+      _coachingPart('booking', (l) => l.tourPtBookTitle, (l) => l.tourPtBookBody),
+    ],
+  ),
+  TourScenario(
+    id: 'weekly-check-in',
+    section: TourSection.coaching,
+    title: (l) => l.tourWeeklyTitle,
+    subtitle: (l) => l.tourWeeklySub,
+    available: _coachingPt,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('coach', (l) => l.coachMyCoachTab, (l) => l.tourOpenMyCoachBody),
+      _coachingPart('checkIn', (l) => l.tourWeeklyTitle, (l) => l.tourWeeklyBody),
+    ],
+  ),
+  TourScenario(
+    id: 'form-clips',
+    section: TourSection.coaching,
+    title: (l) => l.tourClipsTitle,
+    subtitle: (l) => l.tourClipsSub,
+    available: _coachingPt,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('coach', (l) => l.coachMyCoachTab, (l) => l.tourOpenMyCoachBody),
+      _coachingPart('clips', (l) => l.tourClipsTitle, (l) => l.tourClipsBody),
+    ],
+  ),
+  TourScenario(
+    id: 'monthly-report',
+    section: TourSection.coaching,
+    title: (l) => l.reportTitle,
+    subtitle: (l) => l.reportSubtitle,
+    available: _coachingPt,
+    helpTab: 'coaching',
+    steps: [
+      ..._openSteps('coaching', 'homeCoaching', (l) => l.coachingTab, (l) => l.tourOpenCoachingBody),
+      _coachingTab('coach', (l) => l.coachMyCoachTab, (l) => l.tourOpenMyCoachBody),
+      _coachingPart('report', (l) => l.reportTitle, (l) => l.tourReportBody),
     ],
   ),
   TourScenario(
@@ -549,6 +812,23 @@ final List<TourScenario> tourCatalog = [
     steps: [
       ..._openSteps('training', 'homeTraining', (l) => l.trainingTab, (l) => l.tourOpenTrainingBody),
       _trainingStep('log', (l) => l.trainingLogWorkout, (l) => l.tourLogBody),
+      _trainingStep('log', (l) => l.tourLogTipsTitle, (l) => l.tourLogTipsBody),
+      _trainingStep('log', (l) => l.tourLogPrivacyTitle, (l) => l.tourLogPrivacyBody),
+    ],
+  ),
+  TourScenario(
+    id: 'training-progress',
+    section: TourSection.training,
+    title: (l) => l.tourTrainProgTitle,
+    subtitle: (l) => l.tourTrainProgSub,
+    available: _training,
+    helpTab: 'training',
+    steps: [
+      ..._openSteps('training', 'homeTraining', (l) => l.trainingTab, (l) => l.tourOpenTrainingBody),
+      _trainingStep('score', (l) => l.trainingWeekStreak, (l) => l.tourStreakBody, optional: true),
+      _trainingStep('tips', (l) => l.trainingTips, (l) => l.tourTipsBody, optional: true),
+      _trainingStep('records', (l) => l.trainingRecords, (l) => l.tourRecordsBody, optional: true),
+      _trainingStep('workouts', (l) => l.trainingMyWorkouts, (l) => l.tourWorkoutsBody),
     ],
   ),
   TourScenario(
@@ -571,7 +851,53 @@ final List<TourScenario> tourCatalog = [
     // Same rule as the row in Account.
     available: (c, _) => !c.isGuest && (c.modules.coaching || (c.modules.training && c.training.measurements)),
     steps: [
-      TourStep(target: 'accountProgress', tab: 'account', title: (l) => l.myProgress, body: (l) => l.tourProgressBody),
+      TourStep(
+        target: 'accountProgress',
+        tab: 'account',
+        blockAction: false,
+        title: (l) => l.myProgress,
+        body: (l) => l.tourProgressBody,
+      ),
+      TourStep(
+        target: 'progressHistory',
+        optional: true,
+        available: (c, _) => c.modules.coaching,
+        title: (l) => l.coachingLast30Days,
+        body: (l) => l.tourHistoryBody,
+      ),
+      TourStep(
+        target: 'progressAdd',
+        alts: const ['progressEmpty'],
+        title: (l) => l.coachingAddMeasurement,
+        body: (l) => l.tourAddMeasureBody,
+      ),
+      TourStep(
+        target: 'progressTrend',
+        optional: true,
+        title: (l) => l.coachingWeightTrend,
+        body: (l) => l.tourTrendBody,
+      ),
+      TourStep(
+        target: 'progressList',
+        optional: true,
+        title: (l) => l.coachingMeasurements,
+        body: (l) => l.tourMeasureListBody,
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'your-details',
+    section: TourSection.account,
+    title: (l) => l.tourDetailsTitle,
+    subtitle: (l) => l.tourDetailsSub,
+    steps: [
+      TourStep(
+        target: 'accountDetails',
+        alts: const ['accountPhoto'],
+        tab: 'account',
+        title: (l) => l.tourDetailsTitle,
+        body: (l) => l.tourDetailsBody,
+      ),
     ],
   ),
   TourScenario(
@@ -609,6 +935,32 @@ final List<TourScenario> tourCatalog = [
         tab: 'account',
         title: (l) => l.changePassword,
         body: (l) => l.tourPasswordBody,
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'privacy-sign-out',
+    section: TourSection.account,
+    title: (l) => l.tourPrivacyTitle,
+    subtitle: (l) => l.tourPrivacySub,
+    steps: [
+      TourStep(
+        target: 'accountPrivacy',
+        tab: 'account',
+        title: (l) => l.privacyPolicy,
+        body: (l) => l.tourPrivacyBody,
+      ),
+      TourStep(
+        target: 'accountDelete',
+        tab: 'account',
+        title: (l) => l.deleteAccount,
+        body: (l) => l.tourDeleteBody,
+      ),
+      TourStep(
+        target: 'accountSignOut',
+        tab: 'account',
+        title: (l) => l.signOut,
+        body: (l) => l.tourSignOutBody,
       ),
     ],
   ),

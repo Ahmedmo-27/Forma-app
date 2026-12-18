@@ -4289,7 +4289,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHelpButtonBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap ? to see the tutorials for the screen you are on.'**
+  /// **'Tap ? to see the tutorials for the screen you are on. All of them are in Account > Help & tutorials. You can search them there.'**
   String get tourHelpButtonBody;
 
   /// No description provided for @tourPhotoTitle.
@@ -4361,7 +4361,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourQrBody.
   ///
   /// In en, this message translates to:
-  /// **'Show this QR code at reception to check in. Tap it to open a big version that\'s easier to scan.'**
+  /// **'Show this QR code at reception to check in. Tap it to open a big version that\'s easier to scan. It works without internet too, once the app has opened online.'**
   String get tourQrBody;
 
   /// No description provided for @tourScanSub.
@@ -4373,7 +4373,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourScanBody.
   ///
   /// In en, this message translates to:
-  /// **'In class, tap here and point your camera at the class\'s QR poster. That checks you in to the class.'**
+  /// **'In class, tap here and point your camera at the class\'s QR poster. That checks you in to the class. If the class uses session credits, you\'ll see how many you have left.'**
   String get tourScanBody;
 
   /// No description provided for @tourHomeTitle.
@@ -4397,7 +4397,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomePackageBody.
   ///
   /// In en, this message translates to:
-  /// **'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it.'**
+  /// **'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. Pull down to refresh.'**
   String get tourHomePackageBody;
 
   /// No description provided for @tourHomeBusyBody.
@@ -4427,7 +4427,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourShopBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything the gym sells is here. If packages are grouped, open a group to see its packages.'**
+  /// **'Everything the gym sells is here. If packages are grouped, open a group to see its packages and search them by name.'**
   String get tourShopBody;
 
   /// No description provided for @tourOpenPackageTitle.
@@ -4499,7 +4499,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourPayCardBody.
   ///
   /// In en, this message translates to:
-  /// **'Pay on the gym\'s secure payment page. Your package is ready as soon as the payment goes through.'**
+  /// **'Pay on the gym\'s secure payment page. Your package is ready as soon as the payment goes through. If a payment doesn\'t go through, you can try again.'**
   String get tourPayCardBody;
 
   /// No description provided for @tourPayInstapayTitle.
@@ -4541,7 +4541,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourMyPackagesBody.
   ///
   /// In en, this message translates to:
-  /// **'Every package you\'ve had, newest first: sessions left, start and end dates, credits for each class, and freeze days. When you buy one, it appears here.'**
+  /// **'Every package you\'ve had, newest first: sessions left, start and end dates, credits for each class, freeze days and guest invitations. When you buy one, it appears here.'**
   String get tourMyPackagesBody;
 
   /// No description provided for @tourCheckInsTitle.
@@ -4559,7 +4559,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCheckInsBody.
   ///
   /// In en, this message translates to:
-  /// **'Every time you checked in at the gym, grouped by month with a count for each. Your visits appear here after your first check-in.'**
+  /// **'Every time you checked in, for the gym, a class or personal training, grouped by month with a count for each. Your visits appear here after your first check-in.'**
   String get tourCheckInsBody;
 
   /// No description provided for @tourBookTitle.
@@ -4607,7 +4607,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourWaitlistBody.
   ///
   /// In en, this message translates to:
-  /// **'When a class is full, you can join its waitlist instead of booking. If a place opens, we hold it for you for a short time and send a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.'**
+  /// **'When a class is full, you can join its waitlist instead of booking, and see your place in line. If a place opens, we hold it for you for a short time and send a notification. Tap Claim spot before the countdown ends. You can leave the waitlist any time, and it closes an hour before the class.'**
   String get tourWaitlistBody;
 
   /// No description provided for @tourDropInTitle.
@@ -4661,7 +4661,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourMyBookingsBody.
   ///
   /// In en, this message translates to:
-  /// **'Your upcoming classes come first, then past ones. Each shows whether it\'s confirmed or still needs paying. Your classes appear here once you book.'**
+  /// **'Your upcoming classes come first, then past ones. Each shows whether it\'s confirmed or still needs paying. Your classes appear here once you book. Past ones show if you attended or missed them.'**
   String get tourMyBookingsBody;
 
   /// No description provided for @tourCancelBody.
@@ -4703,7 +4703,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourFreezeBody.
   ///
   /// In en, this message translates to:
-  /// **'Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app.'**
+  /// **'Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app. Choose the start date and how many days, and add a note if you like.'**
   String get tourFreezeBody;
 
   /// No description provided for @tourPtRequestSub.
@@ -4763,7 +4763,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCoachPlanBody.
   ///
   /// In en, this message translates to:
-  /// **'Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets.'**
+  /// **'Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets. Tap a day to open it, then tap an exercise to see how to do it.'**
   String get tourCoachPlanBody;
 
   /// No description provided for @tourMyCoachSub.
@@ -4787,7 +4787,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourLogBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap here to log a workout: pick the exercises and enter your sets. Your workouts are listed further down, with any note from your coach, and you can change one for up to 30 days.'**
+  /// **'Tap here to log a workout: give it a name if you like, pick the day, add exercises and enter your sets.'**
   String get tourLogBody;
 
   /// No description provided for @tourPtPreviewTitle.
@@ -4811,14 +4811,476 @@ abstract class AppLocalizations {
   /// No description provided for @tourProgressSub.
   ///
   /// In en, this message translates to:
-  /// **'Your body measurements over time'**
+  /// **'Measurements, InBody scan and day streak'**
   String get tourProgressSub;
 
   /// No description provided for @tourProgressBody.
   ///
   /// In en, this message translates to:
-  /// **'Your body measurements, such as InBody results, with your weight trend. You can add a new measurement there.'**
+  /// **'Your body measurements, such as InBody results, live here. Tap to open them.'**
   String get tourProgressBody;
+
+  /// No description provided for @tourGuestSub.
+  ///
+  /// In en, this message translates to:
+  /// **'How to join the gym'**
+  String get tourGuestSub;
+
+  /// No description provided for @tourGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re registered as a guest for now. Visit reception to choose a package and become a member.'**
+  String get tourGuestBody;
+
+  /// No description provided for @tourGuestShopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re registered as a guest for now. Tap Browse packages to see what the gym offers and become a member.'**
+  String get tourGuestShopBody;
+
+  /// No description provided for @tourGuestWaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to join'**
+  String get tourGuestWaysTitle;
+
+  /// No description provided for @tourGuestWaysBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The reception team can help you choose a package.'**
+  String get tourGuestWaysBody;
+
+  /// No description provided for @tourGuestWhatsappBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the WhatsApp row to message the gym.'**
+  String get tourGuestWhatsappBody;
+
+  /// No description provided for @tourGuestScheduleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also open the class schedule from here.'**
+  String get tourGuestScheduleBody;
+
+  /// No description provided for @tourContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact the gym'**
+  String get tourContactTitle;
+
+  /// No description provided for @tourContactSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the gym\'s WhatsApp number'**
+  String get tourContactSub;
+
+  /// No description provided for @tourContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The gym\'s WhatsApp number is here at the top of Shop. Press and hold it to copy it.'**
+  String get tourContactBody;
+
+  /// No description provided for @tourNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get tourNotifyTitle;
+
+  /// No description provided for @tourNotifySub.
+  ///
+  /// In en, this message translates to:
+  /// **'What the gym tells you, and in which language'**
+  String get tourNotifySub;
+
+  /// No description provided for @tourNotifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app notifies you about things like orders, bookings and messages from the gym. Tap a notification to open the right screen. They come in the language you pick here. To turn them on or off, use your phone\'s settings.'**
+  String get tourNotifyBody;
+
+  /// No description provided for @tourCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have an entry card'**
+  String get tourCardTitle;
+
+  /// No description provided for @tourCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some gyms give you a card to tap at the entrance. If you could be there for more than one thing, the app asks what you\'re checking in for: a booked class, personal training or open gym. Choose one and you\'re checked in.'**
+  String get tourCardBody;
+
+  /// No description provided for @tourBranchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a branch'**
+  String get tourBranchesTitle;
+
+  /// No description provided for @tourBranchesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show classes at all branches, or only the one you go to.'**
+  String get tourBranchesBody;
+
+  /// No description provided for @tourSeeScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See the classes'**
+  String get tourSeeScheduleTitle;
+
+  /// No description provided for @tourSeeScheduleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Times, coaches and branches'**
+  String get tourSeeScheduleSub;
+
+  /// No description provided for @tourSeeScheduleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each class shows its time, length, coach and branch. To book a place, visit reception.'**
+  String get tourSeeScheduleBody;
+
+  /// No description provided for @tourBookingPayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you chose to pay for a class by card and didn\'t finish, tap Pay now on the booking. Your place is held only for a short time.'**
+  String get tourBookingPayBody;
+
+  /// No description provided for @tourOrdersInstapayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the order to copy the gym\'s InstaPay details and the order code. Write the code in the transfer note, then send the screenshot. If the gym can\'t accept it, you\'ll see why and can send a new one. If the gym added a payment link, Open InstaPay takes you straight there.'**
+  String get tourOrdersInstapayBody;
+
+  /// No description provided for @tourOrdersCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your mind? While an order is still waiting for payment, tap Cancel order on it.'**
+  String get tourOrdersCancelBody;
+
+  /// No description provided for @tourRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your requests'**
+  String get tourRequestsTitle;
+
+  /// No description provided for @tourRequestsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The gym\'s answer, and cancelling'**
+  String get tourRequestsSub;
+
+  /// No description provided for @tourRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every freeze or personal training request you sent, with its status and the gym\'s reply. While one is still waiting, you can cancel it. Your requests appear here once you send one.'**
+  String get tourRequestsBody;
+
+  /// No description provided for @tourSetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your sets'**
+  String get tourSetsTitle;
+
+  /// No description provided for @tourSetsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps, weight, rest timer and past days'**
+  String get tourSetsSub;
+
+  /// No description provided for @tourSetsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick each set when you finish it, and type the reps and weight you really did. Your coach can see them. On a rest day, you can pick a workout and train anyway.'**
+  String get tourSetsBody;
+
+  /// No description provided for @tourRestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If the exercise has a rest time, a countdown starts when you tick a set. Tap Skip if you\'re ready sooner.'**
+  String get tourRestBody;
+
+  /// No description provided for @tourDaysBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed a day?'**
+  String get tourDaysBackTitle;
+
+  /// No description provided for @tourDaysBackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the arrows to go back up to 7 days and fill in what you did.'**
+  String get tourDaysBackBody;
+
+  /// No description provided for @tourHowToTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to do an exercise'**
+  String get tourHowToTitle;
+
+  /// No description provided for @tourHowToSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, machine, steps and tips'**
+  String get tourHowToSub;
+
+  /// No description provided for @tourHowToBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an exercise with the info icon to see photos, the muscles it works, the machine, the steps and tips. Some have a demo video too. Under the name you may see the rest time and tempo. Exercises marked with the same letter are done together.'**
+  String get tourHowToBody;
+
+  /// No description provided for @tourMealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick your meals'**
+  String get tourMealsTitle;
+
+  /// No description provided for @tourMealsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals, swaps and daily targets'**
+  String get tourMealsSub;
+
+  /// No description provided for @tourMealsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick a whole meal, or only the items you ate. A line that starts with \"or\" is something you can eat instead.'**
+  String get tourMealsBody;
+
+  /// No description provided for @tourRingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories and targets'**
+  String get tourRingsTitle;
+
+  /// No description provided for @tourRingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The rings fill as you tick meals: calories, protein, carbs and fat against the day\'s targets from your coach.'**
+  String get tourRingsBody;
+
+  /// No description provided for @tourOpenMyCoachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything between you and your coach is on this tab. Tap to open it.'**
+  String get tourOpenMyCoachBody;
+
+  /// No description provided for @tourNotesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes your coach leaves on your workouts appear here, newest first.'**
+  String get tourNotesBody;
+
+  /// No description provided for @tourRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew personal training'**
+  String get tourRenewTitle;
+
+  /// No description provided for @tourRenewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When your personal training is about to end, this card shows your progress so far. Tap the button to ask to renew, and the gym will contact you.'**
+  String get tourRenewBody;
+
+  /// No description provided for @tourPtBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a PT session'**
+  String get tourPtBookTitle;
+
+  /// No description provided for @tourPtBookSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of your coach\'s free times'**
+  String get tourPtBookSub;
+
+  /// No description provided for @tourPtBookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach\'s free times are listed by day. Tap one to book it. Booking holds one of your sessions, and it\'s used when you check in. Your bookings show here too, and you can cancel one until the time written on it. You\'ll also see how many sessions you have left and your last sessions.'**
+  String get tourPtBookBody;
+
+  /// No description provided for @tourWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in'**
+  String get tourWeeklyTitle;
+
+  /// No description provided for @tourWeeklySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell your coach how your week went'**
+  String get tourWeeklySub;
+
+  /// No description provided for @tourWeeklyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your energy, sleep and stress from 1 to 5, add your weight or a comment if you like, then send. You can change it during the same week. Your coach\'s answer appears here.'**
+  String get tourWeeklyBody;
+
+  /// No description provided for @tourClipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a form video'**
+  String get tourClipsTitle;
+
+  /// No description provided for @tourClipsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your coach check how you lift'**
+  String get tourClipsSub;
+
+  /// No description provided for @tourClipsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Film a set or pick a video, and add the exercise and a note if you like. Stay online while it uploads. Your coach\'s note appears under the video, and you can delete a video any time. Tips on filming and the length limit show before you start, and you can cancel while it\'s sending.'**
+  String get tourClipsBody;
+
+  /// No description provided for @tourReportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this to see a month with your coach: sessions, visits, workouts, new records, how much of the plan you followed, and your coach\'s notes. Pick an earlier month at the top. It also shows your meals, weight change and weekly check-ins when there are any.'**
+  String get tourReportBody;
+
+  /// No description provided for @tourLogTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log faster'**
+  String get tourLogTipsTitle;
+
+  /// No description provided for @tourLogTipsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later.'**
+  String get tourLogTipsBody;
+
+  /// No description provided for @tourTrainProgTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training so far'**
+  String get tourTrainProgTitle;
+
+  /// No description provided for @tourTrainProgSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak, tips, records and past workouts'**
+  String get tourTrainProgSub;
+
+  /// No description provided for @tourStreakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How many weeks in a row you trained, your total visits, and how many are left to the next milestone.'**
+  String get tourStreakBody;
+
+  /// No description provided for @tourTipsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Short tips based on your own training, such as a new record or a lift that stopped moving.'**
+  String get tourTipsBody;
+
+  /// No description provided for @tourRecordsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best set for each exercise, and the day you did it.'**
+  String get tourRecordsBody;
+
+  /// No description provided for @tourWorkoutsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every workout you logged, with a mark when your coach left a note. Tap one from the last 30 days to change or delete it.'**
+  String get tourWorkoutsBody;
+
+  /// No description provided for @tourHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak and active days. A stronger colour means you did more of that day\'s plan.'**
+  String get tourHistoryBody;
+
+  /// No description provided for @tourAddMeasureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your weight and any other numbers, or scan your InBody printout with the camera, a photo or a PDF. The app fills in the numbers; check each one before you save. Set the day you were measured if it wasn\'t today. Your coach sees your measurements only while you have personal training.'**
+  String get tourAddMeasureBody;
+
+  /// No description provided for @tourTrendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How your weight moved over time, and the change since your first measurement.'**
+  String get tourTrendBody;
+
+  /// No description provided for @tourMeasureListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All your measurements, with the change from the one before and any comment from your coach. You can delete the ones you added.'**
+  String get tourMeasureListBody;
+
+  /// No description provided for @tourDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get tourDetailsTitle;
+
+  /// No description provided for @tourDetailsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ID, phone, branch and coach'**
+  String get tourDetailsSub;
+
+  /// No description provided for @tourDetailsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What the gym has on file for you, such as your ID number, phone and branch. If something is wrong, ask reception to change it.'**
+  String get tourDetailsBody;
+
+  /// No description provided for @tourPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and signing out'**
+  String get tourPrivacyTitle;
+
+  /// No description provided for @tourPrivacySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy, sign out, delete your account'**
+  String get tourPrivacySub;
+
+  /// No description provided for @tourPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read how your data is used. It opens in your browser.'**
+  String get tourPrivacyBody;
+
+  /// No description provided for @tourDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your app login for good, after you enter your password. The gym keeps its own records of your membership. To use the app again, you\'d need a new login from the gym.'**
+  String get tourDeleteBody;
+
+  /// No description provided for @tourSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this phone. You\'ll need your username and password to sign in again.'**
+  String get tourSignOutBody;
+
+  /// No description provided for @tourLogPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see your workouts'**
+  String get tourLogPrivacyTitle;
+
+  /// No description provided for @tourLogPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you, unless you have personal training. While it\'s active, your coach can see the workouts you log, including the ones from before you started.'**
+  String get tourLogPrivacyBody;
+
+  /// No description provided for @tourCancelScheduleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also cancel from the class in Schedule.'**
+  String get tourCancelScheduleBody;
 }
 
 class _AppLocalizationsDelegate
