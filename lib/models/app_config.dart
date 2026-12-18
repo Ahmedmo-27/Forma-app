@@ -8,6 +8,7 @@ class AppConfig {
   const AppConfig({
     this.viewer = Viewer.member,
     this.modules = const AppModules(),
+    this.training = const TrainingParts(),
     this.paymentModes = const [],
     this.guestsEnabled = false,
     this.showPrices = true,
@@ -27,6 +28,9 @@ class AppConfig {
 
   final Viewer viewer;
   final AppModules modules;
+
+  /// What the gym left on inside My training (with `modules.training`).
+  final TrainingParts training;
 
   /// "at_gym", "instapay", "online". Empty until a payment mode is set up.
   final List<String> paymentModes;
@@ -87,6 +91,7 @@ class AppConfig {
     return AppConfig(
       viewer: json['viewer'] == 'guest' ? Viewer.guest : Viewer.member,
       modules: AppModules.fromJson(json['modules'] is Map<String, dynamic> ? json['modules'] : const {}),
+      training: TrainingParts.fromJson(json['training'] is Map<String, dynamic> ? json['training'] : const {}),
       paymentModes: (json['paymentModes'] as List? ?? const []).whereType<String>().toList(),
       guestsEnabled: json['guestsEnabled'] == true,
       showPrices: catalog['showPrices'] != false,
@@ -105,6 +110,7 @@ class AppConfig {
   Map<String, dynamic> toJson() => {
         'viewer': viewer == Viewer.guest ? 'guest' : 'member',
         'modules': modules.toJson(),
+        'training': training.toJson(),
         'paymentModes': paymentModes,
         'guestsEnabled': guestsEnabled,
         'catalog': {
@@ -172,7 +178,7 @@ class InstapayDetails {
 }
 
 class AppModules {
-  const AppModules({this.catalog = false, this.booking = false, this.purchases = false, this.requests = false, this.coaching = false});
+  const AppModules({this.catalog = false, this.booking = false, this.purchases = false, this.requests = false, this.coaching = false, this.training = false});
 
   final bool catalog;
   final bool booking;
@@ -182,16 +188,36 @@ class AppModules {
   /// Workout and nutrition plans from the member's coach, and InBody progress (members only).
   final bool coaching;
 
+  /// My training: workouts the member logs on their own (members only).
+  final bool training;
+
   factory AppModules.fromJson(Map<String, dynamic> json) => AppModules(
         catalog: json['catalog'] == true,
         booking: json['booking'] == true,
         purchases: json['purchases'] == true,
         requests: json['requests'] == true,
         coaching: json['coaching'] == true,
+        training: json['training'] == true,
       );
 
   Map<String, dynamic> toJson() =>
-      {'catalog': catalog, 'booking': booking, 'purchases': purchases, 'requests': requests, 'coaching': coaching};
+      {'catalog': catalog, 'booking': booking, 'purchases': purchases, 'requests': requests, 'coaching': coaching, 'training': training};
+}
+
+/// The parts of My training the gym owner can switch off one by one.
+class TrainingParts {
+  const TrainingParts({this.measurements = false, this.ptPreview = false});
+
+  final bool measurements;
+
+  /// Coach profiles, the sample plan and "I'm interested in PT".
+  final bool ptPreview;
+
+  // Records and tips need no switch here: the server leaves them out of its answer.
+  factory TrainingParts.fromJson(Map<String, dynamic> json) =>
+      TrainingParts(measurements: json['measurements'] == true, ptPreview: json['ptPreview'] == true);
+
+  Map<String, dynamic> toJson() => {'measurements': measurements, 'ptPreview': ptPreview};
 }
 
 int? _int(dynamic value) => value == null ? null : (value is num ? value.toInt() : int.tryParse('$value'));

@@ -144,7 +144,16 @@ class ListRow extends StatelessWidget {
               ),
               if (trailing != null) ...[
                 const SizedBox(width: AppSpace.s8),
-                DefaultTextStyle.merge(style: TextStyle(color: r.muted), child: trailing!),
+                // Capped so a long value can't squeeze the title out; shrinks only when too wide.
+                // MediaQuery, not LayoutBuilder, so rows still work inside intrinsic-sized parents.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: DefaultTextStyle.merge(style: TextStyle(color: r.muted), child: trailing!),
+                  ),
+                ),
               ] else if (onTap != null) ...[
                 const SizedBox(width: AppSpace.s8),
                 Icon(Icons.chevron_right, color: r.muted, textDirection: Directionality.of(context)),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_type.dart';
@@ -204,6 +205,8 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
         ? _day!
         : days.firstWhere(byDay.containsKey, orElse: () => days.isEmpty ? DateTime(0) : days.first);
     final slots = byDay[selected] ?? const <ScheduleSlot>[];
+    final firstFull = slots.where((s) => s.isFull && s.bookingId == null).firstOrNull;
+    final firstDropIn = slots.where((s) => s.bookable == 'drop_in').firstOrNull;
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -243,9 +246,14 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
           else if (schedule == null)
             const SkeletonList()
           else if (byDay.isEmpty)
-            EmptyState(icon: Icons.calendar_month_outlined, message: l10n.noClassesNextDays(schedule.days))
+            EmptyState(
+              key: TourKeys.of('scheduleEmpty'),
+              icon: Icons.calendar_month_outlined,
+              message: l10n.noClassesNextDays(schedule.days),
+            )
           else ...[
             _DayStrip(
+              key: TourKeys.of('scheduleDays'),
               days: days,
               selected: selected,
               hasClasses: byDay.containsKey,
@@ -253,20 +261,28 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
             ),
             SectionHeader(AppDates.day(context, selected)),
             if (slots.isEmpty)
-              EmptyState(icon: Icons.event_busy_outlined, message: l10n.noClassesThisDay)
+              EmptyState(key: TourKeys.of('scheduleDayEmpty'), icon: Icons.event_busy_outlined, message: l10n.noClassesThisDay)
             else
               for (final slot in slots)
                 Padding(
+                  // Tour targets: the day's first class, first full class and first drop-in.
+                  key: slot == slots.first ? TourKeys.of('scheduleSlot0') : null,
                   padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
-                  child: ClassSlotRow(
-                    slot: slot,
-                    busy: _busySlotId == slot.id,
-                    onBook: () => _book(slot),
-                    onCancel: () => _cancel(slot),
-                    onJoinWaitlist: () => _joinWaitlist(slot),
-                    onLeaveWaitlist: () => _leaveWaitlist(slot),
-                    // The hold ran out: the server has moved the seat on.
-                    onHoldExpired: _load,
+                  child: KeyedSubtree(
+                    key: slot == firstFull ? TourKeys.of('scheduleFull0') : null,
+                    child: KeyedSubtree(
+                      key: slot == firstDropIn ? TourKeys.of('scheduleDropIn0') : null,
+                      child: ClassSlotRow(
+                        slot: slot,
+                        busy: _busySlotId == slot.id,
+                        onBook: () => _book(slot),
+                        onCancel: () => _cancel(slot),
+                        onJoinWaitlist: () => _joinWaitlist(slot),
+                        onLeaveWaitlist: () => _leaveWaitlist(slot),
+                        // The hold ran out: the server has moved the seat on.
+                        onHoldExpired: _load,
+                      ),
+                    ),
                   ),
                 ),
           ],
@@ -279,7 +295,7 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
 /// Horizontal day picker: weekday + big day number; the selected day is an ink
 /// block. Days without classes stay selectable but quiet.
 class _DayStrip extends StatelessWidget {
-  const _DayStrip({required this.days, required this.selected, required this.hasClasses, required this.onSelected});
+  const _DayStrip({super.key, required this.days, required this.selected, required this.hasClasses, required this.onSelected});
 
   final List<DateTime> days;
   final DateTime selected;

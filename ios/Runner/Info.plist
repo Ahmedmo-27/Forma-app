@@ -5,7 +5,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a photo to send to your gym, like your InstaPay transfer screenshot or your InBody printout.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan your class check-in code, or take a photo of your InBody printout so the app can fill in your numbers.</string>
+	<string>Scan your class check-in code, take a photo of your InBody printout, or film a form clip for your coach.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record sound with the form clips you film for your coach.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

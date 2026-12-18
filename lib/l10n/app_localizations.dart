@@ -1634,6 +1634,24 @@ abstract class AppLocalizations {
   /// **'Could not open that image. Try another screenshot.'**
   String get errImageUnreadable;
 
+  /// No description provided for @uploadTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is over {mb} MB. Choose a smaller one.'**
+  String uploadTooBig(int mb);
+
+  /// No description provided for @uploadHintPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG or PNG, up to 15 MB'**
+  String get uploadHintPhoto;
+
+  /// No description provided for @uploadHintDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo or PDF (up to 40 pages), up to 15 MB'**
+  String get uploadHintDocument;
+
   /// No description provided for @payByCard.
   ///
   /// In en, this message translates to:
@@ -2959,6 +2977,1848 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re checked into the class · {count} session credits left'**
   String classScanDoneCredits(int count);
+
+  /// No description provided for @trainingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My training'**
+  String get trainingTab;
+
+  /// No description provided for @trainingHomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your workouts and follow your progress'**
+  String get trainingHomeHint;
+
+  /// No description provided for @trainingLogWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a workout'**
+  String get trainingLogWorkout;
+
+  /// No description provided for @trainingEditWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Change workout'**
+  String get trainingEditWorkout;
+
+  /// No description provided for @trainingTips.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get trainingTips;
+
+  /// No description provided for @trainingRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records'**
+  String get trainingRecords;
+
+  /// No description provided for @trainingMyWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'My workouts'**
+  String get trainingMyWorkouts;
+
+  /// No description provided for @trainingNoWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts yet. Log your first one and we\'ll track your records.'**
+  String get trainingNoWorkouts;
+
+  /// No description provided for @coachNoteFromCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach'**
+  String get coachNoteFromCoach;
+
+  /// No description provided for @coachNoteBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach left a note'**
+  String get coachNoteBadge;
+
+  /// No description provided for @coachNoteFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {coach}'**
+  String coachNoteFrom(String coach);
+
+  /// No description provided for @coachMyCoachTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My coach'**
+  String get coachMyCoachTab;
+
+  /// No description provided for @coachNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from your coach'**
+  String get coachNotesTitle;
+
+  /// No description provided for @coachNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'When your coach comments on a workout, the note shows here.'**
+  String get coachNotesEmpty;
+
+  /// No description provided for @ptSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PT sessions'**
+  String get ptSessionsTitle;
+
+  /// No description provided for @ptSessionsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sessions left} =1{1 session left} other{{count} sessions left}}. A session is used when you check in at the desk.'**
+  String ptSessionsLeft(int count);
+
+  /// No description provided for @ptBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get ptBook;
+
+  /// No description provided for @ptBookConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book this time?'**
+  String get ptBookConfirmTitle;
+
+  /// No description provided for @ptBookConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{when} with your coach. You can cancel in the app up to {hours} hours before.'**
+  String ptBookConfirm(String when, int hours);
+
+  /// No description provided for @ptBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked. See you there!'**
+  String get ptBooked;
+
+  /// No description provided for @ptCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ptCancel;
+
+  /// No description provided for @ptCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking cancelled'**
+  String get ptCancelled;
+
+  /// No description provided for @ptCancelUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel up to {hours} hours before.'**
+  String ptCancelUntil(int hours);
+
+  /// No description provided for @ptCancelAskCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Too late to cancel in the app. Ask your coach.'**
+  String get ptCancelAskCoach;
+
+  /// No description provided for @ptFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get ptFull;
+
+  /// No description provided for @ptNoTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach hasn\'t opened times for the coming days yet.'**
+  String get ptNoTimes;
+
+  /// No description provided for @ptAllBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Each booking holds one of your sessions, and they\'re all booked. Use one before booking another.'**
+  String get ptAllBooked;
+
+  /// No description provided for @ptBookingNeedsPt.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking times with your coach needs an active PT package.'**
+  String get ptBookingNeedsPt;
+
+  /// No description provided for @ptStatusBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get ptStatusBooked;
+
+  /// No description provided for @ptStatusAttended.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get ptStatusAttended;
+
+  /// No description provided for @ptStatusUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get ptStatusUsed;
+
+  /// No description provided for @ptStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get ptStatusMissed;
+
+  /// No description provided for @formClipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Form clips'**
+  String get formClipsTitle;
+
+  /// No description provided for @formClipsSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a form clip'**
+  String get formClipsSend;
+
+  /// No description provided for @formClipsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Film a set and your coach will check your form. Each clip is deleted {days} days after you send it.'**
+  String formClipsHint(int days);
+
+  /// No description provided for @formClipsHintKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Film a set and your coach will check your form. Clips stay until you delete them.'**
+  String get formClipsHintKept;
+
+  /// No description provided for @formClipsSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a connection while the clip uploads.'**
+  String get formClipsSheetHint;
+
+  /// No description provided for @formClipsExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise (optional)'**
+  String get formClipsExercise;
+
+  /// No description provided for @formClipsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Question for your coach (optional)'**
+  String get formClipsNote;
+
+  /// No description provided for @formClipsRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record (up to {seconds} s)'**
+  String formClipsRecord(int seconds);
+
+  /// No description provided for @formClipsChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a video'**
+  String get formClipsChoose;
+
+  /// No description provided for @formClipsSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your clip…'**
+  String get formClipsSending;
+
+  /// No description provided for @formClipsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your coach'**
+  String get formClipsSent;
+
+  /// No description provided for @formClipsTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is over {mb} MB. Record it in 720p at 30 fps (see Camera tips).'**
+  String formClipsTooBig(int mb);
+
+  /// No description provided for @formClipsDeletesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted on {date}'**
+  String formClipsDeletesOn(String date);
+
+  /// No description provided for @formClipsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your coach'**
+  String get formClipsWaiting;
+
+  /// No description provided for @formClipsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete clip'**
+  String get formClipsDelete;
+
+  /// No description provided for @formClipsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this clip? Your coach won\'t see it anymore.'**
+  String get formClipsDeleteConfirm;
+
+  /// No description provided for @formClipsUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Form clip'**
+  String get formClipsUntitled;
+
+  /// No description provided for @formClipsVideoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach deleted the video. Their note stays here.'**
+  String get formClipsVideoRemoved;
+
+  /// No description provided for @formClipsLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {seconds} seconds and {mb} MB. We shrink it to 720p before sending.'**
+  String formClipsLimits(int seconds, int mb);
+
+  /// No description provided for @formClipsTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera tips for a small, clear video'**
+  String get formClipsTipsTitle;
+
+  /// No description provided for @formClipsTipsIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Camera → Record Video → 720p HD at 30 fps.\nSettings → Camera → Formats → Most Compatible (plays on every computer).\nTurn off HDR Video, Cinematic and Action mode. Avoid 4K and 60 fps.'**
+  String get formClipsTipsIos;
+
+  /// No description provided for @formClipsTipsAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'In the camera\'s video settings pick HD 720p (or 1080p) at 30 fps.\nTurn off 4K, 60 fps, HDR and Super steady.'**
+  String get formClipsTipsAndroid;
+
+  /// No description provided for @formClipsTipsFraming.
+  ///
+  /// In en, this message translates to:
+  /// **'Film from the side with your whole body in frame, and keep the phone still (lean it on something).'**
+  String get formClipsTipsFraming;
+
+  /// No description provided for @formClipsTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is longer than {seconds} seconds. Trim it or record a shorter one.'**
+  String formClipsTooLong(int seconds);
+
+  /// No description provided for @formClipsPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing video… {percent}%'**
+  String formClipsPreparing(int percent);
+
+  /// No description provided for @formClipsSendingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending… {percent}%'**
+  String formClipsSendingPercent(int percent);
+
+  /// No description provided for @formClipsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get formClipsCancel;
+
+  /// No description provided for @formClipsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip not sent'**
+  String get formClipsCancelled;
+
+  /// No description provided for @formClipsUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload stopped. Check your connection and try again.'**
+  String get formClipsUploadFailed;
+
+  /// No description provided for @trainingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get trainingWaiting;
+
+  /// No description provided for @trainingWeekStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Week streak'**
+  String get trainingWeekStreak;
+
+  /// No description provided for @trainingVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get trainingVisits;
+
+  /// No description provided for @trainingToMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'{left, plural, =1{1 visit to reach {next}} other{{left} visits to reach {next}}}'**
+  String trainingToMilestone(int left, int next);
+
+  /// No description provided for @trainingMeasurementsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight and InBody results'**
+  String get trainingMeasurementsHint;
+
+  /// No description provided for @trainingPtHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet the coaches and see how it works'**
+  String get trainingPtHint;
+
+  /// No description provided for @trainingSeePt.
+  ///
+  /// In en, this message translates to:
+  /// **'See personal training'**
+  String get trainingSeePt;
+
+  /// No description provided for @trainingSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} sec'**
+  String trainingSeconds(int n);
+
+  /// No description provided for @trainingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String trainingMinutes(String n);
+
+  /// No description provided for @trainingKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} km'**
+  String trainingKm(String n);
+
+  /// No description provided for @trainingReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 rep} other{{n} reps}}'**
+  String trainingReps(int n);
+
+  /// No description provided for @trainingSecondsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds'**
+  String get trainingSecondsLabel;
+
+  /// No description provided for @trainingMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get trainingMinutesLabel;
+
+  /// No description provided for @trainingKmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get trainingKmLabel;
+
+  /// No description provided for @trainingTipRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New record'**
+  String get trainingTipRecordTitle;
+
+  /// No description provided for @trainingTipRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercise}: {set}. Your best so far.'**
+  String trainingTipRecord(String exercise, String set);
+
+  /// No description provided for @trainingTipStallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercise} hasn\'t moved'**
+  String trainingTipStallTitle(String exercise);
+
+  /// No description provided for @trainingTipStall.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best is from {days} days ago. Try more rest, fewer reps with more weight, or a different variation.'**
+  String trainingTipStall(int days);
+
+  /// No description provided for @trainingTipWeightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weight is steady'**
+  String get trainingTipWeightTitle;
+
+  /// No description provided for @trainingTipWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'It hasn\'t changed in {days} days. If you want it to, look at your food first.'**
+  String trainingTipWeight(int days);
+
+  /// No description provided for @trainingTipNoPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{visits} visits in 30 days'**
+  String trainingTipNoPlanTitle(int visits);
+
+  /// No description provided for @trainingTipNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'You show up. A plan made for you would make those visits count more.'**
+  String get trainingTipNoPlan;
+
+  /// No description provided for @trainingTipStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks} weeks in a row'**
+  String trainingTipStreakTitle(int weeks);
+
+  /// No description provided for @trainingTipStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'You trained every week. Keep it going.'**
+  String get trainingTipStreak;
+
+  /// No description provided for @trainingPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this. If you start personal training, your coach will also see the workouts and measurements you logged before.'**
+  String get trainingPrivacy;
+
+  /// No description provided for @trainingPrivacyPt.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach can see the workouts you log here while your personal training is active.'**
+  String get trainingPrivacyPt;
+
+  /// No description provided for @trainingMeasurementPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach sees your measurements only while you have personal training. That includes the ones you add before you start.'**
+  String get trainingMeasurementPrivacy;
+
+  /// No description provided for @trainingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get trainingName;
+
+  /// No description provided for @trainingNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg day'**
+  String get trainingNameHint;
+
+  /// No description provided for @trainingAddExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise'**
+  String get trainingAddExercise;
+
+  /// No description provided for @trainingRemoveExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove exercise'**
+  String get trainingRemoveExercise;
+
+  /// No description provided for @trainingAddSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get trainingAddSet;
+
+  /// No description provided for @trainingRemoveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove set {n}'**
+  String trainingRemoveSet(int n);
+
+  /// No description provided for @trainingCopyLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy my last workout'**
+  String get trainingCopyLast;
+
+  /// No description provided for @trainingSearchExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises'**
+  String get trainingSearchExercise;
+
+  /// No description provided for @trainingRecentExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get trainingRecentExercises;
+
+  /// No description provided for @trainingAllExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise library'**
+  String get trainingAllExercises;
+
+  /// No description provided for @trainingNoExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises found'**
+  String get trainingNoExercises;
+
+  /// No description provided for @trainingShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get trainingShowMore;
+
+  /// No description provided for @trainingAddOneExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one exercise'**
+  String get trainingAddOneExercise;
+
+  /// No description provided for @trainingFillSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in every set, or remove the empty ones'**
+  String get trainingFillSets;
+
+  /// No description provided for @trainingFillIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in'**
+  String get trainingFillIn;
+
+  /// No description provided for @trainingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get trainingSaved;
+
+  /// No description provided for @trainingNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The gym\'s system couldn\'t save this workout. Check the date and the exercises.'**
+  String get trainingNotSaved;
+
+  /// No description provided for @trainingDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this workout?'**
+  String get trainingDeleteTitle;
+
+  /// No description provided for @trainingDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout deleted'**
+  String get trainingDeleted;
+
+  /// No description provided for @trainingLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get trainingLeaveTitle;
+
+  /// No description provided for @trainingLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed will be lost.'**
+  String get trainingLeaveBody;
+
+  /// No description provided for @trainingLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get trainingLeave;
+
+  /// No description provided for @ptHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get ptHowTitle;
+
+  /// No description provided for @ptHowPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan made for you'**
+  String get ptHowPlanTitle;
+
+  /// No description provided for @ptHowPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach writes your workouts and updates them as you improve.'**
+  String get ptHowPlan;
+
+  /// No description provided for @ptHowSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One-to-one sessions'**
+  String get ptHowSessionsTitle;
+
+  /// No description provided for @ptHowSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'You train with your coach, who corrects your form.'**
+  String get ptHowSessions;
+
+  /// No description provided for @ptHowFollowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone follows up'**
+  String get ptHowFollowTitle;
+
+  /// No description provided for @ptHowFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach sees what you log and tells you what to change.'**
+  String get ptHowFollow;
+
+  /// No description provided for @ptSampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A sample training day'**
+  String get ptSampleTitle;
+
+  /// No description provided for @ptSampleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an example. Your coach writes yours.'**
+  String get ptSampleNote;
+
+  /// No description provided for @ptSampleSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat'**
+  String get ptSampleSquat;
+
+  /// No description provided for @ptSampleSquatSets.
+  ///
+  /// In en, this message translates to:
+  /// **'4 sets of 6–8 · rest 2 min'**
+  String get ptSampleSquatSets;
+
+  /// No description provided for @ptSampleBench.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench press'**
+  String get ptSampleBench;
+
+  /// No description provided for @ptSampleBenchSets.
+  ///
+  /// In en, this message translates to:
+  /// **'3 sets of 8–10 · rest 90 sec'**
+  String get ptSampleBenchSets;
+
+  /// No description provided for @ptSampleRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Seated row'**
+  String get ptSampleRow;
+
+  /// No description provided for @ptSampleRowSets.
+  ///
+  /// In en, this message translates to:
+  /// **'3 sets of 10–12 · rest 90 sec'**
+  String get ptSampleRowSets;
+
+  /// No description provided for @ptSamplePlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Plank'**
+  String get ptSamplePlank;
+
+  /// No description provided for @ptSamplePlankSets.
+  ///
+  /// In en, this message translates to:
+  /// **'3 sets of 45 sec · rest 1 min'**
+  String get ptSamplePlankSets;
+
+  /// No description provided for @ptCoachesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our coaches'**
+  String get ptCoachesTitle;
+
+  /// No description provided for @ptYourCoachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach'**
+  String get ptYourCoachTitle;
+
+  /// No description provided for @ptNoCoachYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a coach yet. The gym will choose one for you.'**
+  String get ptNoCoachYet;
+
+  /// No description provided for @ptCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get ptCertificates;
+
+  /// No description provided for @ptResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Client results'**
+  String get ptResults;
+
+  /// No description provided for @ptAskButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m interested in PT'**
+  String get ptAskButton;
+
+  /// No description provided for @ptAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about personal training?'**
+  String get ptAskTitle;
+
+  /// No description provided for @ptAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The gym will contact you, with no charge and no commitment. If you start, your coach will see the workouts and measurements you already logged.'**
+  String get ptAskBody;
+
+  /// No description provided for @ptAskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, contact me'**
+  String get ptAskConfirm;
+
+  /// No description provided for @ptStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal training is active.'**
+  String get ptStatusActive;
+
+  /// No description provided for @ptStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'We got your request. The gym will contact you.'**
+  String get ptStatusPending;
+
+  /// No description provided for @ptStatusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{coach} is your coach and will talk to you about personal training.'**
+  String ptStatusAssigned(String coach);
+
+  /// No description provided for @ptStatusAssignedNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'A coach will talk to you about personal training.'**
+  String get ptStatusAssignedNoName;
+
+  /// No description provided for @ptStatusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'The gym couldn\'t offer personal training last time. You can ask again.'**
+  String get ptStatusDeclined;
+
+  /// No description provided for @ptStatusDeclinedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The gym answered: {note}'**
+  String ptStatusDeclinedNote(String note);
+
+  /// No description provided for @profilePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture'**
+  String get profilePhotoTitle;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see this picture in the app. The gym keeps its own photo for check-in.'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profilePhotoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get profilePhotoCamera;
+
+  /// No description provided for @profilePhotoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get profilePhotoGallery;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture saved'**
+  String get profilePhotoSaved;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture removed'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInNeedsPt.
+  ///
+  /// In en, this message translates to:
+  /// **'The weekly check-in is for members with personal training.'**
+  String get checkInNeedsPt;
+
+  /// No description provided for @checkInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell your coach how this week went. 1 is low, 5 is high.'**
+  String get checkInHint;
+
+  /// No description provided for @checkInEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get checkInEnergy;
+
+  /// No description provided for @checkInSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get checkInSleep;
+
+  /// No description provided for @checkInStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress'**
+  String get checkInStress;
+
+  /// No description provided for @checkInWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight in kg (optional)'**
+  String get checkInWeight;
+
+  /// No description provided for @checkInComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything your coach should know? (optional)'**
+  String get checkInComment;
+
+  /// No description provided for @checkInSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to my coach'**
+  String get checkInSend;
+
+  /// No description provided for @checkInUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check-in'**
+  String get checkInUpdate;
+
+  /// No description provided for @checkInSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in sent to your coach'**
+  String get checkInSent;
+
+  /// No description provided for @checkInDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent this week\'s check-in'**
+  String get checkInDone;
+
+  /// No description provided for @checkInEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get checkInEdit;
+
+  /// No description provided for @checkInLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach on last check-in'**
+  String get checkInLastWeek;
+
+  /// No description provided for @checkInWeightInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight between 20 and 400 kg, or leave it empty.'**
+  String get checkInWeightInvalid;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly report'**
+  String get reportTitle;
+
+  /// No description provided for @reportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month with your coach'**
+  String get reportSubtitle;
+
+  /// No description provided for @reportNeedsPt.
+  ///
+  /// In en, this message translates to:
+  /// **'The monthly report covers months with personal training.'**
+  String get reportNeedsPt;
+
+  /// No description provided for @reportPtSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'PT sessions'**
+  String get reportPtSessions;
+
+  /// No description provided for @reportVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym visits'**
+  String get reportVisits;
+
+  /// No description provided for @reportWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts logged'**
+  String get reportWorkouts;
+
+  /// No description provided for @reportRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'New records'**
+  String get reportRecords;
+
+  /// No description provided for @reportPlanFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout plan followed'**
+  String get reportPlanFollowed;
+
+  /// No description provided for @reportMealsFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal plan followed'**
+  String get reportMealsFollowed;
+
+  /// No description provided for @reportWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get reportWeight;
+
+  /// No description provided for @reportWeightChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} → {end}'**
+  String reportWeightChange(String start, String end);
+
+  /// No description provided for @reportNewRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'New records: {names}'**
+  String reportNewRecords(String names);
+
+  /// No description provided for @renewFewSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No PT sessions left} =1{1 PT session left} other{{count} PT sessions left}}'**
+  String renewFewSessions(int count);
+
+  /// No description provided for @renewEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PT ends on {date} with {count} sessions unused'**
+  String renewEnding(String date, int count);
+
+  /// No description provided for @renewProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Since you started: {items}.'**
+  String renewProgress(String items);
+
+  /// No description provided for @renewWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
+  String renewWorkouts(int count);
+
+  /// No description provided for @renewPtSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 PT session} other{{count} PT sessions}}'**
+  String renewPtSessions(int count);
+
+  /// No description provided for @renewRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new record} other{{count} new records}}'**
+  String renewRecords(int count);
+
+  /// No description provided for @renewWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{change} kg'**
+  String renewWeight(String change);
+
+  /// No description provided for @renewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to renew personal training'**
+  String get renewButton;
+
+  /// No description provided for @renewRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Your coach and the gym will contact you to renew.'**
+  String get renewRequested;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & tutorials'**
+  String get helpTitle;
+
+  /// No description provided for @helpSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tutorials'**
+  String get helpSearch;
+
+  /// No description provided for @helpNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No tutorials match your search.'**
+  String get helpNoResults;
+
+  /// No description provided for @tourStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String tourStepOf(int current, int total);
+
+  /// No description provided for @tourNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tourNext;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tourDone;
+
+  /// No description provided for @tourClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get tourClose;
+
+  /// No description provided for @tourOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a quick tour?'**
+  String get tourOfferTitle;
+
+  /// No description provided for @tourOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A short walk through the app shows you where everything is. You can start it again any time from Account > Help & tutorials.'**
+  String get tourOfferBody;
+
+  /// No description provided for @tourOfferStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the tour'**
+  String get tourOfferStart;
+
+  /// No description provided for @tourOfferLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get tourOfferLater;
+
+  /// No description provided for @tourSecGettingStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting started'**
+  String get tourSecGettingStarted;
+
+  /// No description provided for @tourSecHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home & check-in'**
+  String get tourSecHome;
+
+  /// No description provided for @tourSecPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages & payments'**
+  String get tourSecPackages;
+
+  /// No description provided for @tourSecClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get tourSecClasses;
+
+  /// No description provided for @tourSecOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders & requests'**
+  String get tourSecOrders;
+
+  /// No description provided for @tourSecCoaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Coaching'**
+  String get tourSecCoaching;
+
+  /// No description provided for @tourSecTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'My training'**
+  String get tourSecTraining;
+
+  /// No description provided for @tourSecAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get tourSecAccount;
+
+  /// No description provided for @tourOverviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App tour'**
+  String get tourOverviewTitle;
+
+  /// No description provided for @tourOverviewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What each tab is for'**
+  String get tourOverviewSub;
+
+  /// No description provided for @tourNavWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here. See what the gym offers and how to join.'**
+  String get tourNavWelcome;
+
+  /// No description provided for @tourNavHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pass for reception, your package at a glance, and today at the gym.'**
+  String get tourNavHome;
+
+  /// No description provided for @tourNavCoaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach\'s workout and nutrition plans, and your weekly check-in.'**
+  String get tourNavCoaching;
+
+  /// No description provided for @tourNavShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the gym\'s packages and class drop-ins.'**
+  String get tourNavShop;
+
+  /// No description provided for @tourNavSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'See the class timetable and book a place.'**
+  String get tourNavSchedule;
+
+  /// No description provided for @tourNavActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Your packages, check-ins, bookings, orders and requests, all in one place.'**
+  String get tourNavActivity;
+
+  /// No description provided for @tourNavPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Your packages: what you have left and when each one ends.'**
+  String get tourNavPackages;
+
+  /// No description provided for @tourNavCheckIns.
+  ///
+  /// In en, this message translates to:
+  /// **'Every visit you checked in at the gym.'**
+  String get tourNavCheckIns;
+
+  /// No description provided for @tourNavTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your own workouts and follow your progress.'**
+  String get tourNavTraining;
+
+  /// No description provided for @tourNavAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details, language, appearance, password, and this help.'**
+  String get tourNavAccount;
+
+  /// No description provided for @tourHelpButtonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help on every screen'**
+  String get tourHelpButtonTitle;
+
+  /// No description provided for @tourHelpButtonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap ? to see the tutorials for the screen you are on.'**
+  String get tourHelpButtonBody;
+
+  /// No description provided for @tourPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile picture'**
+  String get tourPhotoTitle;
+
+  /// No description provided for @tourPhotoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or change your own picture'**
+  String get tourPhotoSub;
+
+  /// No description provided for @tourPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your picture to take a photo, pick one from your phone, or remove it. Only you see it. The photo the gym uses at check-in is separate.'**
+  String get tourPhotoBody;
+
+  /// No description provided for @tourLangTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and appearance'**
+  String get tourLangTitle;
+
+  /// No description provided for @tourLangSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic or English, light or dark'**
+  String get tourLangSub;
+
+  /// No description provided for @tourLangBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Arabic or English, or follow your phone\'s language.'**
+  String get tourLangBody;
+
+  /// No description provided for @tourAppearanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose light or dark, or follow your phone\'s setting.'**
+  String get tourAppearanceBody;
+
+  /// No description provided for @tourPasswordSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password for the app'**
+  String get tourPasswordSub;
+
+  /// No description provided for @tourPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this to set a new password. You need your current password to do it.'**
+  String get tourPasswordBody;
+
+  /// No description provided for @tourQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your check-in pass'**
+  String get tourQrTitle;
+
+  /// No description provided for @tourQrSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your QR code at reception'**
+  String get tourQrSub;
+
+  /// No description provided for @tourQrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this QR code at reception to check in. Tap it to open a big version that\'s easier to scan.'**
+  String get tourQrBody;
+
+  /// No description provided for @tourScanSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in to a class with its QR code'**
+  String get tourScanSub;
+
+  /// No description provided for @tourScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In class, tap here and point your camera at the class\'s QR poster. That checks you in to the class.'**
+  String get tourScanBody;
+
+  /// No description provided for @tourHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Home screen'**
+  String get tourHomeTitle;
+
+  /// No description provided for @tourHomeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your package, gym busyness and what\'s next'**
+  String get tourHomeSub;
+
+  /// No description provided for @tourHomePackageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your package at a glance'**
+  String get tourHomePackageTitle;
+
+  /// No description provided for @tourHomePackageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it.'**
+  String get tourHomePackageBody;
+
+  /// No description provided for @tourHomeBusyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.'**
+  String get tourHomeBusyBody;
+
+  /// No description provided for @tourHomeNextClassBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The next class you booked, with its time and whether it\'s paid.'**
+  String get tourHomeNextClassBody;
+
+  /// No description provided for @tourHomePtBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal training sessions left, and when they expire.'**
+  String get tourHomePtBody;
+
+  /// No description provided for @tourShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse packages'**
+  String get tourShopTitle;
+
+  /// No description provided for @tourShopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the gym sells is here. If packages are grouped, open a group to see its packages.'**
+  String get tourShopBody;
+
+  /// No description provided for @tourOpenPackageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a package'**
+  String get tourOpenPackageTitle;
+
+  /// No description provided for @tourOpenPackageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a package to see its price, what it includes and the branches you can use it at.'**
+  String get tourOpenPackageBody;
+
+  /// No description provided for @tourDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price and what\'s included'**
+  String get tourDetailTitle;
+
+  /// No description provided for @tourDetailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The price, what you get, and the branches where you can use it.'**
+  String get tourDetailBody;
+
+  /// No description provided for @tourDetailReceptionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The price, what you get, and the branches where you can use it. To join, visit reception and the team will set it up for you.'**
+  String get tourDetailReceptionBody;
+
+  /// No description provided for @tourBrowseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See the packages'**
+  String get tourBrowseTitle;
+
+  /// No description provided for @tourBrowseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices and what each package includes'**
+  String get tourBrowseSub;
+
+  /// No description provided for @tourBuyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy a package'**
+  String get tourBuyTitle;
+
+  /// No description provided for @tourBuySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a package and pay in the app'**
+  String get tourBuySub;
+
+  /// No description provided for @tourPayChooseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to pay. The button at the bottom changes to match.'**
+  String get tourPayChooseBody;
+
+  /// No description provided for @tourPayCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by card'**
+  String get tourPayCardTitle;
+
+  /// No description provided for @tourPayCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on the gym\'s secure payment page. Your package is ready as soon as the payment goes through.'**
+  String get tourPayCardBody;
+
+  /// No description provided for @tourPayInstapayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by InstaPay'**
+  String get tourPayInstapayTitle;
+
+  /// No description provided for @tourPayInstapayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer the amount by InstaPay, then send the screenshot of the transfer here within {hours} hours. The gym checks it and activates your package.'**
+  String tourPayInstapayBody(int hours);
+
+  /// No description provided for @tourPayAtGymTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the gym'**
+  String get tourPayAtGymTitle;
+
+  /// No description provided for @tourPayAtGymBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Order here and pay at reception. Reception holds the package for you for {hours} hours.'**
+  String tourPayAtGymBody(int hours);
+
+  /// No description provided for @tourMyPackagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your packages'**
+  String get tourMyPackagesTitle;
+
+  /// No description provided for @tourMyPackagesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions left, end dates and class credits'**
+  String get tourMyPackagesSub;
+
+  /// No description provided for @tourMyPackagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every package you\'ve had, newest first: sessions left, start and end dates, credits for each class, and freeze days. When you buy one, it appears here.'**
+  String get tourMyPackagesBody;
+
+  /// No description provided for @tourCheckInsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your check-ins'**
+  String get tourCheckInsTitle;
+
+  /// No description provided for @tourCheckInsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every visit, month by month'**
+  String get tourCheckInsSub;
+
+  /// No description provided for @tourCheckInsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every time you checked in at the gym, grouped by month with a count for each. Your visits appear here after your first check-in.'**
+  String get tourCheckInsBody;
+
+  /// No description provided for @tourBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a class'**
+  String get tourBookTitle;
+
+  /// No description provided for @tourBookSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day and save your place'**
+  String get tourBookSub;
+
+  /// No description provided for @tourDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get tourDaysTitle;
+
+  /// No description provided for @tourDaysBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe through the coming days. Days with classes are shown in full colour.'**
+  String get tourDaysBody;
+
+  /// No description provided for @tourBookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each class shows its time, coach and places left. Tap Book to save your place. You can book up to {days} days ahead and have up to {count} bookings at a time.'**
+  String tourBookBody(int days, int count);
+
+  /// No description provided for @tourWaitlistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a waitlist'**
+  String get tourWaitlistTitle;
+
+  /// No description provided for @tourWaitlistSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When a class is full'**
+  String get tourWaitlistSub;
+
+  /// No description provided for @tourWaitlistBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When a class is full, you can join its waitlist instead of booking. If a place opens, we hold it for you for a short time and send a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.'**
+  String get tourWaitlistBody;
+
+  /// No description provided for @tourDropInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop in to a class'**
+  String get tourDropInTitle;
+
+  /// No description provided for @tourDropInSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for one class, no package needed'**
+  String get tourDropInSub;
+
+  /// No description provided for @tourDropInPricesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The prices for a single visit or class, no membership needed.'**
+  String get tourDropInPricesBody;
+
+  /// No description provided for @tourDropInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A class that isn\'t in your package shows its drop-in price. Book it like any other class.'**
+  String get tourDropInBody;
+
+  /// No description provided for @tourDropInCard.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pay by card in the app.'**
+  String get tourDropInCard;
+
+  /// No description provided for @tourDropInAtGym.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pay at reception when you arrive.'**
+  String get tourDropInAtGym;
+
+  /// No description provided for @tourMyBookingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bookings'**
+  String get tourMyBookingsTitle;
+
+  /// No description provided for @tourMyBookingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming and past classes, and cancelling'**
+  String get tourMyBookingsSub;
+
+  /// No description provided for @tourMyBookingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your upcoming classes come first, then past ones. Each shows whether it\'s confirmed or still needs paying. Your classes appear here once you book.'**
+  String get tourMyBookingsBody;
+
+  /// No description provided for @tourCancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Cancel booking on the card to free your place for someone else. For a class you already paid for, contact the gym instead.'**
+  String get tourCancelBody;
+
+  /// No description provided for @tourOrdersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your orders'**
+  String get tourOrdersTitle;
+
+  /// No description provided for @tourOrdersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Order code, status and paying'**
+  String get tourOrdersSub;
+
+  /// No description provided for @tourOrdersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every package or class you ordered in the app, with its status. To pay at reception or by InstaPay, quote the big order code.'**
+  String get tourOrdersBody;
+
+  /// No description provided for @tourOrdersPayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An order that still needs paying shows what to do next: Pay now for a card, Send screenshot for InstaPay, or the date reception holds it until.'**
+  String get tourOrdersPayBody;
+
+  /// No description provided for @tourFreezeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause your package for a while'**
+  String get tourFreezeSub;
+
+  /// No description provided for @tourFreezeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app.'**
+  String get tourFreezeBody;
+
+  /// No description provided for @tourPtRequestSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a personal training session'**
+  String get tourPtRequestSub;
+
+  /// No description provided for @tourPtRequestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the gym when you\'d like a personal training session. The team will contact you to arrange it.'**
+  String get tourPtRequestBody;
+
+  /// No description provided for @tourOpenCoachingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach\'s plans are here. Tap to open Coaching.'**
+  String get tourOpenCoachingBody;
+
+  /// No description provided for @tourOpenTrainingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own workouts are here. Tap to open My training.'**
+  String get tourOpenTrainingBody;
+
+  /// No description provided for @tourCoachTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan'**
+  String get tourCoachTodayTitle;
+
+  /// No description provided for @tourCoachTodaySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout and meals'**
+  String get tourCoachTodaySub;
+
+  /// No description provided for @tourCoachTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout and meals from your coach. Tick what you did; it saves on its own, even without signal. You can go back up to 7 days to fill in what you missed.'**
+  String get tourCoachTodayBody;
+
+  /// No description provided for @tourCoachPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full plan'**
+  String get tourCoachPlanTitle;
+
+  /// No description provided for @tourCoachPlanSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every workout day and meal plan'**
+  String get tourCoachPlanSub;
+
+  /// No description provided for @tourCoachPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets.'**
+  String get tourCoachPlanBody;
+
+  /// No description provided for @tourMyCoachSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, form videos, check-ins and PT sessions'**
+  String get tourMyCoachSub;
+
+  /// No description provided for @tourMyCoachBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach and their notes on your workouts. With personal training you can also send form videos, fill in the weekly check-in, and book a session at one of your coach\'s free times.'**
+  String get tourMyCoachBody;
+
+  /// No description provided for @tourLogSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a workout you did on your own'**
+  String get tourLogSub;
+
+  /// No description provided for @tourLogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here to log a workout: pick the exercises and enter your sets. Your workouts are listed further down, with any note from your coach, and you can change one for up to 30 days.'**
+  String get tourLogBody;
+
+  /// No description provided for @tourPtPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal training'**
+  String get tourPtPreviewTitle;
+
+  /// No description provided for @tourPtPreviewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'See how PT works and meet the coaches'**
+  String get tourPtPreviewSub;
+
+  /// No description provided for @tourPtPreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See how personal training works here, a sample plan and the coaches. If you\'re interested, tell the gym from there.'**
+  String get tourPtPreviewBody;
+
+  /// No description provided for @tourProgressSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your body measurements over time'**
+  String get tourProgressSub;
+
+  /// No description provided for @tourProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your body measurements, such as InBody results, with your weight trend. You can add a new measurement there.'**
+  String get tourProgressBody;
 }
 
 class _AppLocalizationsDelegate

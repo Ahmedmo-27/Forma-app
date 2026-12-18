@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'help/tour_controller.dart';
+import 'help/tour_overlay.dart';
 import 'l10n/l10n.dart';
 
 import 'screens/change_password_screen.dart';
@@ -45,6 +47,10 @@ class FormaMemberApp extends StatelessWidget {
             child: MaterialApp(
               title: session.gym?.name.isNotEmpty == true ? session.gym!.name : 'Forma',
               debugShowCheckedModeBanner: false,
+              // Guided tours (lib/help): the controller owns the key and observer so rebuilds keep them.
+              navigatorKey: TourController.instance.navigatorKey,
+              navigatorObservers: [TourController.instance.observer],
+              builder: (context, child) => TourOverlay(child: child ?? const SizedBox.shrink()),
               // English and Arabic (right to left). Follows the phone unless the
               // member picked a language in Account.
               locale: session.locale,

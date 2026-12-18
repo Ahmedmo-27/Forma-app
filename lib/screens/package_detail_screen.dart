@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/catalog.dart';
 import '../state/session_scope.dart';
@@ -56,10 +57,14 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
         children: [
           Text(l10n.packageOverline.toUpperCase(), style: text.labelSmall),
           const SizedBox(height: AppSpace.s4),
-          Text(pkg.name, style: text.headlineMedium),
+          Text(pkg.name, key: TourKeys.of('detailTitle'), style: text.headlineMedium),
           if (pkg.price != null) ...[
             const SizedBox(height: AppSpace.s12),
-            Align(alignment: AlignmentDirectional.centerStart, child: PriceText(pkg.price, size: 64)),
+            Align(
+              key: TourKeys.of('detailPrice'),
+              alignment: AlignmentDirectional.centerStart,
+              child: PriceText(pkg.price, size: 64),
+            ),
           ],
           if (subtitle.isNotEmpty) ...[
             const SizedBox(height: AppSpace.s4),
@@ -89,14 +94,17 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
             ),
           ],
           if (canBuy && modes.length > 1) ...[
-            SectionHeader(l10n.howToPay),
+            SectionHeader(l10n.howToPay, key: TourKeys.of('detailPay')),
             for (final m in modes) ...[
-              PayOption.forMode(
-                context,
-                m,
-                holdHours: config.holdHours,
-                selected: m == mode,
-                onTap: _busy ? null : () => setState(() => _mode = m),
+              KeyedSubtree(
+                key: TourKeys.of('detailPay_$m'),
+                child: PayOption.forMode(
+                  context,
+                  m,
+                  holdHours: config.holdHours,
+                  selected: m == mode,
+                  onTap: _busy ? null : () => setState(() => _mode = m),
+                ),
               ),
               const SizedBox(height: AppSpace.s8),
             ],
@@ -104,7 +112,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
         ],
       ),
       bottomNavigationBar: canBuy && mode != null
-          ? _Cta(pkg: pkg, mode: mode, busy: _busy, showHint: modes.length == 1, onPressed: () => _buy(mode))
+          ? _Cta(key: TourKeys.of('detailBuy'), pkg: pkg, mode: mode, busy: _busy, showHint: modes.length == 1, onPressed: () => _buy(mode))
           : null,
     );
   }
@@ -113,6 +121,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
 /// Sticky bottom action: one contained button naming what happens (and the amount for cards).
 class _Cta extends StatelessWidget {
   const _Cta({
+    super.key,
     required this.pkg,
     required this.mode,
     required this.busy,

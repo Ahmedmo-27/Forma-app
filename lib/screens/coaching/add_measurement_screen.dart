@@ -5,9 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/coaching_api.dart';
+import '../../core/upload_limits.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/forma_roles.dart';
+import '../../ui/ui.dart';
 import '../../widgets/action_feedback.dart';
 
 /// The member adds their weight and, optionally, the main InBody results. Their coach is told about it.
@@ -19,9 +22,9 @@ class AddMeasurementScreen extends StatefulWidget {
 
   final CoachingApi api;
 
-  /// Picks the printout for `camera`, `gallery` or `pdf`: its bytes and file name, or null if cancelled.
+  /// Picks the printout for `camera`, `gallery` or `pdf`, or null if cancelled. Its size is checked before it is read.
   /// Tests pass a fake; the app uses the device pickers.
-  final Future<(List<int>, String)?> Function(String source)? pickPrintout;
+  final Future<XFile?> Function(String source)? pickPrintout;
 
   @override
   State<AddMeasurementScreen> createState() => _AddMeasurementScreenState();
@@ -90,26 +93,30 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
     if (picked != null) setState(() => _measuredAt = DateTime(picked.year, picked.month, picked.day, now.hour, now.minute));
   }
 
-  static Future<(List<int>, String)?> _devicePick(String source) async {
+  static Future<XFile?> _devicePick(String source) async {
     if (source == 'pdf') {
       final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['pdf']);
-      if (files.isEmpty) return null;
-      return (await files.first.xFile.readAsBytes(), files.first.name);
+      return files.isEmpty ? null : files.first.xFile;
     }
-    final image = await ImagePicker().pickImage(
+    return ImagePicker().pickImage(
       source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
       maxWidth: 2400,
       maxHeight: 3200,
       imageQuality: 90,
     );
-    if (image == null) return null;
-    return (await image.readAsBytes(), image.name);
   }
 
   Future<void> _pick(String source) async {
-    final picked = await (widget.pickPrintout ?? _devicePick)(source);
-    if (picked == null || !mounted) return;
-    final (bytes, name) = picked;
+    final file = await (widget.pickPrintout ?? _devicePick)(source);
+    if (file == null || !mounted) return;
+    // Checked before reading: nothing is sent when it is too big.
+    if (overUploadLimit(await file.length())) {
+      if (mounted) showActionSnack(context, context.l10n.uploadTooBig(uploadMaxMb), error: true);
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    final name = file.name;
+    if (!mounted) return;
     setState(() {
       _fileBytes = bytes;
       _fileName = name;
@@ -177,7 +184,7 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
         }
       }
       if (!mounted) return;
-      showActionSnack(context, attached ? l10n.coachingMeasurementSaved : l10n.coachingScanAttachFailed, error: !attached);
+      showActionSnack(context, attached ? (widget.api.trainingOn ? l10n.trainingSaved : l10n.coachingMeasurementSaved) : l10n.coachingScanAttachFailed, error: !attached);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -291,6 +298,10 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
                   ),
                 ],
               ),
+            if (!_scanning) ...[
+              const SizedBox(height: AppSpace.s8),
+              Text(l10n.uploadHintDocument, style: theme.textTheme.bodySmall?.copyWith(color: FormaRoles.of(context).muted)),
+            ],
             if (_scan != null) ...[
               const SizedBox(height: AppSpace.s12),
               Text(l10n.coachingScanReview, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
@@ -311,6 +322,10 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
         child: ListView(
           padding: const EdgeInsetsDirectional.all(AppSpace.gutter),
           children: [
+            if (widget.api.trainingOn) ...[
+              AppAlert(tone: Tone.neutral, icon: Icons.lock_outline, message: l10n.trainingMeasurementPrivacy),
+              const SizedBox(height: AppSpace.s12),
+            ],
             _scanCard(l10n),
             ListTile(
               contentPadding: EdgeInsetsDirectional.zero,

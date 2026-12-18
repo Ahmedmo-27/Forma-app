@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:forma_member/core/api_client.dart';
 import 'package:forma_member/core/coaching_api.dart';
 import 'package:forma_member/models/app_config.dart';
@@ -407,7 +409,8 @@ void main() {
       await pump(tester, CoachingHome(api: apiWith(t), initialTab: 1));
       expect(find.text('WORKOUT PLAN'), findsOneWidget);
       expect(find.textContaining('PT period ended'), findsOneWidget);
-      expect(find.byType(Tab), findsNWidgets(2));
+      expect(find.byType(Tab), findsNWidgets(3));
+      expect(find.text('My coach'), findsOneWidget);
     });
 
     testWidgets('my progress screen', (tester) async {
@@ -439,6 +442,24 @@ void main() {
       expect(post.$3, containsPair('bodyFatPct', 20.0));
     });
 
+    testWidgets('a printout over 15 MB is refused before anything is sent', (tester) async {
+      final t = fullTransport();
+      await pump(
+        tester,
+        AddMeasurementScreen(
+          api: apiWith(t),
+          // Only the size is checked first; the bytes are never read.
+          pickPrintout: (source) async => _TooBigFile(),
+        ),
+      );
+      expect(find.text('Photo or PDF (up to 40 pages), up to 15 MB'), findsOneWidget);
+      await tester.tap(find.text('Choose PDF'));
+      await tester.pumpAndSettle();
+      expect(find.text('This file is over 15 MB. Choose a smaller one.'), findsOneWidget);
+      expect(t.of('FILE'), isEmpty);
+      expect(t.of('POST'), isEmpty);
+    });
+
     testWidgets('scanning a printout fills the form, needs a tick, then saves and attaches it', (tester) async {
       final t = fullTransport()
         ..routes['$base/measurements'] = {'id': 'm9', 'weightKg': 82.4, 'recordedBy': 'member'}
@@ -451,7 +472,7 @@ void main() {
         };
       await pump(
         tester,
-        AddMeasurementScreen(api: apiWith(t), pickPrintout: (source) async => ([1, 2, 3], 'inbody.pdf')),
+        AddMeasurementScreen(api: apiWith(t), pickPrintout: (source) async => XFile.fromData(Uint8List.fromList([1, 2, 3]), path: 'inbody.pdf')),
       );
       await tester.tap(find.text('Choose PDF'));
       await tester.pumpAndSettle();
@@ -541,4 +562,13 @@ void main() {
       expect(guest, isNot(contains('coaching')));
     });
   });
+}
+
+/// A 16 MB "PDF" whose bytes must never be read.
+class _TooBigFile extends XFile {
+  _TooBigFile() : super('big.pdf');
+  @override
+  Future<int> length() async => 16 * 1024 * 1024;
+  @override
+  Future<Uint8List> readAsBytes() => throw StateError('read an oversized file');
 }

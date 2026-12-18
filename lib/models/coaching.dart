@@ -871,3 +871,22 @@ class InbodyScan {
     );
   }
 }
+
+/// The coach's note on one logged workout. One per workout, no replies.
+class CoachNote {
+  const CoachNote({required this.text, this.coachName = '', this.at});
+
+  final String text;
+  final String coachName;
+  final DateTime? at;
+
+  /// Null when there is no note (also for servers that never send one).
+  static CoachNote? fromJson(dynamic json) {
+    if (json is! Map<String, dynamic>) return null;
+    final text = _str(json['text']);
+    if (text == null) return null;
+    return CoachNote(text: text, coachName: _str(json['coachName']) ?? '', at: _date(json['at']));
+  }
+
+  Map<String, dynamic> toJson() => {'text': text, 'coachName': coachName, 'at': at?.toUtc().toIso8601String()};
+}

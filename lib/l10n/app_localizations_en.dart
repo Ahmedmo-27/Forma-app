@@ -968,6 +968,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open that image. Try another screenshot.';
 
   @override
+  String uploadTooBig(int mb) {
+    return 'This file is over $mb MB. Choose a smaller one.';
+  }
+
+  @override
+  String get uploadHintPhoto => 'JPG or PNG, up to 15 MB';
+
+  @override
+  String get uploadHintDocument => 'Photo or PDF (up to 40 pages), up to 15 MB';
+
+  @override
   String get payByCard => 'Pay by card';
 
   @override
@@ -1762,4 +1773,1125 @@ class AppLocalizationsEn extends AppLocalizations {
   String classScanDoneCredits(int count) {
     return 'You\'re checked into the class · $count session credits left';
   }
+
+  @override
+  String get trainingTab => 'My training';
+
+  @override
+  String get trainingHomeHint => 'Log your workouts and follow your progress';
+
+  @override
+  String get trainingLogWorkout => 'Log a workout';
+
+  @override
+  String get trainingEditWorkout => 'Change workout';
+
+  @override
+  String get trainingTips => 'For you';
+
+  @override
+  String get trainingRecords => 'Your records';
+
+  @override
+  String get trainingMyWorkouts => 'My workouts';
+
+  @override
+  String get trainingNoWorkouts =>
+      'No workouts yet. Log your first one and we\'ll track your records.';
+
+  @override
+  String get coachNoteFromCoach => 'Your coach';
+
+  @override
+  String get coachNoteBadge => 'Coach left a note';
+
+  @override
+  String coachNoteFrom(String coach) {
+    return 'From $coach';
+  }
+
+  @override
+  String get coachMyCoachTab => 'My coach';
+
+  @override
+  String get coachNotesTitle => 'Notes from your coach';
+
+  @override
+  String get coachNotesEmpty =>
+      'When your coach comments on a workout, the note shows here.';
+
+  @override
+  String get ptSessionsTitle => 'PT sessions';
+
+  @override
+  String ptSessionsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions left',
+      one: '1 session left',
+      zero: 'No sessions left',
+    );
+    return '$_temp0. A session is used when you check in at the desk.';
+  }
+
+  @override
+  String get ptBook => 'Book';
+
+  @override
+  String get ptBookConfirmTitle => 'Book this time?';
+
+  @override
+  String ptBookConfirm(String when, int hours) {
+    return '$when with your coach. You can cancel in the app up to $hours hours before.';
+  }
+
+  @override
+  String get ptBooked => 'Booked. See you there!';
+
+  @override
+  String get ptCancel => 'Cancel';
+
+  @override
+  String get ptCancelled => 'Booking cancelled';
+
+  @override
+  String ptCancelUntil(int hours) {
+    return 'You can cancel up to $hours hours before.';
+  }
+
+  @override
+  String get ptCancelAskCoach =>
+      'Too late to cancel in the app. Ask your coach.';
+
+  @override
+  String get ptFull => 'Full';
+
+  @override
+  String get ptNoTimes =>
+      'Your coach hasn\'t opened times for the coming days yet.';
+
+  @override
+  String get ptAllBooked =>
+      'Each booking holds one of your sessions, and they\'re all booked. Use one before booking another.';
+
+  @override
+  String get ptBookingNeedsPt =>
+      'Booking times with your coach needs an active PT package.';
+
+  @override
+  String get ptStatusBooked => 'Booked';
+
+  @override
+  String get ptStatusAttended => 'Checked in';
+
+  @override
+  String get ptStatusUsed => 'Counted';
+
+  @override
+  String get ptStatusMissed => 'Missed';
+
+  @override
+  String get formClipsTitle => 'Form clips';
+
+  @override
+  String get formClipsSend => 'Send a form clip';
+
+  @override
+  String formClipsHint(int days) {
+    return 'Film a set and your coach will check your form. Each clip is deleted $days days after you send it.';
+  }
+
+  @override
+  String get formClipsHintKept =>
+      'Film a set and your coach will check your form. Clips stay until you delete them.';
+
+  @override
+  String get formClipsSheetHint =>
+      'You need a connection while the clip uploads.';
+
+  @override
+  String get formClipsExercise => 'Exercise (optional)';
+
+  @override
+  String get formClipsNote => 'Question for your coach (optional)';
+
+  @override
+  String formClipsRecord(int seconds) {
+    return 'Record (up to $seconds s)';
+  }
+
+  @override
+  String get formClipsChoose => 'Choose a video';
+
+  @override
+  String get formClipsSending => 'Sending your clip…';
+
+  @override
+  String get formClipsSent => 'Sent to your coach';
+
+  @override
+  String formClipsTooBig(int mb) {
+    return 'This video is over $mb MB. Record it in 720p at 30 fps (see Camera tips).';
+  }
+
+  @override
+  String formClipsDeletesOn(String date) {
+    return 'Deleted on $date';
+  }
+
+  @override
+  String get formClipsWaiting => 'Waiting for your coach';
+
+  @override
+  String get formClipsDelete => 'Delete clip';
+
+  @override
+  String get formClipsDeleteConfirm =>
+      'Delete this clip? Your coach won\'t see it anymore.';
+
+  @override
+  String get formClipsUntitled => 'Form clip';
+
+  @override
+  String get formClipsVideoRemoved =>
+      'Your coach deleted the video. Their note stays here.';
+
+  @override
+  String formClipsLimits(int seconds, int mb) {
+    return 'Up to $seconds seconds and $mb MB. We shrink it to 720p before sending.';
+  }
+
+  @override
+  String get formClipsTipsTitle => 'Camera tips for a small, clear video';
+
+  @override
+  String get formClipsTipsIos =>
+      'Settings → Camera → Record Video → 720p HD at 30 fps.\nSettings → Camera → Formats → Most Compatible (plays on every computer).\nTurn off HDR Video, Cinematic and Action mode. Avoid 4K and 60 fps.';
+
+  @override
+  String get formClipsTipsAndroid =>
+      'In the camera\'s video settings pick HD 720p (or 1080p) at 30 fps.\nTurn off 4K, 60 fps, HDR and Super steady.';
+
+  @override
+  String get formClipsTipsFraming =>
+      'Film from the side with your whole body in frame, and keep the phone still (lean it on something).';
+
+  @override
+  String formClipsTooLong(int seconds) {
+    return 'This video is longer than $seconds seconds. Trim it or record a shorter one.';
+  }
+
+  @override
+  String formClipsPreparing(int percent) {
+    return 'Preparing video… $percent%';
+  }
+
+  @override
+  String formClipsSendingPercent(int percent) {
+    return 'Sending… $percent%';
+  }
+
+  @override
+  String get formClipsCancel => 'Cancel';
+
+  @override
+  String get formClipsCancelled => 'Clip not sent';
+
+  @override
+  String get formClipsUploadFailed =>
+      'The upload stopped. Check your connection and try again.';
+
+  @override
+  String get trainingWaiting => 'Not sent yet';
+
+  @override
+  String get trainingWeekStreak => 'Week streak';
+
+  @override
+  String get trainingVisits => 'Visits';
+
+  @override
+  String trainingToMilestone(int left, int next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left visits to reach $next',
+      one: '1 visit to reach $next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingMeasurementsHint => 'Weight and InBody results';
+
+  @override
+  String get trainingPtHint => 'Meet the coaches and see how it works';
+
+  @override
+  String get trainingSeePt => 'See personal training';
+
+  @override
+  String trainingSeconds(int n) {
+    return '$n sec';
+  }
+
+  @override
+  String trainingMinutes(String n) {
+    return '$n min';
+  }
+
+  @override
+  String trainingKm(String n) {
+    return '$n km';
+  }
+
+  @override
+  String trainingReps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n reps',
+      one: '1 rep',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingSecondsLabel => 'Seconds';
+
+  @override
+  String get trainingMinutesLabel => 'Minutes';
+
+  @override
+  String get trainingKmLabel => 'km';
+
+  @override
+  String get trainingTipRecordTitle => 'New record';
+
+  @override
+  String trainingTipRecord(String exercise, String set) {
+    return '$exercise: $set. Your best so far.';
+  }
+
+  @override
+  String trainingTipStallTitle(String exercise) {
+    return '$exercise hasn\'t moved';
+  }
+
+  @override
+  String trainingTipStall(int days) {
+    return 'Your best is from $days days ago. Try more rest, fewer reps with more weight, or a different variation.';
+  }
+
+  @override
+  String get trainingTipWeightTitle => 'Your weight is steady';
+
+  @override
+  String trainingTipWeight(int days) {
+    return 'It hasn\'t changed in $days days. If you want it to, look at your food first.';
+  }
+
+  @override
+  String trainingTipNoPlanTitle(int visits) {
+    return '$visits visits in 30 days';
+  }
+
+  @override
+  String get trainingTipNoPlan =>
+      'You show up. A plan made for you would make those visits count more.';
+
+  @override
+  String trainingTipStreakTitle(int weeks) {
+    return '$weeks weeks in a row';
+  }
+
+  @override
+  String get trainingTipStreak => 'You trained every week. Keep it going.';
+
+  @override
+  String get trainingPrivacy =>
+      'Only you can see this. If you start personal training, your coach will also see the workouts and measurements you logged before.';
+
+  @override
+  String get trainingPrivacyPt =>
+      'Your coach can see the workouts you log here while your personal training is active.';
+
+  @override
+  String get trainingMeasurementPrivacy =>
+      'Your coach sees your measurements only while you have personal training. That includes the ones you add before you start.';
+
+  @override
+  String get trainingName => 'Name (optional)';
+
+  @override
+  String get trainingNameHint => 'Leg day';
+
+  @override
+  String get trainingAddExercise => 'Add exercise';
+
+  @override
+  String get trainingRemoveExercise => 'Remove exercise';
+
+  @override
+  String get trainingAddSet => 'Add set';
+
+  @override
+  String trainingRemoveSet(int n) {
+    return 'Remove set $n';
+  }
+
+  @override
+  String get trainingCopyLast => 'Copy my last workout';
+
+  @override
+  String get trainingSearchExercise => 'Search exercises';
+
+  @override
+  String get trainingRecentExercises => 'Recent';
+
+  @override
+  String get trainingAllExercises => 'Exercise library';
+
+  @override
+  String get trainingNoExercises => 'No exercises found';
+
+  @override
+  String get trainingShowMore => 'Show more';
+
+  @override
+  String get trainingAddOneExercise => 'Add at least one exercise';
+
+  @override
+  String get trainingFillSets => 'Fill in every set, or remove the empty ones';
+
+  @override
+  String get trainingFillIn => 'Fill in';
+
+  @override
+  String get trainingSaved => 'Saved';
+
+  @override
+  String get trainingNotSaved =>
+      'The gym\'s system couldn\'t save this workout. Check the date and the exercises.';
+
+  @override
+  String get trainingDeleteTitle => 'Delete this workout?';
+
+  @override
+  String get trainingDeleted => 'Workout deleted';
+
+  @override
+  String get trainingLeaveTitle => 'Leave without saving?';
+
+  @override
+  String get trainingLeaveBody => 'What you typed will be lost.';
+
+  @override
+  String get trainingLeave => 'Leave';
+
+  @override
+  String get ptHowTitle => 'How it works';
+
+  @override
+  String get ptHowPlanTitle => 'A plan made for you';
+
+  @override
+  String get ptHowPlan =>
+      'Your coach writes your workouts and updates them as you improve.';
+
+  @override
+  String get ptHowSessionsTitle => 'One-to-one sessions';
+
+  @override
+  String get ptHowSessions =>
+      'You train with your coach, who corrects your form.';
+
+  @override
+  String get ptHowFollowTitle => 'Someone follows up';
+
+  @override
+  String get ptHowFollow =>
+      'Your coach sees what you log and tells you what to change.';
+
+  @override
+  String get ptSampleTitle => 'A sample training day';
+
+  @override
+  String get ptSampleNote => 'Only an example. Your coach writes yours.';
+
+  @override
+  String get ptSampleSquat => 'Squat';
+
+  @override
+  String get ptSampleSquatSets => '4 sets of 6–8 · rest 2 min';
+
+  @override
+  String get ptSampleBench => 'Bench press';
+
+  @override
+  String get ptSampleBenchSets => '3 sets of 8–10 · rest 90 sec';
+
+  @override
+  String get ptSampleRow => 'Seated row';
+
+  @override
+  String get ptSampleRowSets => '3 sets of 10–12 · rest 90 sec';
+
+  @override
+  String get ptSamplePlank => 'Plank';
+
+  @override
+  String get ptSamplePlankSets => '3 sets of 45 sec · rest 1 min';
+
+  @override
+  String get ptCoachesTitle => 'Our coaches';
+
+  @override
+  String get ptYourCoachTitle => 'Your coach';
+
+  @override
+  String get ptNoCoachYet =>
+      'You don\'t have a coach yet. The gym will choose one for you.';
+
+  @override
+  String get ptCertificates => 'Certificates';
+
+  @override
+  String get ptResults => 'Client results';
+
+  @override
+  String get ptAskButton => 'I\'m interested in PT';
+
+  @override
+  String get ptAskTitle => 'Ask about personal training?';
+
+  @override
+  String get ptAskBody =>
+      'The gym will contact you, with no charge and no commitment. If you start, your coach will see the workouts and measurements you already logged.';
+
+  @override
+  String get ptAskConfirm => 'Yes, contact me';
+
+  @override
+  String get ptStatusActive => 'Your personal training is active.';
+
+  @override
+  String get ptStatusPending =>
+      'We got your request. The gym will contact you.';
+
+  @override
+  String ptStatusAssigned(String coach) {
+    return '$coach is your coach and will talk to you about personal training.';
+  }
+
+  @override
+  String get ptStatusAssignedNoName =>
+      'A coach will talk to you about personal training.';
+
+  @override
+  String get ptStatusDeclined =>
+      'The gym couldn\'t offer personal training last time. You can ask again.';
+
+  @override
+  String ptStatusDeclinedNote(String note) {
+    return 'The gym answered: $note';
+  }
+
+  @override
+  String get profilePhotoTitle => 'Your picture';
+
+  @override
+  String get profilePhotoHint =>
+      'Only you see this picture in the app. The gym keeps its own photo for check-in.';
+
+  @override
+  String get profilePhotoCamera => 'Take photo';
+
+  @override
+  String get profilePhotoGallery => 'Choose photo';
+
+  @override
+  String get profilePhotoRemove => 'Remove picture';
+
+  @override
+  String get profilePhotoSaved => 'Picture saved';
+
+  @override
+  String get profilePhotoRemoved => 'Picture removed';
+
+  @override
+  String get checkInTitle => 'Weekly check-in';
+
+  @override
+  String get checkInNeedsPt =>
+      'The weekly check-in is for members with personal training.';
+
+  @override
+  String get checkInHint =>
+      'Tell your coach how this week went. 1 is low, 5 is high.';
+
+  @override
+  String get checkInEnergy => 'Energy';
+
+  @override
+  String get checkInSleep => 'Sleep';
+
+  @override
+  String get checkInStress => 'Stress';
+
+  @override
+  String get checkInWeight => 'Weight in kg (optional)';
+
+  @override
+  String get checkInComment => 'Anything your coach should know? (optional)';
+
+  @override
+  String get checkInSend => 'Send to my coach';
+
+  @override
+  String get checkInUpdate => 'Update check-in';
+
+  @override
+  String get checkInSent => 'Check-in sent to your coach';
+
+  @override
+  String get checkInDone => 'You sent this week\'s check-in';
+
+  @override
+  String get checkInEdit => 'Edit';
+
+  @override
+  String get checkInLastWeek => 'Your coach on last check-in';
+
+  @override
+  String get checkInWeightInvalid =>
+      'Enter a weight between 20 and 400 kg, or leave it empty.';
+
+  @override
+  String get reportTitle => 'Monthly report';
+
+  @override
+  String get reportSubtitle => 'Your month with your coach';
+
+  @override
+  String get reportNeedsPt =>
+      'The monthly report covers months with personal training.';
+
+  @override
+  String get reportPtSessions => 'PT sessions';
+
+  @override
+  String get reportVisits => 'Gym visits';
+
+  @override
+  String get reportWorkouts => 'Workouts logged';
+
+  @override
+  String get reportRecords => 'New records';
+
+  @override
+  String get reportPlanFollowed => 'Workout plan followed';
+
+  @override
+  String get reportMealsFollowed => 'Meal plan followed';
+
+  @override
+  String get reportWeight => 'Weight (kg)';
+
+  @override
+  String reportWeightChange(String start, String end) {
+    return '$start → $end';
+  }
+
+  @override
+  String reportNewRecords(String names) {
+    return 'New records: $names';
+  }
+
+  @override
+  String renewFewSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PT sessions left',
+      one: '1 PT session left',
+      zero: 'No PT sessions left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewEnding(String date, int count) {
+    return 'Your PT ends on $date with $count sessions unused';
+  }
+
+  @override
+  String renewProgress(String items) {
+    return 'Since you started: $items.';
+  }
+
+  @override
+  String renewWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts',
+      one: '1 workout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewPtSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PT sessions',
+      one: '1 PT session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new records',
+      one: '1 new record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewWeight(String change) {
+    return '$change kg';
+  }
+
+  @override
+  String get renewButton => 'Ask to renew personal training';
+
+  @override
+  String get renewRequested =>
+      'Request sent. Your coach and the gym will contact you to renew.';
+
+  @override
+  String get helpTitle => 'Help & tutorials';
+
+  @override
+  String get helpSearch => 'Search tutorials';
+
+  @override
+  String get helpNoResults => 'No tutorials match your search.';
+
+  @override
+  String tourStepOf(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourDone => 'Done';
+
+  @override
+  String get tourClose => 'Close';
+
+  @override
+  String get tourOfferTitle => 'Take a quick tour?';
+
+  @override
+  String get tourOfferBody =>
+      'A short walk through the app shows you where everything is. You can start it again any time from Account > Help & tutorials.';
+
+  @override
+  String get tourOfferStart => 'Start the tour';
+
+  @override
+  String get tourOfferLater => 'Not now';
+
+  @override
+  String get tourSecGettingStarted => 'Getting started';
+
+  @override
+  String get tourSecHome => 'Home & check-in';
+
+  @override
+  String get tourSecPackages => 'Packages & payments';
+
+  @override
+  String get tourSecClasses => 'Classes';
+
+  @override
+  String get tourSecOrders => 'Orders & requests';
+
+  @override
+  String get tourSecCoaching => 'Coaching';
+
+  @override
+  String get tourSecTraining => 'My training';
+
+  @override
+  String get tourSecAccount => 'Account';
+
+  @override
+  String get tourOverviewTitle => 'App tour';
+
+  @override
+  String get tourOverviewSub => 'What each tab is for';
+
+  @override
+  String get tourNavWelcome =>
+      'Start here. See what the gym offers and how to join.';
+
+  @override
+  String get tourNavHome =>
+      'Your pass for reception, your package at a glance, and today at the gym.';
+
+  @override
+  String get tourNavCoaching =>
+      'Your coach\'s workout and nutrition plans, and your weekly check-in.';
+
+  @override
+  String get tourNavShop => 'Browse the gym\'s packages and class drop-ins.';
+
+  @override
+  String get tourNavSchedule => 'See the class timetable and book a place.';
+
+  @override
+  String get tourNavActivity =>
+      'Your packages, check-ins, bookings, orders and requests, all in one place.';
+
+  @override
+  String get tourNavPackages =>
+      'Your packages: what you have left and when each one ends.';
+
+  @override
+  String get tourNavCheckIns => 'Every visit you checked in at the gym.';
+
+  @override
+  String get tourNavTraining =>
+      'Log your own workouts and follow your progress.';
+
+  @override
+  String get tourNavAccount =>
+      'Your details, language, appearance, password, and this help.';
+
+  @override
+  String get tourHelpButtonTitle => 'Help on every screen';
+
+  @override
+  String get tourHelpButtonBody =>
+      'Tap ? to see the tutorials for the screen you are on.';
+
+  @override
+  String get tourPhotoTitle => 'Your profile picture';
+
+  @override
+  String get tourPhotoSub => 'Add or change your own picture';
+
+  @override
+  String get tourPhotoBody =>
+      'Tap your picture to take a photo, pick one from your phone, or remove it. Only you see it. The photo the gym uses at check-in is separate.';
+
+  @override
+  String get tourLangTitle => 'Language and appearance';
+
+  @override
+  String get tourLangSub => 'Arabic or English, light or dark';
+
+  @override
+  String get tourLangBody =>
+      'Pick Arabic or English, or follow your phone\'s language.';
+
+  @override
+  String get tourAppearanceBody =>
+      'Choose light or dark, or follow your phone\'s setting.';
+
+  @override
+  String get tourPasswordSub => 'Set a new password for the app';
+
+  @override
+  String get tourPasswordBody =>
+      'Open this to set a new password. You need your current password to do it.';
+
+  @override
+  String get tourQrTitle => 'Your check-in pass';
+
+  @override
+  String get tourQrSub => 'Show your QR code at reception';
+
+  @override
+  String get tourQrBody =>
+      'Show this QR code at reception to check in. Tap it to open a big version that\'s easier to scan.';
+
+  @override
+  String get tourScanSub => 'Check in to a class with its QR code';
+
+  @override
+  String get tourScanBody =>
+      'In class, tap here and point your camera at the class\'s QR poster. That checks you in to the class.';
+
+  @override
+  String get tourHomeTitle => 'Your Home screen';
+
+  @override
+  String get tourHomeSub => 'Your package, gym busyness and what\'s next';
+
+  @override
+  String get tourHomePackageTitle => 'Your package at a glance';
+
+  @override
+  String get tourHomePackageBody =>
+      'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it.';
+
+  @override
+  String get tourHomeBusyBody =>
+      'How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.';
+
+  @override
+  String get tourHomeNextClassBody =>
+      'The next class you booked, with its time and whether it\'s paid.';
+
+  @override
+  String get tourHomePtBody =>
+      'Your personal training sessions left, and when they expire.';
+
+  @override
+  String get tourShopTitle => 'Browse packages';
+
+  @override
+  String get tourShopBody =>
+      'Everything the gym sells is here. If packages are grouped, open a group to see its packages.';
+
+  @override
+  String get tourOpenPackageTitle => 'Open a package';
+
+  @override
+  String get tourOpenPackageBody =>
+      'Tap a package to see its price, what it includes and the branches you can use it at.';
+
+  @override
+  String get tourDetailTitle => 'Price and what\'s included';
+
+  @override
+  String get tourDetailBody =>
+      'The price, what you get, and the branches where you can use it.';
+
+  @override
+  String get tourDetailReceptionBody =>
+      'The price, what you get, and the branches where you can use it. To join, visit reception and the team will set it up for you.';
+
+  @override
+  String get tourBrowseTitle => 'See the packages';
+
+  @override
+  String get tourBrowseSub => 'Prices and what each package includes';
+
+  @override
+  String get tourBuyTitle => 'Buy a package';
+
+  @override
+  String get tourBuySub => 'Pick a package and pay in the app';
+
+  @override
+  String get tourPayChooseBody =>
+      'Choose how you want to pay. The button at the bottom changes to match.';
+
+  @override
+  String get tourPayCardTitle => 'Pay by card';
+
+  @override
+  String get tourPayCardBody =>
+      'Pay on the gym\'s secure payment page. Your package is ready as soon as the payment goes through.';
+
+  @override
+  String get tourPayInstapayTitle => 'Pay by InstaPay';
+
+  @override
+  String tourPayInstapayBody(int hours) {
+    return 'Transfer the amount by InstaPay, then send the screenshot of the transfer here within $hours hours. The gym checks it and activates your package.';
+  }
+
+  @override
+  String get tourPayAtGymTitle => 'Pay at the gym';
+
+  @override
+  String tourPayAtGymBody(int hours) {
+    return 'Order here and pay at reception. Reception holds the package for you for $hours hours.';
+  }
+
+  @override
+  String get tourMyPackagesTitle => 'Your packages';
+
+  @override
+  String get tourMyPackagesSub => 'Sessions left, end dates and class credits';
+
+  @override
+  String get tourMyPackagesBody =>
+      'Every package you\'ve had, newest first: sessions left, start and end dates, credits for each class, and freeze days. When you buy one, it appears here.';
+
+  @override
+  String get tourCheckInsTitle => 'Your check-ins';
+
+  @override
+  String get tourCheckInsSub => 'Every visit, month by month';
+
+  @override
+  String get tourCheckInsBody =>
+      'Every time you checked in at the gym, grouped by month with a count for each. Your visits appear here after your first check-in.';
+
+  @override
+  String get tourBookTitle => 'Book a class';
+
+  @override
+  String get tourBookSub => 'Pick a day and save your place';
+
+  @override
+  String get tourDaysTitle => 'Pick a day';
+
+  @override
+  String get tourDaysBody =>
+      'Swipe through the coming days. Days with classes are shown in full colour.';
+
+  @override
+  String tourBookBody(int days, int count) {
+    return 'Each class shows its time, coach and places left. Tap Book to save your place. You can book up to $days days ahead and have up to $count bookings at a time.';
+  }
+
+  @override
+  String get tourWaitlistTitle => 'Join a waitlist';
+
+  @override
+  String get tourWaitlistSub => 'When a class is full';
+
+  @override
+  String get tourWaitlistBody =>
+      'When a class is full, you can join its waitlist instead of booking. If a place opens, we hold it for you for a short time and send a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.';
+
+  @override
+  String get tourDropInTitle => 'Drop in to a class';
+
+  @override
+  String get tourDropInSub => 'Pay for one class, no package needed';
+
+  @override
+  String get tourDropInPricesBody =>
+      'The prices for a single visit or class, no membership needed.';
+
+  @override
+  String get tourDropInBody =>
+      'A class that isn\'t in your package shows its drop-in price. Book it like any other class.';
+
+  @override
+  String get tourDropInCard => 'You can pay by card in the app.';
+
+  @override
+  String get tourDropInAtGym => 'You can pay at reception when you arrive.';
+
+  @override
+  String get tourMyBookingsTitle => 'Your bookings';
+
+  @override
+  String get tourMyBookingsSub => 'Upcoming and past classes, and cancelling';
+
+  @override
+  String get tourMyBookingsBody =>
+      'Your upcoming classes come first, then past ones. Each shows whether it\'s confirmed or still needs paying. Your classes appear here once you book.';
+
+  @override
+  String get tourCancelBody =>
+      'Tap Cancel booking on the card to free your place for someone else. For a class you already paid for, contact the gym instead.';
+
+  @override
+  String get tourOrdersTitle => 'Your orders';
+
+  @override
+  String get tourOrdersSub => 'Order code, status and paying';
+
+  @override
+  String get tourOrdersBody =>
+      'Every package or class you ordered in the app, with its status. To pay at reception or by InstaPay, quote the big order code.';
+
+  @override
+  String get tourOrdersPayBody =>
+      'An order that still needs paying shows what to do next: Pay now for a card, Send screenshot for InstaPay, or the date reception holds it until.';
+
+  @override
+  String get tourFreezeSub => 'Pause your package for a while';
+
+  @override
+  String get tourFreezeBody =>
+      'Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app.';
+
+  @override
+  String get tourPtRequestSub => 'Ask for a personal training session';
+
+  @override
+  String get tourPtRequestBody =>
+      'Tell the gym when you\'d like a personal training session. The team will contact you to arrange it.';
+
+  @override
+  String get tourOpenCoachingBody =>
+      'Your coach\'s plans are here. Tap to open Coaching.';
+
+  @override
+  String get tourOpenTrainingBody =>
+      'Your own workouts are here. Tap to open My training.';
+
+  @override
+  String get tourCoachTodayTitle => 'Today\'s plan';
+
+  @override
+  String get tourCoachTodaySub => 'Today\'s workout and meals';
+
+  @override
+  String get tourCoachTodayBody =>
+      'Today\'s workout and meals from your coach. Tick what you did; it saves on its own, even without signal. You can go back up to 7 days to fill in what you missed.';
+
+  @override
+  String get tourCoachPlanTitle => 'Your full plan';
+
+  @override
+  String get tourCoachPlanSub => 'Every workout day and meal plan';
+
+  @override
+  String get tourCoachPlanBody =>
+      'Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets.';
+
+  @override
+  String get tourMyCoachSub => 'Notes, form videos, check-ins and PT sessions';
+
+  @override
+  String get tourMyCoachBody =>
+      'Your coach and their notes on your workouts. With personal training you can also send form videos, fill in the weekly check-in, and book a session at one of your coach\'s free times.';
+
+  @override
+  String get tourLogSub => 'Record a workout you did on your own';
+
+  @override
+  String get tourLogBody =>
+      'Tap here to log a workout: pick the exercises and enter your sets. Your workouts are listed further down, with any note from your coach, and you can change one for up to 30 days.';
+
+  @override
+  String get tourPtPreviewTitle => 'Personal training';
+
+  @override
+  String get tourPtPreviewSub => 'See how PT works and meet the coaches';
+
+  @override
+  String get tourPtPreviewBody =>
+      'See how personal training works here, a sample plan and the coaches. If you\'re interested, tell the gym from there.';
+
+  @override
+  String get tourProgressSub => 'Your body measurements over time';
+
+  @override
+  String get tourProgressBody =>
+      'Your body measurements, such as InBody results, with your weight trend. You can add a new measurement there.';
 }

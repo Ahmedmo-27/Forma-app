@@ -382,6 +382,18 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
         return MyOrder.fromJson(data['order'] as Map<String, dynamic>);
       });
 
+  /// Sets the member's own app picture (jpg, png or webp bytes), then reloads the profile.
+  Future<void> uploadPhoto({required List<int> bytes, required String filename}) => _guarded(() async {
+        await api.postFile('/member-portal/me/photo', field: 'image', bytes: bytes, filename: filename);
+        await refreshProfile();
+      });
+
+  /// Removes the member's own app picture; the gym's check-in photo stays.
+  Future<void> removePhoto() => _guarded(() async {
+        await api.delete('/member-portal/me/photo');
+        await refreshProfile();
+      });
+
   /// Opens the gym's card payment page for an unpaid card order.
   Future<CardCheckout> startCardCheckout(String orderId) => _guarded(() async {
         final data = await api.post('/member-portal/orders/$orderId/checkout');

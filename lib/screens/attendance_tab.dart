@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/attendance.dart';
 import '../state/session_scope.dart';
@@ -84,7 +85,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
           count: complete ? list.length : null,
         ),
       );
-      children.add(ListGroup(children: [for (final c in list) _CheckInRow(checkIn: c)]));
+      children.add(ListGroup(key: i == 0 ? TourKeys.of('checkinsFirst') : null, children: [for (final c in list) _CheckInRow(checkIn: c)]));
     }
     if (_failed) {
       children.add(
@@ -103,7 +104,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
               ),
       );
     } else if (_items.isEmpty) {
-      children.add(EmptyState(icon: Icons.history, message: l10n.noCheckIns));
+      children.add(EmptyState(key: TourKeys.of('checkinsEmpty'), icon: Icons.history, message: l10n.noCheckIns));
     }
 
     return RefreshIndicator(

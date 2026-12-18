@@ -975,6 +975,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errImageUnreadable => 'تعذر فتح الصورة. جرّب لقطة شاشة أخرى.';
 
   @override
+  String uploadTooBig(int mb) {
+    return 'الملف ده أكبر من $mb ميجا. اختار ملف أصغر.';
+  }
+
+  @override
+  String get uploadHintPhoto => 'JPG أو PNG، لحد 15 ميجا';
+
+  @override
+  String get uploadHintDocument => 'صورة أو PDF (لحد 40 صفحة)، لحد 15 ميجا';
+
+  @override
   String get payByCard => 'الدفع بالبطاقة';
 
   @override
@@ -1763,4 +1774,1114 @@ class AppLocalizationsAr extends AppLocalizations {
   String classScanDoneCredits(int count) {
     return 'تم تسجيل حضورك في الحصة · المتبقي $count حصص';
   }
+
+  @override
+  String get trainingTab => 'تدريبي';
+
+  @override
+  String get trainingHomeHint => 'سجّل تمارينك وتابع تقدّمك';
+
+  @override
+  String get trainingLogWorkout => 'سجّل تمرين';
+
+  @override
+  String get trainingEditWorkout => 'تعديل التمرين';
+
+  @override
+  String get trainingTips => 'ليك';
+
+  @override
+  String get trainingRecords => 'أرقامك القياسية';
+
+  @override
+  String get trainingMyWorkouts => 'تماريني';
+
+  @override
+  String get trainingNoWorkouts =>
+      'مفيش تمارين لسه. سجّل أول تمرين وهنتابع أرقامك.';
+
+  @override
+  String get coachNoteFromCoach => 'الكوتش';
+
+  @override
+  String get coachNoteBadge => 'الكوتش كتبلك ملاحظة';
+
+  @override
+  String coachNoteFrom(String coach) {
+    return 'من $coach';
+  }
+
+  @override
+  String get coachMyCoachTab => 'الكوتش بتاعي';
+
+  @override
+  String get coachNotesTitle => 'ملاحظات الكوتش';
+
+  @override
+  String get coachNotesEmpty =>
+      'لما الكوتش يعلّق على تمرين، الملاحظة هتظهر هنا.';
+
+  @override
+  String get ptSessionsTitle => 'حصص التدريب الشخصي';
+
+  @override
+  String ptSessionsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count حصص',
+      one: 'فاضل حصة واحدة',
+      zero: 'مفيش حصص فاضلة',
+    );
+    return '$_temp0. الحصة بتتحسب لما تسجّل حضور في الريسبشن.';
+  }
+
+  @override
+  String get ptBook => 'احجز';
+
+  @override
+  String get ptBookConfirmTitle => 'تحجز الميعاد ده؟';
+
+  @override
+  String ptBookConfirm(String when, int hours) {
+    return '$when مع الكوتش. تقدر تلغي من التطبيق لحد $hours ساعة قبلها.';
+  }
+
+  @override
+  String get ptBooked => 'اتحجز. نشوفك هناك!';
+
+  @override
+  String get ptCancel => 'إلغاء';
+
+  @override
+  String get ptCancelled => 'الحجز اتلغى';
+
+  @override
+  String ptCancelUntil(int hours) {
+    return 'تقدر تلغي لحد $hours ساعة قبلها.';
+  }
+
+  @override
+  String get ptCancelAskCoach => 'فات وقت الإلغاء من التطبيق. كلّم الكوتش.';
+
+  @override
+  String get ptFull => 'مليان';
+
+  @override
+  String get ptNoTimes => 'الكوتش لسه مفتحش مواعيد للأيام الجاية.';
+
+  @override
+  String get ptAllBooked =>
+      'كل حجز بيحجزلك حصة من حصصك، وكلها محجوزة. استخدم حصة قبل ما تحجز تاني.';
+
+  @override
+  String get ptBookingNeedsPt =>
+      'حجز مواعيد مع الكوتش محتاج باقة تدريب شخصي شغّالة.';
+
+  @override
+  String get ptStatusBooked => 'محجوز';
+
+  @override
+  String get ptStatusAttended => 'حضرت';
+
+  @override
+  String get ptStatusUsed => 'اتحسبت';
+
+  @override
+  String get ptStatusMissed => 'محضرتش';
+
+  @override
+  String get formClipsTitle => 'فيديوهات الأداء';
+
+  @override
+  String get formClipsSend => 'ابعت فيديو أداء';
+
+  @override
+  String formClipsHint(int days) {
+    return 'صوّر مجموعة والكوتش هيراجع طريقتك. كل فيديو بيتمسح بعد $days يوم من إرساله.';
+  }
+
+  @override
+  String get formClipsHintKept =>
+      'صوّر مجموعة والكوتش هيراجع طريقتك. الفيديوهات بتفضل لحد ما تمسحها.';
+
+  @override
+  String get formClipsSheetHint => 'لازم تكون متصل بالنت لحد ما الفيديو يترفع.';
+
+  @override
+  String get formClipsExercise => 'التمرين (اختياري)';
+
+  @override
+  String get formClipsNote => 'سؤال للكوتش (اختياري)';
+
+  @override
+  String formClipsRecord(int seconds) {
+    return 'صوّر (لحد $seconds ثانية)';
+  }
+
+  @override
+  String get formClipsChoose => 'اختار فيديو';
+
+  @override
+  String get formClipsSending => 'بنبعت الفيديو…';
+
+  @override
+  String get formClipsSent => 'اتبعت للكوتش';
+
+  @override
+  String formClipsTooBig(int mb) {
+    return 'الفيديو ده أكبر من $mb ميجا. صوّره 720p بـ 30 fps (شوف نصايح الكاميرا).';
+  }
+
+  @override
+  String formClipsDeletesOn(String date) {
+    return 'هيتمسح يوم $date';
+  }
+
+  @override
+  String get formClipsWaiting => 'مستني الكوتش';
+
+  @override
+  String get formClipsDelete => 'امسح الفيديو';
+
+  @override
+  String get formClipsDeleteConfirm =>
+      'تمسح الفيديو ده؟ الكوتش مش هيشوفه تاني.';
+
+  @override
+  String get formClipsUntitled => 'فيديو أداء';
+
+  @override
+  String get formClipsVideoRemoved => 'الكوتش مسح الفيديو. ملاحظته هتفضل هنا.';
+
+  @override
+  String formClipsLimits(int seconds, int mb) {
+    return 'لحد $seconds ثانية و$mb ميجا. بنصغّر الفيديو لـ 720p قبل ما نبعته.';
+  }
+
+  @override
+  String get formClipsTipsTitle => 'نصايح للكاميرا عشان فيديو صغير وواضح';
+
+  @override
+  String get formClipsTipsIos =>
+      'الإعدادات ← الكاميرا ← تسجيل الفيديو ← 720p HD بـ 30 fps.\nالإعدادات ← الكاميرا ← التنسيقات ← الأكثر توافقًا (بيشتغل على أي كمبيوتر).\nاقفل HDR Video ووضع Cinematic وAction. ابعد عن 4K و60 fps.';
+
+  @override
+  String get formClipsTipsAndroid =>
+      'من إعدادات الفيديو في الكاميرا اختار HD 720p (أو 1080p) بـ 30 fps.\nاقفل 4K و60 fps وHDR وSuper steady.';
+
+  @override
+  String get formClipsTipsFraming =>
+      'صوّر من الجنب وجسمك كله باين، وخلي الموبايل ثابت (سنده على حاجة).';
+
+  @override
+  String formClipsTooLong(int seconds) {
+    return 'الفيديو ده أطول من $seconds ثانية. قصّه أو صوّر واحد أقصر.';
+  }
+
+  @override
+  String formClipsPreparing(int percent) {
+    return 'بنجهز الفيديو… $percent%';
+  }
+
+  @override
+  String formClipsSendingPercent(int percent) {
+    return 'بنبعت… $percent%';
+  }
+
+  @override
+  String get formClipsCancel => 'إلغاء';
+
+  @override
+  String get formClipsCancelled => 'الفيديو ما اتبعتش';
+
+  @override
+  String get formClipsUploadFailed => 'الرفع وقف. اتأكد من النت وجرب تاني.';
+
+  @override
+  String get trainingWaiting => 'لسه متبعتش';
+
+  @override
+  String get trainingWeekStreak => 'أسابيع متتالية';
+
+  @override
+  String get trainingVisits => 'زيارات';
+
+  @override
+  String trainingToMilestone(int left, int next) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left زيارة وتوصل لـ $next',
+      few: '$left زيارات وتوصل لـ $next',
+      two: 'زيارتين وتوصل لـ $next',
+      one: 'زيارة واحدة وتوصل لـ $next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingMeasurementsHint => 'الوزن ونتايج الـ InBody';
+
+  @override
+  String get trainingPtHint => 'اتعرّف على الكوتشات وشوف النظام';
+
+  @override
+  String get trainingSeePt => 'شوف التدريب الشخصي';
+
+  @override
+  String trainingSeconds(int n) {
+    return '$n ثانية';
+  }
+
+  @override
+  String trainingMinutes(String n) {
+    return '$n دقيقة';
+  }
+
+  @override
+  String trainingKm(String n) {
+    return '$n كم';
+  }
+
+  @override
+  String trainingReps(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n عدة',
+      few: '$n عدات',
+      two: 'عدتين',
+      one: 'عدة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingSecondsLabel => 'ثواني';
+
+  @override
+  String get trainingMinutesLabel => 'دقايق';
+
+  @override
+  String get trainingKmLabel => 'كم';
+
+  @override
+  String get trainingTipRecordTitle => 'رقم قياسي جديد';
+
+  @override
+  String trainingTipRecord(String exercise, String set) {
+    return '$exercise: $set. أحسن رقم ليك لحد دلوقتي.';
+  }
+
+  @override
+  String trainingTipStallTitle(String exercise) {
+    return '$exercise واقف مكانه';
+  }
+
+  @override
+  String trainingTipStall(int days) {
+    return 'أحسن رقم ليك من $days يوم. جرّب راحة أكتر، أو وزن أعلى بعدات أقل، أو شكل مختلف من التمرين.';
+  }
+
+  @override
+  String get trainingTipWeightTitle => 'وزنك ثابت';
+
+  @override
+  String trainingTipWeight(int days) {
+    return 'متغيّرش من $days يوم. لو عايزه يتغيّر، ابدأ بالأكل.';
+  }
+
+  @override
+  String trainingTipNoPlanTitle(int visits) {
+    return '$visits زيارة في 30 يوم';
+  }
+
+  @override
+  String get trainingTipNoPlan =>
+      'إنت ملتزم. خطة معمولة ليك هتخلّي الزيارات دي تفرق أكتر.';
+
+  @override
+  String trainingTipStreakTitle(int weeks) {
+    return '$weeks أسبوع ورا بعض';
+  }
+
+  @override
+  String get trainingTipStreak => 'اتمرنت كل أسبوع. كمّل.';
+
+  @override
+  String get trainingPrivacy =>
+      'محدش بيشوف ده غيرك. لو بدأت تدريب شخصي، الكوتش هيشوف كمان التمارين والقياسات اللي سجّلتها قبل كده.';
+
+  @override
+  String get trainingPrivacyPt =>
+      'الكوتش بيشوف التمارين اللي بتسجّلها هنا طول ما تدريبك الشخصي شغّال.';
+
+  @override
+  String get trainingMeasurementPrivacy =>
+      'الكوتش بيشوف قياساتك بس طول ما عندك تدريب شخصي، وده بيشمل القياسات اللي سجّلتها قبل ما تبدأ.';
+
+  @override
+  String get trainingName => 'الاسم (اختياري)';
+
+  @override
+  String get trainingNameHint => 'يوم الرجل';
+
+  @override
+  String get trainingAddExercise => 'إضافة تمرين';
+
+  @override
+  String get trainingRemoveExercise => 'حذف التمرين';
+
+  @override
+  String get trainingAddSet => 'إضافة مجموعة';
+
+  @override
+  String trainingRemoveSet(int n) {
+    return 'حذف المجموعة $n';
+  }
+
+  @override
+  String get trainingCopyLast => 'انسخ آخر تمرين';
+
+  @override
+  String get trainingSearchExercise => 'دوّر على تمرين';
+
+  @override
+  String get trainingRecentExercises => 'آخر تمارين';
+
+  @override
+  String get trainingAllExercises => 'مكتبة التمارين';
+
+  @override
+  String get trainingNoExercises => 'مفيش تمارين بالاسم ده';
+
+  @override
+  String get trainingShowMore => 'اعرض أكتر';
+
+  @override
+  String get trainingAddOneExercise => 'ضيف تمرين واحد على الأقل';
+
+  @override
+  String get trainingFillSets => 'املا كل المجموعات أو احذف الفاضي';
+
+  @override
+  String get trainingFillIn => 'املا ده';
+
+  @override
+  String get trainingSaved => 'اتحفظ';
+
+  @override
+  String get trainingNotSaved =>
+      'النظام مقدرش يحفظ التمرين. راجع التاريخ والتمارين.';
+
+  @override
+  String get trainingDeleteTitle => 'تحذف التمرين ده؟';
+
+  @override
+  String get trainingDeleted => 'التمرين اتحذف';
+
+  @override
+  String get trainingLeaveTitle => 'تخرج من غير حفظ؟';
+
+  @override
+  String get trainingLeaveBody => 'اللي كتبته هيضيع.';
+
+  @override
+  String get trainingLeave => 'خروج';
+
+  @override
+  String get ptHowTitle => 'النظام إيه';
+
+  @override
+  String get ptHowPlanTitle => 'خطة معمولة ليك';
+
+  @override
+  String get ptHowPlan => 'الكوتش بيكتب تمارينك ويعدّلها كل ما تتحسّن.';
+
+  @override
+  String get ptHowSessionsTitle => 'جلسات فردية';
+
+  @override
+  String get ptHowSessions => 'بتتمرن مع الكوتش ويصلّحلك الأداء.';
+
+  @override
+  String get ptHowFollowTitle => 'حد بيتابعك';
+
+  @override
+  String get ptHowFollow => 'الكوتش بيشوف اللي بتسجّله ويقولك تغيّر إيه.';
+
+  @override
+  String get ptSampleTitle => 'نموذج ليوم تمرين';
+
+  @override
+  String get ptSampleNote => 'ده مثال بس. خطتك الكوتش هيكتبها.';
+
+  @override
+  String get ptSampleSquat => 'سكوات';
+
+  @override
+  String get ptSampleSquatSets => '4 مجموعات × 6–8 · راحة دقيقتين';
+
+  @override
+  String get ptSampleBench => 'بنش برس';
+
+  @override
+  String get ptSampleBenchSets => '3 مجموعات × 8–10 · راحة 90 ثانية';
+
+  @override
+  String get ptSampleRow => 'سحب أرضي';
+
+  @override
+  String get ptSampleRowSets => '3 مجموعات × 10–12 · راحة 90 ثانية';
+
+  @override
+  String get ptSamplePlank => 'بلانك';
+
+  @override
+  String get ptSamplePlankSets => '3 مجموعات × 45 ثانية · راحة دقيقة';
+
+  @override
+  String get ptCoachesTitle => 'الكوتشات';
+
+  @override
+  String get ptYourCoachTitle => 'الكوتش بتاعك';
+
+  @override
+  String get ptNoCoachYet => 'لسه مفيش كوتش مرتبط بيك. الجيم هيختارلك كوتش.';
+
+  @override
+  String get ptCertificates => 'الشهادات';
+
+  @override
+  String get ptResults => 'نتايج العملاء';
+
+  @override
+  String get ptAskButton => 'مهتم بالتدريب الشخصي';
+
+  @override
+  String get ptAskTitle => 'تسأل عن التدريب الشخصي؟';
+
+  @override
+  String get ptAskBody =>
+      'الجيم هيتواصل معاك، من غير رسوم ومن غير التزام. لو بدأت، الكوتش هيشوف التمارين والقياسات اللي سجّلتها قبل كده.';
+
+  @override
+  String get ptAskConfirm => 'أيوه، كلموني';
+
+  @override
+  String get ptStatusActive => 'تدريبك الشخصي شغّال.';
+
+  @override
+  String get ptStatusPending => 'طلبك وصل. الجيم هيتواصل معاك.';
+
+  @override
+  String ptStatusAssigned(String coach) {
+    return '$coach هو الكوتش بتاعك وهيكلمك عن التدريب الشخصي.';
+  }
+
+  @override
+  String get ptStatusAssignedNoName => 'كوتش هيكلمك عن التدريب الشخصي.';
+
+  @override
+  String get ptStatusDeclined =>
+      'التدريب الشخصي مكنش متاح المرة اللي فاتت. ممكن تسأل تاني.';
+
+  @override
+  String ptStatusDeclinedNote(String note) {
+    return 'رد الجيم: $note';
+  }
+
+  @override
+  String get profilePhotoTitle => 'صورتك';
+
+  @override
+  String get profilePhotoHint =>
+      'هذه الصورة تظهر لك وحدك في التطبيق. تحتفظ الصالة بصورتها الخاصة لتسجيل الدخول.';
+
+  @override
+  String get profilePhotoCamera => 'التقط صورة';
+
+  @override
+  String get profilePhotoGallery => 'اختر صورة';
+
+  @override
+  String get profilePhotoRemove => 'إزالة الصورة';
+
+  @override
+  String get profilePhotoSaved => 'تم حفظ الصورة';
+
+  @override
+  String get profilePhotoRemoved => 'تمت إزالة الصورة';
+
+  @override
+  String get checkInTitle => 'المتابعة الأسبوعية';
+
+  @override
+  String get checkInNeedsPt => 'المتابعة الأسبوعية لأعضاء التدريب الشخصي.';
+
+  @override
+  String get checkInHint =>
+      'قول لمدربك الأسبوع ده كان عامل إزاي. 1 قليل و5 عالي.';
+
+  @override
+  String get checkInEnergy => 'الطاقة';
+
+  @override
+  String get checkInSleep => 'النوم';
+
+  @override
+  String get checkInStress => 'التوتر';
+
+  @override
+  String get checkInWeight => 'الوزن بالكيلو (اختياري)';
+
+  @override
+  String get checkInComment => 'حاجة عايز مدربك يعرفها؟ (اختياري)';
+
+  @override
+  String get checkInSend => 'ابعت لمدربي';
+
+  @override
+  String get checkInUpdate => 'تعديل المتابعة';
+
+  @override
+  String get checkInSent => 'المتابعة اتبعتت لمدربك';
+
+  @override
+  String get checkInDone => 'بعت متابعة الأسبوع ده';
+
+  @override
+  String get checkInEdit => 'تعديل';
+
+  @override
+  String get checkInLastWeek => 'رد مدربك على آخر متابعة';
+
+  @override
+  String get checkInWeightInvalid => 'اكتب وزن بين 20 و400 كيلو، أو سيبه فاضي.';
+
+  @override
+  String get reportTitle => 'التقرير الشهري';
+
+  @override
+  String get reportSubtitle => 'شهرك مع مدربك';
+
+  @override
+  String get reportNeedsPt => 'التقرير الشهري للشهور اللي فيها تدريب شخصي.';
+
+  @override
+  String get reportPtSessions => 'حصص التدريب الشخصي';
+
+  @override
+  String get reportVisits => 'زيارات الجيم';
+
+  @override
+  String get reportWorkouts => 'تمارين اتسجلت';
+
+  @override
+  String get reportRecords => 'أرقام قياسية جديدة';
+
+  @override
+  String get reportPlanFollowed => 'الالتزام بخطة التمرين';
+
+  @override
+  String get reportMealsFollowed => 'الالتزام بخطة الأكل';
+
+  @override
+  String get reportWeight => 'الوزن (كجم)';
+
+  @override
+  String reportWeightChange(String start, String end) {
+    return '$start → $end';
+  }
+
+  @override
+  String reportNewRecords(String names) {
+    return 'أرقام قياسية جديدة: $names';
+  }
+
+  @override
+  String renewFewSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقي $count حصص تدريب شخصي',
+      two: 'باقي حصتين تدريب شخصي',
+      one: 'باقي حصة تدريب شخصي واحدة',
+      zero: 'مفيش حصص تدريب شخصي باقية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewEnding(String date, int count) {
+    return 'التدريب الشخصي بيخلص يوم $date وباقي $count حصص متستخدمتش';
+  }
+
+  @override
+  String renewProgress(String items) {
+    return 'من ساعة ما بدأت: $items.';
+  }
+
+  @override
+  String renewWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تمارين',
+      two: 'تمرينين',
+      one: 'تمرين واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewPtSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حصص تدريب شخصي',
+      two: 'حصتين تدريب شخصي',
+      one: 'حصة تدريب شخصي واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أرقام قياسية جديدة',
+      two: 'رقمين قياسيين جداد',
+      one: 'رقم قياسي جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renewWeight(String change) {
+    return '$change كجم';
+  }
+
+  @override
+  String get renewButton => 'اطلب تجديد التدريب الشخصي';
+
+  @override
+  String get renewRequested =>
+      'الطلب اتبعت. مدربك والجيم هيتواصلوا معاك للتجديد.';
+
+  @override
+  String get helpTitle => 'المساعدة والشروحات';
+
+  @override
+  String get helpSearch => 'دوّر في الشروحات';
+
+  @override
+  String get helpNoResults => 'مفيش شروحات مطابقة للبحث.';
+
+  @override
+  String tourStepOf(int current, int total) {
+    return 'خطوة $current من $total';
+  }
+
+  @override
+  String get tourNext => 'التالي';
+
+  @override
+  String get tourSkip => 'تخطي';
+
+  @override
+  String get tourDone => 'تمام';
+
+  @override
+  String get tourClose => 'إغلاق';
+
+  @override
+  String get tourOfferTitle => 'تحب تاخد جولة سريعة؟';
+
+  @override
+  String get tourOfferBody =>
+      'جولة قصيرة في التطبيق توريك كل حاجة فين. تقدر تبدأها تاني في أي وقت من الحساب > المساعدة والشروحات.';
+
+  @override
+  String get tourOfferStart => 'ابدأ الجولة';
+
+  @override
+  String get tourOfferLater => 'مش دلوقتي';
+
+  @override
+  String get tourSecGettingStarted => 'البداية';
+
+  @override
+  String get tourSecHome => 'الرئيسية وتسجيل الحضور';
+
+  @override
+  String get tourSecPackages => 'الباقات والدفع';
+
+  @override
+  String get tourSecClasses => 'الكلاسات';
+
+  @override
+  String get tourSecOrders => 'الطلبات';
+
+  @override
+  String get tourSecCoaching => 'التدريب مع الكوتش';
+
+  @override
+  String get tourSecTraining => 'تمريني';
+
+  @override
+  String get tourSecAccount => 'الحساب';
+
+  @override
+  String get tourOverviewTitle => 'جولة في التطبيق';
+
+  @override
+  String get tourOverviewSub => 'كل تاب بيعمل إيه';
+
+  @override
+  String get tourNavWelcome => 'ابدأ من هنا. شوف الجيم بيقدم إيه وإزاي تشترك.';
+
+  @override
+  String get tourNavHome =>
+      'الكود بتاعك للاستقبال، باقتك بسرعة، والنهارده في الجيم.';
+
+  @override
+  String get tourNavCoaching =>
+      'خطط التمرين والتغذية من الكوتش، والمتابعة الأسبوعية.';
+
+  @override
+  String get tourNavShop => 'اتفرج على باقات الجيم والكلاسات بالحصة.';
+
+  @override
+  String get tourNavSchedule => 'شوف جدول الكلاسات واحجز مكانك.';
+
+  @override
+  String get tourNavActivity => 'باقاتك وحضورك وحجوزاتك وطلباتك في مكان واحد.';
+
+  @override
+  String get tourNavPackages => 'باقاتك: فاضل لك قد إيه وكل باقة بتخلص إمتى.';
+
+  @override
+  String get tourNavCheckIns => 'كل زيارة سجلت فيها حضور في الجيم.';
+
+  @override
+  String get tourNavTraining => 'سجّل تمارينك بنفسك وتابع تقدمك.';
+
+  @override
+  String get tourNavAccount => 'بياناتك واللغة والشكل وكلمة السر والمساعدة دي.';
+
+  @override
+  String get tourHelpButtonTitle => 'مساعدة في كل شاشة';
+
+  @override
+  String get tourHelpButtonBody =>
+      'دوس على ؟ عشان تشوف شروحات الشاشة اللي إنت فيها.';
+
+  @override
+  String get tourPhotoTitle => 'صورتك الشخصية';
+
+  @override
+  String get tourPhotoSub => 'ضيف صورتك أو غيّرها';
+
+  @override
+  String get tourPhotoBody =>
+      'دوس على صورتك عشان تصوّر، أو تختار صورة من موبايلك، أو تشيلها. إنت بس اللي بتشوفها. صورة الجيم بتاعة الحضور حاجة منفصلة.';
+
+  @override
+  String get tourLangTitle => 'اللغة والشكل';
+
+  @override
+  String get tourLangSub => 'عربي أو إنجليزي، فاتح أو غامق';
+
+  @override
+  String get tourLangBody => 'اختار عربي أو إنجليزي، أو خليها زي لغة موبايلك.';
+
+  @override
+  String get tourAppearanceBody =>
+      'اختار فاتح أو غامق، أو خليه زي إعداد موبايلك.';
+
+  @override
+  String get tourPasswordSub => 'غيّر كلمة سر التطبيق';
+
+  @override
+  String get tourPasswordBody =>
+      'افتح دي عشان تحط كلمة سر جديدة. هتحتاج كلمة السر الحالية.';
+
+  @override
+  String get tourQrTitle => 'كارت الدخول بتاعك';
+
+  @override
+  String get tourQrSub => 'اعرض كود QR في الاستقبال';
+
+  @override
+  String get tourQrBody =>
+      'اعرض كود QR ده في الاستقبال عشان تسجل حضورك. دوس عليه عشان يكبر ويبقى أسهل في المسح.';
+
+  @override
+  String get tourScanSub => 'سجّل حضورك في الكلاس بكود QR';
+
+  @override
+  String get tourScanBody =>
+      'وإنت في الكلاس، دوس هنا ووجّه الكاميرا على بوستر الـ QR بتاع الكلاس. كده حضورك اتسجل في الكلاس.';
+
+  @override
+  String get tourHomeTitle => 'الشاشة الرئيسية';
+
+  @override
+  String get tourHomeSub => 'باقتك وزحمة الجيم وإيه اللي جاي';
+
+  @override
+  String get tourHomePackageTitle => 'باقتك بسرعة';
+
+  @override
+  String get tourHomePackageBody =>
+      'باقتك الحالية: الحصص الفاضلة والأيام الفاضلة وإمتى بتخلص. كارت الدخول بتاعك تحتها على طول.';
+
+  @override
+  String get tourHomeBusyBody =>
+      'الجيم زحمة قد إيه دلوقتي، وأوقات الذروة المعتادة. لو الجيم له أكتر من فرع، اختار الفرع اللي بتروحه.';
+
+  @override
+  String get tourHomeNextClassBody =>
+      'أقرب كلاس حجزته، بميعاده وهل اتدفع ولا لأ.';
+
+  @override
+  String get tourHomePtBody => 'حصص التدريب الشخصي الفاضلة لك، وإمتى بتنتهي.';
+
+  @override
+  String get tourShopTitle => 'اتفرج على الباقات';
+
+  @override
+  String get tourShopBody =>
+      'كل اللي الجيم بيبيعه هنا. لو الباقات متقسمة مجموعات، افتح مجموعة عشان تشوف باقاتها.';
+
+  @override
+  String get tourOpenPackageTitle => 'افتح باقة';
+
+  @override
+  String get tourOpenPackageBody =>
+      'دوس على أي باقة عشان تشوف سعرها وفيها إيه والفروع اللي تقدر تستخدمها فيها.';
+
+  @override
+  String get tourDetailTitle => 'السعر والمميزات';
+
+  @override
+  String get tourDetailBody =>
+      'السعر، وهتاخد إيه، والفروع اللي تقدر تستخدمها فيها.';
+
+  @override
+  String get tourDetailReceptionBody =>
+      'السعر، وهتاخد إيه، والفروع اللي تقدر تستخدمها فيها. عشان تشترك، روح الاستقبال والفريق هيظبطهالك.';
+
+  @override
+  String get tourBrowseTitle => 'شوف الباقات';
+
+  @override
+  String get tourBrowseSub => 'الأسعار وكل باقة فيها إيه';
+
+  @override
+  String get tourBuyTitle => 'اشتري باقة';
+
+  @override
+  String get tourBuySub => 'اختار باقة وادفع من التطبيق';
+
+  @override
+  String get tourPayChooseBody =>
+      'اختار هتدفع إزاي. الزرار اللي تحت بيتغير على حسب اختيارك.';
+
+  @override
+  String get tourPayCardTitle => 'الدفع بالكارت';
+
+  @override
+  String get tourPayCardBody =>
+      'ادفع على صفحة الدفع الآمنة بتاعة الجيم. باقتك بتبقى جاهزة أول ما الدفع يتم.';
+
+  @override
+  String get tourPayInstapayTitle => 'الدفع بإنستاباي';
+
+  @override
+  String tourPayInstapayBody(int hours) {
+    return 'حوّل المبلغ بإنستاباي، وبعدين ابعت سكرين شوت التحويل هنا خلال $hours ساعة. الجيم بيراجعه ويفعّل باقتك.';
+  }
+
+  @override
+  String get tourPayAtGymTitle => 'الدفع في الجيم';
+
+  @override
+  String tourPayAtGymBody(int hours) {
+    return 'اطلب من هنا وادفع في الاستقبال. الاستقبال بيحجزلك الباقة $hours ساعة.';
+  }
+
+  @override
+  String get tourMyPackagesTitle => 'باقاتك';
+
+  @override
+  String get tourMyPackagesSub =>
+      'الحصص الفاضلة ومواعيد الانتهاء ورصيد الكلاسات';
+
+  @override
+  String get tourMyPackagesBody =>
+      'كل الباقات اللي كانت معاك، الأحدث الأول: الحصص الفاضلة، وتاريخ البداية والنهاية، ورصيد كل كلاس، وأيام التجميد. لما تشتري باقة هتظهر هنا.';
+
+  @override
+  String get tourCheckInsTitle => 'حضورك';
+
+  @override
+  String get tourCheckInsSub => 'كل زيارة، شهر بشهر';
+
+  @override
+  String get tourCheckInsBody =>
+      'كل مرة سجلت حضور في الجيم، متقسمة بالشهر مع العدد. زياراتك هتظهر هنا بعد أول تسجيل حضور.';
+
+  @override
+  String get tourBookTitle => 'احجز كلاس';
+
+  @override
+  String get tourBookSub => 'اختار يوم واحجز مكانك';
+
+  @override
+  String get tourDaysTitle => 'اختار يوم';
+
+  @override
+  String get tourDaysBody =>
+      'اتنقل بين الأيام الجاية. الأيام اللي فيها كلاسات بتظهر بلون واضح.';
+
+  @override
+  String tourBookBody(int days, int count) {
+    return 'كل كلاس بيوضح الميعاد والكوتش والأماكن الفاضلة. دوس احجز عشان تحجز مكانك. تقدر تحجز لحد $days يوم قدام، ويبقى معاك لحد $count حجوزات في نفس الوقت.';
+  }
+
+  @override
+  String get tourWaitlistTitle => 'قائمة الانتظار';
+
+  @override
+  String get tourWaitlistSub => 'لما الكلاس يكون كامل';
+
+  @override
+  String get tourWaitlistBody =>
+      'لما الكلاس يكون كامل، تقدر تدخل قائمة الانتظار بدل الحجز. لو مكان فضي، بنحجزهولك وقت قصير ونبعتلك إشعار. أكّده من التطبيق قبل ما الوقت يخلص. قائمة الانتظار بتقفل قبل الكلاس بساعة.';
+
+  @override
+  String get tourDropInTitle => 'احضر كلاس بالحصة';
+
+  @override
+  String get tourDropInSub => 'ادفع لكلاس واحد من غير باقة';
+
+  @override
+  String get tourDropInPricesBody =>
+      'أسعار الزيارة الواحدة أو الكلاس الواحد، من غير اشتراك.';
+
+  @override
+  String get tourDropInBody =>
+      'الكلاس اللي مش في باقتك بيظهر بسعر الحصة. احجزه زي أي كلاس.';
+
+  @override
+  String get tourDropInCard => 'تقدر تدفع بالكارت من التطبيق.';
+
+  @override
+  String get tourDropInAtGym => 'تقدر تدفع في الاستقبال لما توصل.';
+
+  @override
+  String get tourMyBookingsTitle => 'حجوزاتك';
+
+  @override
+  String get tourMyBookingsSub => 'الكلاسات الجاية واللي فاتت، والإلغاء';
+
+  @override
+  String get tourMyBookingsBody =>
+      'الكلاسات الجاية الأول، وبعدها اللي فاتت. كل حجز بيوضح هل هو مؤكد ولا لسه محتاج دفع. كلاساتك هتظهر هنا أول ما تحجز.';
+
+  @override
+  String get tourCancelBody =>
+      'دوس إلغاء الحجز على الكارت عشان مكانك يروح لحد تاني. لو الكلاس مدفوع، كلّم الجيم بدل كده.';
+
+  @override
+  String get tourOrdersTitle => 'طلباتك';
+
+  @override
+  String get tourOrdersSub => 'كود الطلب والحالة والدفع';
+
+  @override
+  String get tourOrdersBody =>
+      'كل باقة أو كلاس طلبته من التطبيق، بحالته. لو هتدفع في الاستقبال أو بإنستاباي، قول كود الطلب الكبير.';
+
+  @override
+  String get tourOrdersPayBody =>
+      'الطلب اللي لسه محتاج دفع بيوريك تعمل إيه: ادفع دلوقتي للكارت، أو ابعت سكرين شوت لإنستاباي، أو لحد إمتى الاستقبال حاجزه.';
+
+  @override
+  String get tourFreezeSub => 'وقّف باقتك فترة';
+
+  @override
+  String get tourFreezeBody =>
+      'اطلب من الجيم يجمّد باقتك كام يوم، في حدود أيام التجميد اللي في باقتك. الجيم بيرد عليك في التطبيق.';
+
+  @override
+  String get tourPtRequestSub => 'اطلب حصة تدريب شخصي';
+
+  @override
+  String get tourPtRequestBody =>
+      'قول للجيم إمتى تحب تاخد حصة تدريب شخصي. الفريق هيتواصل معاك يرتبها.';
+
+  @override
+  String get tourOpenCoachingBody =>
+      'خطط الكوتش بتاعك هنا. دوس عشان تفتح التدريب مع الكوتش.';
+
+  @override
+  String get tourOpenTrainingBody =>
+      'تمارينك اللي بتعملها لوحدك هنا. دوس عشان تفتح تمريني.';
+
+  @override
+  String get tourCoachTodayTitle => 'خطة النهارده';
+
+  @override
+  String get tourCoachTodaySub => 'تمرين ووجبات النهارده';
+
+  @override
+  String get tourCoachTodayBody =>
+      'تمرين ووجبات النهارده من الكوتش. علّم على اللي عملته؛ بيتحفظ لوحده حتى من غير نت. تقدر ترجع لحد 7 أيام تكمّل اللي فاتك.';
+
+  @override
+  String get tourCoachPlanTitle => 'خطتك كاملة';
+
+  @override
+  String get tourCoachPlanSub => 'كل أيام التمرين وخطط الأكل';
+
+  @override
+  String get tourCoachPlanBody =>
+      'خطتك كلها في مكان واحد: كل أيام التمرين في الأسبوع، وكل يوم أكل بوجباته وأهدافه.';
+
+  @override
+  String get tourMyCoachSub =>
+      'الملاحظات وفيديوهات الأداء والمتابعة وحصص التدريب';
+
+  @override
+  String get tourMyCoachBody =>
+      'الكوتش بتاعك وملاحظاته على تمارينك. مع التدريب الشخصي تقدر كمان تبعت فيديوهات لأدائك، وتملا المتابعة الأسبوعية، وتحجز حصة في وقت فاضي عند الكوتش.';
+
+  @override
+  String get tourLogSub => 'سجّل تمرين عملته لوحدك';
+
+  @override
+  String get tourLogBody =>
+      'دوس هنا عشان تسجل تمرين: اختار التمارين واكتب المجموعات. تمارينك متسجلة تحت، ومعاها أي ملاحظة من الكوتش، وتقدر تعدّل أي تمرين لحد 30 يوم.';
+
+  @override
+  String get tourPtPreviewTitle => 'التدريب الشخصي';
+
+  @override
+  String get tourPtPreviewSub => 'اعرف التدريب الشخصي شغال إزاي وشوف الكوتشز';
+
+  @override
+  String get tourPtPreviewBody =>
+      'شوف التدريب الشخصي هنا شغال إزاي، وخطة مثال، والكوتشز. لو مهتم، قول للجيم من هناك.';
+
+  @override
+  String get tourProgressSub => 'قياسات جسمك مع الوقت';
+
+  @override
+  String get tourProgressBody =>
+      'قياسات جسمك، زي نتايج InBody، مع اتجاه وزنك. تقدر تضيف قياس جديد من هناك.';
 }

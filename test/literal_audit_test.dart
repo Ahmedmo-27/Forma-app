@@ -16,7 +16,7 @@ void main() {
 
   test('no hard-coded colours, font sizes or spacing in screens and widgets', () {
     final problems = <String>[];
-    for (final dir in ['lib/screens', 'lib/widgets']) {
+    for (final dir in ['lib/screens', 'lib/widgets', 'lib/help']) {
       for (final file in Directory(dir).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
         final lines = file.readAsLinesSync();
         for (var i = 0; i < lines.length; i++) {

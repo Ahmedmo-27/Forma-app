@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/member_profile.dart';
 import '../state/session_scope.dart';
@@ -22,20 +23,22 @@ class PackagesTab extends StatelessWidget {
           ? ListView(children: const [SkeletonList()])
           : subs.isEmpty
           ? ListView(
-              children: [EmptyState(icon: Icons.card_membership_outlined, message: context.l10n.noPackages)],
+              children: [
+                EmptyState(key: TourKeys.of('packagesEmpty'), icon: Icons.card_membership_outlined, message: context.l10n.noPackages),
+              ],
             )
           : ListView.separated(
               padding: const EdgeInsetsDirectional.all(AppSpace.gutter),
               itemCount: subs.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpace.s12),
-              itemBuilder: (context, i) => _PackageCard(sub: subs[i]),
+              itemBuilder: (context, i) => _PackageCard(key: i == 0 ? TourKeys.of('packagesFirst') : null, sub: subs[i]),
             ),
     );
   }
 }
 
 class _PackageCard extends StatelessWidget {
-  const _PackageCard({required this.sub});
+  const _PackageCard({super.key, required this.sub});
   final Subscription sub;
 
   @override

@@ -39,6 +39,7 @@ class Member {
     this.systemId,
     this.isGuest = false,
     this.username,
+    this.photoUrl,
     this.checkInCode,
     this.barcode,
     this.phone,
@@ -65,6 +66,9 @@ class Member {
   /// Not subscribed yet: no member ID, no check-in code.
   final bool isGuest;
   final String? username;
+
+  /// The picture the member set in the app, a day-long signed link. Not the gym's check-in photo.
+  final String? photoUrl;
 
   /// Same value reception scans at check-in.
   final String? checkInCode;
@@ -93,6 +97,7 @@ class Member {
       systemId: _int(json['systemId']),
       isGuest: json['viewer'] == 'guest',
       username: json['username'] as String?,
+      photoUrl: json['photoUrl'] as String?,
       checkInCode: json['checkInCode']?.toString(),
       barcode: json['barcode']?.toString(),
       phone: phones is List ? phones.whereType<String>().join(', ') : phones?.toString(),

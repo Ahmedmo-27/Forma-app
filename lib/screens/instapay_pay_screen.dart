@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/upload_limits.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
@@ -77,6 +78,10 @@ class _InstapayPayScreenState extends State<InstapayPayScreen> {
       return;
     }
     if (picked == null || !mounted) return;
+    if (overUploadLimit(await picked.length())) {
+      if (mounted) showActionSnack(context, l10n.uploadTooBig(uploadMaxMb), error: true);
+      return;
+    }
     setState(() => _sending = true);
     try {
       final bytes = await picked.readAsBytes();
@@ -338,6 +343,10 @@ class _UploadTile extends StatelessWidget {
                       Text(
                         context.l10n.uploadScreenshotHint,
                         style: text.bodySmall?.copyWith(color: r.onPrimaryContainer),
+                      ),
+                      Text(
+                        context.l10n.uploadHintPhoto,
+                        style: text.bodySmall?.copyWith(color: r.onPrimaryContainer.withValues(alpha: 0.75)),
                       ),
                     ],
                   ),

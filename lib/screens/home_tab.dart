@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/member_actions.dart';
 import '../models/member_profile.dart';
@@ -17,6 +19,7 @@ import '../widgets/action_feedback.dart';
 import '../widgets/gym_busyness_card.dart';
 import 'class_scan_screen.dart';
 import 'coaching/coaching_screen.dart';
+import 'training/training_screen.dart';
 
 /// Greeting, the brand block (current package scoreboard + check-in pass),
 /// how busy the gym is, the next booked class and the PT balance.
@@ -58,10 +61,27 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    TourController.instance
+      ..bind('homeCoaching', _tourOpenCoaching)
+      ..bind('homeTraining', _tourOpenTraining);
+  }
+
+  @override
   void dispose() {
+    TourController.instance
+      ..unbind('homeCoaching', _tourOpenCoaching)
+      ..unbind('homeTraining', _tourOpenTraining);
     _occupancyTimer?.cancel();
     super.dispose();
   }
+
+  // Tour actions: the pushed screens, for gyms whose bottom bar has no room for these tabs.
+  void _tourOpenCoaching() =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen()));
+  void _tourOpenTraining() =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TrainingScreen()));
 
   /// How busy the gym is. A gym that has not switched it on lists no branches,
   /// which hides the card; a failed refresh keeps the last answer.
@@ -113,6 +133,8 @@ class _HomeTabState extends State<HomeTab> {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView(
+        // Short page; build it all so tours can spotlight rows further down on small phones.
+        scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s24),
         children: [
           if (profile == null)
@@ -144,10 +166,15 @@ class _HomeTabState extends State<HomeTab> {
               Text(profile.member.branch!, style: text.bodySmall?.copyWith(color: roles.muted)),
             const SizedBox(height: AppSpace.gapSection),
             ..._alerts(profile.member),
-            _BrandBlock(member: profile.member, subscription: profile.currentSubscription),
+            _BrandBlock(
+              key: TourKeys.of('homePackage'),
+              member: profile.member,
+              subscription: profile.currentSubscription,
+            ),
             if (!session.appConfig.isGuest) ...[
               const SizedBox(height: AppSpace.s12),
               OutlinedButton.icon(
+                key: TourKeys.of('homeScan'),
                 onPressed: () => scanClassQr(context),
                 icon: const Icon(Icons.qr_code_scanner),
                 label: Text(l10n.classScanButton),
@@ -157,6 +184,7 @@ class _HomeTabState extends State<HomeTab> {
             if (_occupancy?.branch(_occupancyBranch) case final b? when !b.isEmpty) ...[
               SectionHeader(context.l10n.gymBusynessTitle),
               GymBusynessCard(
+                key: TourKeys.of('homeBusy'),
                 occupancy: _occupancy!,
                 branchId: _occupancyBranch,
                 onBranchChanged: (id) => setState(() => _occupancyBranch = id),
@@ -165,10 +193,20 @@ class _HomeTabState extends State<HomeTab> {
             // Only with an active PT package: the backend sends `pt` only while sessions are left and it has not expired.
             if (session.appConfig.modules.coaching && !session.appConfig.isGuest && profile.member.pt != null) ...[
               const SizedBox(height: AppSpace.gapSection),
-              const CoachingEntryCard(),
+              CoachingEntryCard(key: TourKeys.of('homeCoaching')),
             ],
-            if (_nextClass != null) ...[SectionHeader(l10n.nextClass), _NextClassRow(booking: _nextClass!)],
-            if (profile.member.pt != null) ...[SectionHeader(l10n.personalTraining), _PtRow(pt: profile.member.pt!)],
+            if (session.appConfig.modules.training && !session.appConfig.isGuest) ...[
+              const SizedBox(height: AppSpace.gapSection),
+              TrainingEntryCard(key: TourKeys.of('homeTraining')),
+            ],
+            if (_nextClass != null) ...[
+              SectionHeader(l10n.nextClass),
+              _NextClassRow(key: TourKeys.of('homeNextClass'), booking: _nextClass!),
+            ],
+            if (profile.member.pt != null) ...[
+              SectionHeader(l10n.personalTraining),
+              _PtRow(key: TourKeys.of('homePt'), pt: profile.member.pt!),
+            ],
           ],
         ],
       ),
@@ -197,7 +235,7 @@ class _HomeTabState extends State<HomeTab> {
 
 /// The one seed-coloured block on Home: package scoreboard on top, check-in pass below.
 class _BrandBlock extends StatelessWidget {
-  const _BrandBlock({required this.member, required this.subscription});
+  const _BrandBlock({super.key, required this.member, required this.subscription});
   final Member member;
   final Subscription? subscription;
 
@@ -277,7 +315,7 @@ class _BrandBlock extends StatelessWidget {
               padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s16),
               child: Divider(height: 1, thickness: 1, color: r.onPrimary.withValues(alpha: .22)),
             ),
-            _PassRow(member: member),
+            _PassRow(key: TourKeys.of('homePass'), member: member),
           ],
         ),
       ),
@@ -287,7 +325,7 @@ class _BrandBlock extends StatelessWidget {
 
 /// QR tile (tap for full screen), name, member number and the hint.
 class _PassRow extends StatelessWidget {
-  const _PassRow({required this.member});
+  const _PassRow({super.key, required this.member});
   final Member member;
 
   @override
@@ -431,7 +469,7 @@ void _openFullScreenQr(BuildContext context, Member member) {
 }
 
 class _NextClassRow extends StatelessWidget {
-  const _NextClassRow({required this.booking});
+  const _NextClassRow({super.key, required this.booking});
   final MyBooking booking;
 
   @override
@@ -480,7 +518,7 @@ class _NextClassRow extends StatelessWidget {
 }
 
 class _PtRow extends StatelessWidget {
-  const _PtRow({required this.pt});
+  const _PtRow({super.key, required this.pt});
   final PtSummary pt;
 
   @override

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../core/push_service.dart';
+import '../help/help_page.dart';
+import '../help/tour_controller.dart';
 import '../models/app_config.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
@@ -17,6 +19,8 @@ import 'my_actions_tabs.dart';
 import 'packages_tab.dart';
 import 'schedule_tab.dart';
 import 'shop_tab.dart';
+import 'training/pt_preview_screen.dart';
+import 'training/training_screen.dart';
 
 /// One bottom-bar tab.
 class ShellTab {
@@ -125,6 +129,19 @@ List<ShellTab> shellTabsFor(AppConfig config) {
       ),
     );
   }
+  // My training (members only) sits beside Account on the same terms.
+  if (m.training && !config.isGuest && tabs.length < 5) {
+    tabs.insert(
+      tabs.length - 1,
+      ShellTab(
+        id: 'training',
+        icon: Icons.insights_outlined,
+        selectedIcon: Icons.insights,
+        label: (l) => l.trainingTab,
+        builder: (_) => const TrainingHome(),
+      ),
+    );
+  }
   return tabs;
 }
 
@@ -159,19 +176,19 @@ class ActivityTab extends StatelessWidget {
   Widget _build(BuildContext context, List<String> sections, String? focus) {
     final l10n = context.l10n;
     String label(String id) => switch (id) {
-          'packages' => l10n.tabPackages,
-          'checkins' => l10n.tabCheckIns,
-          'bookings' => l10n.tabBookings,
-          'orders' => l10n.tabOrders,
-          _ => l10n.tabRequests,
-        };
+      'packages' => l10n.tabPackages,
+      'checkins' => l10n.tabCheckIns,
+      'bookings' => l10n.tabBookings,
+      'orders' => l10n.tabOrders,
+      _ => l10n.tabRequests,
+    };
     Widget view(String id) => switch (id) {
-          'packages' => const PackagesTab(),
-          'checkins' => const AttendanceTab(),
-          'bookings' => const MyBookingsView(),
-          'orders' => const MyOrdersView(),
-          _ => const MyRequestsView(),
-        };
+      'packages' => const PackagesTab(),
+      'checkins' => const AttendanceTab(),
+      'bookings' => const MyBookingsView(),
+      'orders' => const MyOrdersView(),
+      _ => const MyRequestsView(),
+    };
     final initial = focus == null ? 0 : sections.indexOf(focus).clamp(0, sections.length - 1);
     return DefaultTabController(
       key: ValueKey('${sections.join(',')}|$focus'),
@@ -203,12 +220,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   String _current = 'home';
   bool _cardPromptOpen = false;
   bool _cardPromptChecked = false;
+  bool _tourOfferChecked = false;
+  final _navActions = <String, VoidCallback>{};
   final _activityFocus = ValueNotifier<String?>(null);
   PushService? _push;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    TourController.instance
+      ..attach(SessionScope.of(context))
+      ..selectTab = _selectForTour
+      ..currentTab = _currentTabId;
     final push = SessionScope.of(context).push;
     if (identical(push, _push)) return;
     _push?.opened.removeListener(_onPushOpened);
@@ -237,6 +260,69 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     } finally {
       _cardPromptOpen = false;
     }
+    _offerFirstTour();
+  }
+
+  /// The shell tab on screen (falls back to the first, as [build] does).
+  String _currentTabId() {
+    final ids = [for (final t in shellTabsFor(SessionScope.read(context).appConfig)) t.id];
+    return ids.contains(_current) ? _current : ids.first;
+  }
+
+  void _selectForTour(String tab, String? section) {
+    if (!mounted) return;
+    setState(() => _current = tab);
+    if (section != null) _focusActivity(section);
+  }
+
+  /// Show a My activity inner tab, even if it was picked before and the member
+  /// swiped away since (a ValueNotifier ignores the same value twice).
+  void _focusActivity(String section) {
+    if (_activityFocus.value != section) {
+      _activityFocus.value = section;
+      return;
+    }
+    _activityFocus.value = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _activityFocus.value = section;
+    });
+  }
+
+  /// Once per account, after the real config has arrived: offer the overview.
+  /// Never while the card-choice sheet is up (it calls this when it closes).
+  Future<void> _offerFirstTour() async {
+    if (_tourOfferChecked || _cardPromptOpen || !mounted) return;
+    final session = SessionScope.read(context);
+    // The fallback config would show four tabs and mark the offer used.
+    if (session.profile == null || identical(session.appConfig, AppConfig.fallback) || session.lastUsername == null) {
+      return;
+    }
+    _tourOfferChecked = true;
+    final tours = TourController.instance;
+    if (tours.active || !await tours.claimFirstRunOffer() || !mounted) return;
+    final l10n = context.l10n;
+    final start = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.tourOfferTitle, style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: AppSpace.s8),
+              Text(l10n.tourOfferBody, style: Theme.of(ctx).textTheme.bodyMedium),
+              const SizedBox(height: AppSpace.s16),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tourOfferStart)),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tourOfferLater)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (start == true && mounted) tours.start('app-overview');
   }
 
   @override
@@ -244,6 +330,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _push?.opened.removeListener(_onPushOpened);
     _activityFocus.dispose();
+    final tours = TourController.instance;
+    for (final MapEntry(:key, :value) in _navActions.entries) {
+      tours.unbind('nav_$key', value);
+    }
+    if (tours.selectTab == _selectForTour) {
+      tours
+        ..stop()
+        ..selectTab = null
+        ..currentTab = null;
+    }
     super.dispose();
   }
 
@@ -269,6 +365,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen(initialTab: 1)));
       return;
     }
+    // The coach left a note on a plan workout: open My coach.
+    if (section == 'coach') {
+      if (!config.modules.coaching || config.isGuest) return;
+      Navigator.of(context)
+        ..popUntil((route) => route.isFirst)
+        ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen(initialTab: 2)));
+      return;
+    }
+    // An answer to "I'm interested in PT".
+    if (section == 'training') {
+      if (!config.modules.training || config.isGuest) return;
+      Navigator.of(context)
+        ..popUntil((route) => route.isFirst)
+        ..push(
+          MaterialPageRoute<void>(
+            builder: (_) => config.training.ptPreview ? const PtPreviewScreen() : const TrainingScreen(),
+          ),
+        );
+      return;
+    }
     String? target;
     if (section == 'home') {
       // Guests' first tab is Welcome; a gym notification "opens Home" lands there.
@@ -277,7 +393,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       target = section;
     } else if (ids.contains('activity') && activitySectionsFor(config).contains(section)) {
       target = 'activity';
-      _activityFocus.value = section;
+      _focusActivity(section);
     }
     if (target == null) return;
     // Close any screen on top (package detail, payment) so the tab is visible.
@@ -296,6 +412,20 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     var index = tabs.indexWhere((t) => t.id == _current);
     if (index < 0) index = 0;
     final gymName = gym?.name.isNotEmpty == true ? gym!.name : 'Forma';
+    // Tour actions: "Next" on a bottom-bar step opens that tab (coaching and training tours).
+    final tours = TourController.instance;
+    for (final tab in tabs) {
+      tours.bind(
+        'nav_${tab.id}',
+        _navActions.putIfAbsent(
+          tab.id,
+          () =>
+              () => _selectForTour(tab.id, null),
+        ),
+      );
+    }
+    // Profile or config may arrive after the first frame; the offer waits for both.
+    if (!_tourOfferChecked) WidgetsBinding.instance.addPostFrameCallback((_) => _offerFirstTour());
 
     return Scaffold(
       appBar: AppBar(
@@ -304,13 +434,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(child: GymLogo(name: gymName, url: gym?.logoUrl, size: 32)),
-            const SizedBox(width: AppSpace.s12),
-            Flexible(
-              child: Text(index == 0 ? gymName : tabs[index].label(l10n), overflow: TextOverflow.ellipsis),
+            ExcludeSemantics(
+              child: GymLogo(name: gymName, url: gym?.logoUrl, size: 32),
             ),
+            const SizedBox(width: AppSpace.s12),
+            Flexible(child: Text(index == 0 ? gymName : tabs[index].label(l10n), overflow: TextOverflow.ellipsis)),
           ],
         ),
+        // The only keyed HelpButton: pushed screens add their own, without a key.
+        actions: [HelpButton(key: TourKeys.of('shellHelp'), tab: tabs[index].id)],
       ),
       body: ShellNavigator(
         tabIds: [for (final t in tabs) t.id],
@@ -326,7 +458,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onDestinationSelected: (i) => setState(() => _current = tabs[i].id),
         destinations: [
           for (final tab in tabs)
-            NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selectedIcon), label: tab.label(l10n)),
+            NavigationDestination(
+              key: TourKeys.of('nav_${tab.id}'),
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.selectedIcon),
+              label: tab.label(l10n),
+            ),
         ],
       ),
     );

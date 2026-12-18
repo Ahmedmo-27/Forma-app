@@ -641,6 +641,16 @@
   "errProofLimit": "Please contact the gym about this payment.",
   "errProofClosed": "This order can no longer take a screenshot.",
   "errImageUnreadable": "Could not open that image. Try another screenshot.",
+  "uploadTooBig": "This file is over {mb} MB. Choose a smaller one.",
+  "@uploadTooBig": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadHintPhoto": "JPG or PNG, up to 15 MB",
+  "uploadHintDocument": "Photo or PDF (up to 40 pages), up to 15 MB",
   "payByCard": "Pay by card",
   "payByCardOption": "Pay by card now",
   "payByCardOptionHint": "On the gym's secure payment page. Done in a minute.",
@@ -1024,8 +1034,20 @@
   "coachingMuscleName": "{muscle, select, chest{Chest} upper_back{Upper back} lats{Lats} lower_back{Lower back} traps{Traps} front_delts{Front delts} side_delts{Side delts} rear_delts{Rear delts} biceps{Biceps} triceps{Triceps} forearms{Forearms} abs{Abs} obliques{Obliques} glutes{Glutes} quads{Quads} hamstrings{Hamstrings} adductors{Adductors} abductors{Abductors} calves{Calves} neck{Neck} full_body{Full body} cardio{Cardio} other{{muscle}}}",
   "coachingMusclesWorked": "Muscles worked",
   "coachingAlsoWorks": "Also works: {muscles}",
-  "@coachingMuscleName": {"placeholders": {"muscle": {"type": "String"}}},
-  "@coachingAlsoWorks": {"placeholders": {"muscles": {"type": "String"}}},
+  "@coachingMuscleName": {
+    "placeholders": {
+      "muscle": {
+        "type": "String"
+      }
+    }
+  },
+  "@coachingAlsoWorks": {
+    "placeholders": {
+      "muscles": {
+        "type": "String"
+      }
+    }
+  },
   "classScanButton": "Scan class QR",
   "classScanTitle": "Scan class QR",
   "classScanHint": "Point your camera at the QR code shown for your class.",
@@ -1034,5 +1056,585 @@
   "classScanExpired": "This code has expired. Scan the code on the screen again.",
   "classScanDone": "You're checked into the class.",
   "classScanDoneCredits": "You're checked into the class · {count} session credits left",
-  "@classScanDoneCredits": {"placeholders": {"count": {"type": "int"}}}
+  "@classScanDoneCredits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingTab": "My training",
+  "trainingHomeHint": "Log your workouts and follow your progress",
+  "trainingLogWorkout": "Log a workout",
+  "trainingEditWorkout": "Change workout",
+  "trainingTips": "For you",
+  "trainingRecords": "Your records",
+  "trainingMyWorkouts": "My workouts",
+  "trainingNoWorkouts": "No workouts yet. Log your first one and we'll track your records.",
+  "coachNoteFromCoach": "Your coach",
+  "coachNoteBadge": "Coach left a note",
+  "coachNoteFrom": "From {coach}",
+  "@coachNoteFrom": {
+    "placeholders": {
+      "coach": {
+        "type": "String"
+      }
+    }
+  },
+  "coachMyCoachTab": "My coach",
+  "coachNotesTitle": "Notes from your coach",
+  "coachNotesEmpty": "When your coach comments on a workout, the note shows here.",
+  "ptSessionsTitle": "PT sessions",
+  "ptSessionsLeft": "{count, plural, =0{No sessions left} =1{1 session left} other{{count} sessions left}}. A session is used when you check in at the desk.",
+  "@ptSessionsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptBook": "Book",
+  "ptBookConfirmTitle": "Book this time?",
+  "ptBookConfirm": "{when} with your coach. You can cancel in the app up to {hours} hours before.",
+  "@ptBookConfirm": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "ptBooked": "Booked. See you there!",
+  "ptCancel": "Cancel",
+  "ptCancelled": "Booking cancelled",
+  "ptCancelUntil": "You can cancel up to {hours} hours before.",
+  "@ptCancelUntil": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "ptCancelAskCoach": "Too late to cancel in the app. Ask your coach.",
+  "ptFull": "Full",
+  "ptNoTimes": "Your coach hasn't opened times for the coming days yet.",
+  "ptAllBooked": "Each booking holds one of your sessions, and they're all booked. Use one before booking another.",
+  "ptBookingNeedsPt": "Booking times with your coach needs an active PT package.",
+  "ptStatusBooked": "Booked",
+  "ptStatusAttended": "Checked in",
+  "ptStatusUsed": "Counted",
+  "ptStatusMissed": "Missed",
+  "formClipsTitle": "Form clips",
+  "formClipsSend": "Send a form clip",
+  "formClipsHint": "Film a set and your coach will check your form. Each clip is deleted {days} days after you send it.",
+  "@formClipsHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsHintKept": "Film a set and your coach will check your form. Clips stay until you delete them.",
+  "formClipsSheetHint": "You need a connection while the clip uploads.",
+  "formClipsExercise": "Exercise (optional)",
+  "formClipsNote": "Question for your coach (optional)",
+  "formClipsRecord": "Record (up to {seconds} s)",
+  "@formClipsRecord": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsChoose": "Choose a video",
+  "formClipsSending": "Sending your clip…",
+  "formClipsSent": "Sent to your coach",
+  "formClipsTooBig": "This video is over {mb} MB. Record it in 720p at 30 fps (see Camera tips).",
+  "@formClipsTooBig": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsDeletesOn": "Deleted on {date}",
+  "@formClipsDeletesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formClipsWaiting": "Waiting for your coach",
+  "formClipsDelete": "Delete clip",
+  "formClipsDeleteConfirm": "Delete this clip? Your coach won't see it anymore.",
+  "formClipsUntitled": "Form clip",
+  "formClipsVideoRemoved": "Your coach deleted the video. Their note stays here.",
+  "formClipsLimits": "Up to {seconds} seconds and {mb} MB. We shrink it to 720p before sending.",
+  "@formClipsLimits": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsTipsTitle": "Camera tips for a small, clear video",
+  "formClipsTipsIos": "Settings → Camera → Record Video → 720p HD at 30 fps.\nSettings → Camera → Formats → Most Compatible (plays on every computer).\nTurn off HDR Video, Cinematic and Action mode. Avoid 4K and 60 fps.",
+  "formClipsTipsAndroid": "In the camera's video settings pick HD 720p (or 1080p) at 30 fps.\nTurn off 4K, 60 fps, HDR and Super steady.",
+  "formClipsTipsFraming": "Film from the side with your whole body in frame, and keep the phone still (lean it on something).",
+  "formClipsTooLong": "This video is longer than {seconds} seconds. Trim it or record a shorter one.",
+  "@formClipsTooLong": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsPreparing": "Preparing video… {percent}%",
+  "@formClipsPreparing": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsSendingPercent": "Sending… {percent}%",
+  "@formClipsSendingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "formClipsCancel": "Cancel",
+  "formClipsCancelled": "Clip not sent",
+  "formClipsUploadFailed": "The upload stopped. Check your connection and try again.",
+  "trainingWaiting": "Not sent yet",
+  "trainingWeekStreak": "Week streak",
+  "trainingVisits": "Visits",
+  "trainingToMilestone": "{left, plural, =1{1 visit to reach {next}} other{{left} visits to reach {next}}}",
+  "@trainingToMilestone": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingMeasurementsHint": "Weight and InBody results",
+  "trainingPtHint": "Meet the coaches and see how it works",
+  "trainingSeePt": "See personal training",
+  "trainingSeconds": "{n} sec",
+  "@trainingSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingMinutes": "{n} min",
+  "@trainingMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingKm": "{n} km",
+  "@trainingKm": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingReps": "{n, plural, =1{1 rep} other{{n} reps}}",
+  "@trainingReps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingSecondsLabel": "Seconds",
+  "trainingMinutesLabel": "Minutes",
+  "trainingKmLabel": "km",
+  "trainingTipRecordTitle": "New record",
+  "trainingTipRecord": "{exercise}: {set}. Your best so far.",
+  "@trainingTipRecord": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "set": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingTipStallTitle": "{exercise} hasn't moved",
+  "@trainingTipStallTitle": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "trainingTipStall": "Your best is from {days} days ago. Try more rest, fewer reps with more weight, or a different variation.",
+  "@trainingTipStall": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingTipWeightTitle": "Your weight is steady",
+  "trainingTipWeight": "It hasn't changed in {days} days. If you want it to, look at your food first.",
+  "@trainingTipWeight": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingTipNoPlanTitle": "{visits} visits in 30 days",
+  "@trainingTipNoPlanTitle": {
+    "placeholders": {
+      "visits": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingTipNoPlan": "You show up. A plan made for you would make those visits count more.",
+  "trainingTipStreakTitle": "{weeks} weeks in a row",
+  "@trainingTipStreakTitle": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingTipStreak": "You trained every week. Keep it going.",
+  "trainingPrivacy": "Only you can see this. If you start personal training, your coach will also see the workouts and measurements you logged before.",
+  "trainingPrivacyPt": "Your coach can see the workouts you log here while your personal training is active.",
+  "trainingMeasurementPrivacy": "Your coach sees your measurements only while you have personal training. That includes the ones you add before you start.",
+  "trainingName": "Name (optional)",
+  "trainingNameHint": "Leg day",
+  "trainingAddExercise": "Add exercise",
+  "trainingRemoveExercise": "Remove exercise",
+  "trainingAddSet": "Add set",
+  "trainingRemoveSet": "Remove set {n}",
+  "@trainingRemoveSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingCopyLast": "Copy my last workout",
+  "trainingSearchExercise": "Search exercises",
+  "trainingRecentExercises": "Recent",
+  "trainingAllExercises": "Exercise library",
+  "trainingNoExercises": "No exercises found",
+  "trainingShowMore": "Show more",
+  "trainingAddOneExercise": "Add at least one exercise",
+  "trainingFillSets": "Fill in every set, or remove the empty ones",
+  "trainingFillIn": "Fill in",
+  "trainingSaved": "Saved",
+  "trainingNotSaved": "The gym's system couldn't save this workout. Check the date and the exercises.",
+  "trainingDeleteTitle": "Delete this workout?",
+  "trainingDeleted": "Workout deleted",
+  "trainingLeaveTitle": "Leave without saving?",
+  "trainingLeaveBody": "What you typed will be lost.",
+  "trainingLeave": "Leave",
+  "ptHowTitle": "How it works",
+  "ptHowPlanTitle": "A plan made for you",
+  "ptHowPlan": "Your coach writes your workouts and updates them as you improve.",
+  "ptHowSessionsTitle": "One-to-one sessions",
+  "ptHowSessions": "You train with your coach, who corrects your form.",
+  "ptHowFollowTitle": "Someone follows up",
+  "ptHowFollow": "Your coach sees what you log and tells you what to change.",
+  "ptSampleTitle": "A sample training day",
+  "ptSampleNote": "Only an example. Your coach writes yours.",
+  "ptSampleSquat": "Squat",
+  "ptSampleSquatSets": "4 sets of 6–8 · rest 2 min",
+  "ptSampleBench": "Bench press",
+  "ptSampleBenchSets": "3 sets of 8–10 · rest 90 sec",
+  "ptSampleRow": "Seated row",
+  "ptSampleRowSets": "3 sets of 10–12 · rest 90 sec",
+  "ptSamplePlank": "Plank",
+  "ptSamplePlankSets": "3 sets of 45 sec · rest 1 min",
+  "ptCoachesTitle": "Our coaches",
+  "ptYourCoachTitle": "Your coach",
+  "ptNoCoachYet": "You don't have a coach yet. The gym will choose one for you.",
+  "ptCertificates": "Certificates",
+  "ptResults": "Client results",
+  "ptAskButton": "I'm interested in PT",
+  "ptAskTitle": "Ask about personal training?",
+  "ptAskBody": "The gym will contact you, with no charge and no commitment. If you start, your coach will see the workouts and measurements you already logged.",
+  "ptAskConfirm": "Yes, contact me",
+  "ptStatusActive": "Your personal training is active.",
+  "ptStatusPending": "We got your request. The gym will contact you.",
+  "ptStatusAssigned": "{coach} is your coach and will talk to you about personal training.",
+  "@ptStatusAssigned": {
+    "placeholders": {
+      "coach": {
+        "type": "String"
+      }
+    }
+  },
+  "ptStatusAssignedNoName": "A coach will talk to you about personal training.",
+  "ptStatusDeclined": "The gym couldn't offer personal training last time. You can ask again.",
+  "ptStatusDeclinedNote": "The gym answered: {note}",
+  "@ptStatusDeclinedNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePhotoTitle": "Your picture",
+  "profilePhotoHint": "Only you see this picture in the app. The gym keeps its own photo for check-in.",
+  "profilePhotoCamera": "Take photo",
+  "profilePhotoGallery": "Choose photo",
+  "profilePhotoRemove": "Remove picture",
+  "profilePhotoSaved": "Picture saved",
+  "profilePhotoRemoved": "Picture removed",
+  "checkInTitle": "Weekly check-in",
+  "checkInNeedsPt": "The weekly check-in is for members with personal training.",
+  "checkInHint": "Tell your coach how this week went. 1 is low, 5 is high.",
+  "checkInEnergy": "Energy",
+  "checkInSleep": "Sleep",
+  "checkInStress": "Stress",
+  "checkInWeight": "Weight in kg (optional)",
+  "checkInComment": "Anything your coach should know? (optional)",
+  "checkInSend": "Send to my coach",
+  "checkInUpdate": "Update check-in",
+  "checkInSent": "Check-in sent to your coach",
+  "checkInDone": "You sent this week's check-in",
+  "checkInEdit": "Edit",
+  "checkInLastWeek": "Your coach on last check-in",
+  "checkInWeightInvalid": "Enter a weight between 20 and 400 kg, or leave it empty.",
+  "reportTitle": "Monthly report",
+  "reportSubtitle": "Your month with your coach",
+  "reportNeedsPt": "The monthly report covers months with personal training.",
+  "reportPtSessions": "PT sessions",
+  "reportVisits": "Gym visits",
+  "reportWorkouts": "Workouts logged",
+  "reportRecords": "New records",
+  "reportPlanFollowed": "Workout plan followed",
+  "reportMealsFollowed": "Meal plan followed",
+  "reportWeight": "Weight (kg)",
+  "reportWeightChange": "{start} → {end}",
+  "@reportWeightChange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNewRecords": "New records: {names}",
+  "@reportNewRecords": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "renewFewSessions": "{count, plural, =0{No PT sessions left} =1{1 PT session left} other{{count} PT sessions left}}",
+  "@renewFewSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewEnding": "Your PT ends on {date} with {count} sessions unused",
+  "@renewEnding": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewProgress": "Since you started: {items}.",
+  "@renewProgress": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "renewWorkouts": "{count, plural, =1{1 workout} other{{count} workouts}}",
+  "@renewWorkouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewPtSessions": "{count, plural, =1{1 PT session} other{{count} PT sessions}}",
+  "@renewPtSessions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewRecords": "{count, plural, =1{1 new record} other{{count} new records}}",
+  "@renewRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renewWeight": "{change} kg",
+  "@renewWeight": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "renewButton": "Ask to renew personal training",
+  "renewRequested": "Request sent. Your coach and the gym will contact you to renew.",
+  "helpTitle": "Help & tutorials",
+  "helpSearch": "Search tutorials",
+  "helpNoResults": "No tutorials match your search.",
+  "tourStepOf": "Step {current} of {total}",
+  "@tourStepOf": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "tourNext": "Next",
+  "tourSkip": "Skip",
+  "tourDone": "Done",
+  "tourClose": "Close",
+  "tourOfferTitle": "Take a quick tour?",
+  "tourOfferBody": "A short walk through the app shows you where everything is. You can start it again any time from Account > Help & tutorials.",
+  "tourOfferStart": "Start the tour",
+  "tourOfferLater": "Not now",
+  "tourSecGettingStarted": "Getting started",
+  "tourSecHome": "Home & check-in",
+  "tourSecPackages": "Packages & payments",
+  "tourSecClasses": "Classes",
+  "tourSecOrders": "Orders & requests",
+  "tourSecCoaching": "Coaching",
+  "tourSecTraining": "My training",
+  "tourSecAccount": "Account",
+  "tourOverviewTitle": "App tour",
+  "tourOverviewSub": "What each tab is for",
+  "tourNavWelcome": "Start here. See what the gym offers and how to join.",
+  "tourNavHome": "Your pass for reception, your package at a glance, and today at the gym.",
+  "tourNavCoaching": "Your coach's workout and nutrition plans, and your weekly check-in.",
+  "tourNavShop": "Browse the gym's packages and class drop-ins.",
+  "tourNavSchedule": "See the class timetable and book a place.",
+  "tourNavActivity": "Your packages, check-ins, bookings, orders and requests, all in one place.",
+  "tourNavPackages": "Your packages: what you have left and when each one ends.",
+  "tourNavCheckIns": "Every visit you checked in at the gym.",
+  "tourNavTraining": "Log your own workouts and follow your progress.",
+  "tourNavAccount": "Your details, language, appearance, password, and this help.",
+  "tourHelpButtonTitle": "Help on every screen",
+  "tourHelpButtonBody": "Tap ? to see the tutorials for the screen you are on.",
+  "tourPhotoTitle": "Your profile picture",
+  "tourPhotoSub": "Add or change your own picture",
+  "tourPhotoBody": "Tap your picture to take a photo, pick one from your phone, or remove it. Only you see it. The photo the gym uses at check-in is separate.",
+  "tourLangTitle": "Language and appearance",
+  "tourLangSub": "Arabic or English, light or dark",
+  "tourLangBody": "Pick Arabic or English, or follow your phone's language.",
+  "tourAppearanceBody": "Choose light or dark, or follow your phone's setting.",
+  "tourPasswordSub": "Set a new password for the app",
+  "tourPasswordBody": "Open this to set a new password. You need your current password to do it.",
+  "tourQrTitle": "Your check-in pass",
+  "tourQrSub": "Show your QR code at reception",
+  "tourQrBody": "Show this QR code at reception to check in. Tap it to open a big version that's easier to scan.",
+  "tourScanSub": "Check in to a class with its QR code",
+  "tourScanBody": "In class, tap here and point your camera at the class's QR poster. That checks you in to the class.",
+  "tourHomeTitle": "Your Home screen",
+  "tourHomeSub": "Your package, gym busyness and what's next",
+  "tourHomePackageTitle": "Your package at a glance",
+  "tourHomePackageBody": "Your current package: sessions left, days left and when it ends. Your check-in pass is right below it.",
+  "tourHomeBusyBody": "How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.",
+  "tourHomeNextClassBody": "The next class you booked, with its time and whether it's paid.",
+  "tourHomePtBody": "Your personal training sessions left, and when they expire.",
+  "tourShopTitle": "Browse packages",
+  "tourShopBody": "Everything the gym sells is here. If packages are grouped, open a group to see its packages.",
+  "tourOpenPackageTitle": "Open a package",
+  "tourOpenPackageBody": "Tap a package to see its price, what it includes and the branches you can use it at.",
+  "tourDetailTitle": "Price and what's included",
+  "tourDetailBody": "The price, what you get, and the branches where you can use it.",
+  "tourDetailReceptionBody": "The price, what you get, and the branches where you can use it. To join, visit reception and the team will set it up for you.",
+  "tourBrowseTitle": "See the packages",
+  "tourBrowseSub": "Prices and what each package includes",
+  "tourBuyTitle": "Buy a package",
+  "tourBuySub": "Pick a package and pay in the app",
+  "tourPayChooseBody": "Choose how you want to pay. The button at the bottom changes to match.",
+  "tourPayCardTitle": "Pay by card",
+  "tourPayCardBody": "Pay on the gym's secure payment page. Your package is ready as soon as the payment goes through.",
+  "tourPayInstapayTitle": "Pay by InstaPay",
+  "tourPayInstapayBody": "Transfer the amount by InstaPay, then send the screenshot of the transfer here within {hours} hours. The gym checks it and activates your package.",
+  "@tourPayInstapayBody": {"placeholders": {"hours": {"type": "int"}}},
+  "tourPayAtGymTitle": "Pay at the gym",
+  "tourPayAtGymBody": "Order here and pay at reception. Reception holds the package for you for {hours} hours.",
+  "@tourPayAtGymBody": {"placeholders": {"hours": {"type": "int"}}},
+  "tourMyPackagesTitle": "Your packages",
+  "tourMyPackagesSub": "Sessions left, end dates and class credits",
+  "tourMyPackagesBody": "Every package you've had, newest first: sessions left, start and end dates, credits for each class, and freeze days. When you buy one, it appears here.",
+  "tourCheckInsTitle": "Your check-ins",
+  "tourCheckInsSub": "Every visit, month by month",
+  "tourCheckInsBody": "Every time you checked in at the gym, grouped by month with a count for each. Your visits appear here after your first check-in.",
+  "tourBookTitle": "Book a class",
+  "tourBookSub": "Pick a day and save your place",
+  "tourDaysTitle": "Pick a day",
+  "tourDaysBody": "Swipe through the coming days. Days with classes are shown in full colour.",
+  "tourBookBody": "Each class shows its time, coach and places left. Tap Book to save your place. You can book up to {days} days ahead and have up to {count} bookings at a time.",
+  "@tourBookBody": {"placeholders": {"days": {"type": "int"}, "count": {"type": "int"}}},
+  "tourWaitlistTitle": "Join a waitlist",
+  "tourWaitlistSub": "When a class is full",
+  "tourWaitlistBody": "When a class is full, you can join its waitlist instead of booking. If a place opens, we hold it for you for a short time and send a notification. Claim it in the app before the hold ends. The waitlist closes an hour before the class.",
+  "tourDropInTitle": "Drop in to a class",
+  "tourDropInSub": "Pay for one class, no package needed",
+  "tourDropInPricesBody": "The prices for a single visit or class, no membership needed.",
+  "tourDropInBody": "A class that isn't in your package shows its drop-in price. Book it like any other class.",
+  "tourDropInCard": "You can pay by card in the app.",
+  "tourDropInAtGym": "You can pay at reception when you arrive.",
+  "tourMyBookingsTitle": "Your bookings",
+  "tourMyBookingsSub": "Upcoming and past classes, and cancelling",
+  "tourMyBookingsBody": "Your upcoming classes come first, then past ones. Each shows whether it's confirmed or still needs paying. Your classes appear here once you book.",
+  "tourCancelBody": "Tap Cancel booking on the card to free your place for someone else. For a class you already paid for, contact the gym instead.",
+  "tourOrdersTitle": "Your orders",
+  "tourOrdersSub": "Order code, status and paying",
+  "tourOrdersBody": "Every package or class you ordered in the app, with its status. To pay at reception or by InstaPay, quote the big order code.",
+  "tourOrdersPayBody": "An order that still needs paying shows what to do next: Pay now for a card, Send screenshot for InstaPay, or the date reception holds it until.",
+  "tourFreezeSub": "Pause your package for a while",
+  "tourFreezeBody": "Ask the gym to freeze your package for some days, up to the freeze days your package includes. The gym answers in the app.",
+  "tourPtRequestSub": "Ask for a personal training session",
+  "tourPtRequestBody": "Tell the gym when you'd like a personal training session. The team will contact you to arrange it.",
+  "tourOpenCoachingBody": "Your coach's plans are here. Tap to open Coaching.",
+  "tourOpenTrainingBody": "Your own workouts are here. Tap to open My training.",
+  "tourCoachTodayTitle": "Today's plan",
+  "tourCoachTodaySub": "Today's workout and meals",
+  "tourCoachTodayBody": "Today's workout and meals from your coach. Tick what you did; it saves on its own, even without signal. You can go back up to 7 days to fill in what you missed.",
+  "tourCoachPlanTitle": "Your full plan",
+  "tourCoachPlanSub": "Every workout day and meal plan",
+  "tourCoachPlanBody": "Your whole plan in one place: every workout day of the week, and each nutrition day with its meals and targets.",
+  "tourMyCoachSub": "Notes, form videos, check-ins and PT sessions",
+  "tourMyCoachBody": "Your coach and their notes on your workouts. With personal training you can also send form videos, fill in the weekly check-in, and book a session at one of your coach's free times.",
+  "tourLogSub": "Record a workout you did on your own",
+  "tourLogBody": "Tap here to log a workout: pick the exercises and enter your sets. Your workouts are listed further down, with any note from your coach, and you can change one for up to 30 days.",
+  "tourPtPreviewTitle": "Personal training",
+  "tourPtPreviewSub": "See how PT works and meet the coaches",
+  "tourPtPreviewBody": "See how personal training works here, a sample plan and the coaches. If you're interested, tell the gym from there.",
+  "tourProgressSub": "Your body measurements over time",
+  "tourProgressBody": "Your body measurements, such as InBody results, with your weight trend. You can add a new measurement there."
 }

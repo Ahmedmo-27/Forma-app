@@ -149,6 +149,40 @@ void main() {
     });
   }
 
+  testWidgets('the picture tile opens take / choose, and remove only when there is a picture', (t) async {
+    _tall(t);
+    MemberProfile profile(String? photoUrl) => MemberProfile.fromJson({
+          'member': {'id': 'm1', 'name': 'Ahmed Mostafa', 'photoUrl': photoUrl},
+          'subscriptions': [],
+        });
+    final s = _Session()
+      ..status = SessionStatus.signedIn
+      ..profile = profile(null);
+    await t.pumpWidget(_app(s, const Scaffold(body: AccountTab())));
+    await t.pumpAndSettle();
+    expect(find.text('AM'), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+
+    await t.tap(find.text('AM'));
+    await t.pumpAndSettle();
+    expect(find.text('Take photo'), findsOneWidget);
+    expect(find.text('Choose photo'), findsOneWidget);
+    expect(find.text('Remove picture'), findsNothing);
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+
+    // A picture that can't load (an expired link) shows the initials instead.
+    s
+      ..profile = profile('https://r2.test/mapp-1.jpg?sig')
+      ..notifyListeners();
+    await t.pumpAndSettle();
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('AM'), findsOneWidget);
+    await t.tap(find.text('AM'));
+    await t.pumpAndSettle();
+    expect(find.text('Remove picture'), findsOneWidget);
+  });
+
   testWidgets('language sheet marks the current choice and switches', (t) async {
     _tall(t);
     final s = _Session()..status = SessionStatus.signedIn;

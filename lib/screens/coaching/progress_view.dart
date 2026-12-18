@@ -39,7 +39,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   );
 }
 
-/// Streak and the last 30 days of ticks, then the member's body measurements (InBody) with a weight trend.
+/// Streak and the last 30 days of ticks (gyms with coaching plans), then the member's body measurements (InBody) with a weight trend.
 class ProgressView extends StatefulWidget {
   const ProgressView({super.key, required this.api});
 
@@ -63,18 +63,22 @@ class _ProgressViewState extends State<ProgressView> {
 
   Future<void> _load() async {
     try {
-      final results = await Future.wait([widget.api.history(), widget.api.measurements()]);
+      final (history, measurements) = await (
+        widget.api.plansOn ? widget.api.history() : Future<CoachingHistory?>.value(),
+        widget.api.measurements(),
+      ).wait;
       if (!mounted) return;
       setState(() {
-        _history = results[0] as CoachingHistory;
-        _measurements = results[1] as MeasurementList;
+        _history = history;
+        _measurements = measurements;
         _error = null;
         _loaded = true;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e;
+        // Two calls at once: the error a member can act on is the first one's.
+        _error = e is ParallelWaitError ? (e.errors.$1 ?? e.errors.$2)?.error : e;
         _loaded = true;
       });
     }
@@ -112,7 +116,7 @@ class _ProgressViewState extends State<ProgressView> {
     final List<Widget> children;
     if (!_loaded) {
       children = const [SkeletonList()];
-    } else if (h == null || m == null) {
+    } else if (m == null) {
       children = [
         EmptyState(
           icon: Icons.cloud_off_outlined,
@@ -127,7 +131,7 @@ class _ProgressViewState extends State<ProgressView> {
           if (x.weightKg != null) TrendPoint(x.measuredAt, x.weightKg!),
       ];
       children = [
-        _HistoryCard(history: h),
+        if (h != null) _HistoryCard(history: h),
         SectionHeader(l10n.coachingMeasurements),
         if (m.items.isNotEmpty) ...[
           OutlinedButton.icon(onPressed: _add, icon: const Icon(Icons.add), label: Text(l10n.coachingAddMeasurement)),

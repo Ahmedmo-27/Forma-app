@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/member_actions.dart';
 import '../state/session_scope.dart';
@@ -90,7 +91,7 @@ class MyBookingsView extends StatelessWidget {
         final l10n = context.l10n;
         if (data.upcoming.isEmpty && data.past.isEmpty) {
           return ListView(
-            children: [EmptyState(icon: Icons.event_busy_outlined, message: l10n.noBookings)],
+            children: [EmptyState(key: TourKeys.of('bookingsEmpty'), icon: Icons.event_busy_outlined, message: l10n.noBookings)],
           );
         }
         return ListView(
@@ -98,11 +99,13 @@ class MyBookingsView extends StatelessWidget {
           children: [
             if (data.upcoming.isNotEmpty) ...[
               SectionHeader(l10n.upcomingLabel),
-              for (final b in data.upcoming) _spaced(_BookingCard(booking: b, onChanged: reload)),
+              for (final (i, b) in data.upcoming.indexed)
+                _spaced(_BookingCard(key: i == 0 ? TourKeys.of('bookingsFirst') : null, booking: b, onChanged: reload)),
             ],
             if (data.past.isNotEmpty) ...[
               SectionHeader(l10n.pastLabel),
-              for (final b in data.past) _spaced(_BookingCard(booking: b, onChanged: reload)),
+              for (final (i, b) in data.past.indexed)
+                _spaced(_BookingCard(key: i == 0 ? TourKeys.of('bookingsPastFirst') : null, booking: b, onChanged: reload)),
             ],
           ],
         );
@@ -112,7 +115,7 @@ class MyBookingsView extends StatelessWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking, required this.onChanged});
+  const _BookingCard({super.key, required this.booking, required this.onChanged});
   final MyBooking booking;
   final Future<void> Function() onChanged;
 
@@ -226,12 +229,17 @@ class MyOrdersView extends StatelessWidget {
       builder: (context, orders, reload) {
         if (orders.isEmpty) {
           return ListView(
-            children: [EmptyState(icon: Icons.receipt_long_outlined, message: context.l10n.noOrders)],
+            children: [
+              EmptyState(key: TourKeys.of('ordersEmpty'), icon: Icons.receipt_long_outlined, message: context.l10n.noOrders),
+            ],
           );
         }
         return ListView(
           padding: _listPadding.add(const EdgeInsetsDirectional.only(top: AppSpace.s16)),
-          children: [for (final o in orders) _spaced(_OrderCard(order: o, onChanged: reload))],
+          children: [
+            for (final (i, o) in orders.indexed)
+              _spaced(_OrderCard(key: i == 0 ? TourKeys.of('ordersFirst') : null, order: o, onChanged: reload)),
+          ],
         );
       },
     );
@@ -239,7 +247,7 @@ class MyOrdersView extends StatelessWidget {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.onChanged});
+  const _OrderCard({super.key, required this.order, required this.onChanged});
   final MyOrder order;
   final Future<void> Function() onChanged;
 
@@ -409,6 +417,7 @@ class MyRequestsView extends StatelessWidget {
             ListGroup(
               children: [
                 ListRow(
+                  key: TourKeys.of('requestFreeze'),
                   icon: Icons.ac_unit,
                   title: l10n.askFreeze,
                   subtitle: freeze.hasPackage ? l10n.freezeDaysLeft(freeze.daysLeft) : l10n.needPackageToFreeze,
@@ -416,6 +425,7 @@ class MyRequestsView extends StatelessWidget {
                   onTap: canFreeze ? () => _askFreeze(context, freeze, reload) : null,
                 ),
                 ListRow(
+                  key: TourKeys.of('requestPt'),
                   icon: Icons.fitness_center,
                   title: l10n.askPt,
                   titleColor: ptWaiting ? FormaRoles.of(context).subtle : null,

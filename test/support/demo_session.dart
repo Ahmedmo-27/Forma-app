@@ -11,12 +11,13 @@ import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
 import 'package:forma_member/theme/forma_palette.dart';
 import 'package:forma_member/theme/tenant_theme.dart';
+
 import 'catalog_paging.dart';
 
 /// A signed-in member at a gym with every module on and realistic data, for
 /// screen-level checks (text scale, goldens). Nothing touches the network.
 class DemoSession extends SessionController {
-  DemoSession({bool guest = false}) {
+  DemoSession({bool guest = false, bool pt = false, super.api}) {
     status = SessionStatus.signedIn;
     appConfig = AppConfig(
       viewer: guest ? Viewer.guest : Viewer.member,
@@ -26,15 +27,19 @@ class DemoSession extends SessionController {
       instapay: const InstapayDetails(ipa: 'gym@instapay', mobile: '01000000000', accountName: 'Mind Gym'),
       contactWhatsapp: '+20 101 234 5678',
     );
-    profile = demoProfile(guest: guest);
+    profile = demoProfile(guest: guest, pt: pt);
   }
 
   @override
   Future<MemberProfile> refreshProfile() async => profile!;
 
   @override
-  Future<CatalogPackagePage> catalogPackagePage({String? category, String? search, int page = 1, int limit = 10}) async =>
-      pageLocally(await catalogPackages(), category: category, search: search, page: page, limit: limit);
+  Future<CatalogPackagePage> catalogPackagePage({
+    String? category,
+    String? search,
+    int page = 1,
+    int limit = 10,
+  }) async => pageLocally(await catalogPackages(), category: category, search: search, page: page, limit: limit);
 
   @override
   Future<List<CatalogPackage>> catalogPackages() async => [demoPackage, ...demoMorePackages];
@@ -60,14 +65,21 @@ class DemoSession extends SessionController {
   Future<List<MyOrder>> myOrders() async => [demoOrder()];
 
   @override
-  Future<MyRequests> myRequests() async =>
-      MyRequests.fromJson({'requests': [], 'freeze': {'hasPackage': true, 'canFreeze': true, 'daysLeft': 10}});
+  Future<MyRequests> myRequests() async => MyRequests.fromJson({
+    'requests': [],
+    'freeze': {'hasPackage': true, 'canFreeze': true, 'daysLeft': 10},
+  });
 
   @override
   Future<AttendancePage> attendance({int page = 1, int limit = 20}) async => AttendancePage.fromJson({
     'items': [
       {'id': 'a', 'at': _fixed.subtract(const Duration(days: 1)).toIso8601String(), 'kind': 'gym'},
-      {'id': 'b', 'at': _fixed.subtract(const Duration(days: 3)).toIso8601String(), 'kind': 'session', 'sessionName': 'Spinning'},
+      {
+        'id': 'b',
+        'at': _fixed.subtract(const Duration(days: 3)).toIso8601String(),
+        'kind': 'session',
+        'sessionName': 'Spinning',
+      },
     ],
     'page': page,
     'limit': limit,
@@ -78,7 +90,14 @@ class DemoSession extends SessionController {
 /// Fixed "now" for content that ends up in goldens.
 final _fixed = DateTime(2026, 12, 8, 10);
 
-Map<String, dynamic> _slot(String id, String name, int hour, {int seats = 5, Map<String, dynamic>? booking, String? bookable = 'package'}) {
+Map<String, dynamic> _slot(
+  String id,
+  String name,
+  int hour, {
+  int seats = 5,
+  Map<String, dynamic>? booking,
+  String? bookable = 'package',
+}) {
   final now = clock.now();
   final start = DateTime(now.year, now.month, now.day + 1, hour);
   return {
@@ -95,43 +114,87 @@ Map<String, dynamic> _slot(String id, String name, int hour, {int seats = 5, Map
   };
 }
 
-MemberProfile demoProfile({bool guest = false}) {
+/// [pt]: an active personal-training package (Home then shows the Coaching card).
+MemberProfile demoProfile({bool guest = false, bool pt = false}) {
   final now = clock.now();
   return MemberProfile.fromJson({
     'member': {
-      'id': 'm1', 'name': 'Abdelrahman Mohamed', 'username': 'mindgym.1042', 'memberId': guest ? null : 1042,
-      'systemId': 77, 'viewer': guest ? 'guest' : 'member', 'checkInCode': guest ? null : '1042',
-      'phone': '01012345678', 'branch': 'Nasr City', 'coach': 'Salma',
+      'id': 'm1',
+      'name': 'Abdelrahman Mohamed',
+      'username': 'mindgym.1042',
+      'memberId': guest ? null : 1042,
+      'systemId': 77,
+      'viewer': guest ? 'guest' : 'member',
+      'checkInCode': guest ? null : '1042',
+      'phone': '01012345678',
+      'branch': 'Nasr City',
+      'coach': 'Salma',
+      if (pt) 'pt': {'total': 10, 'used': 2, 'left': 8},
     },
     if (!guest)
       'currentSubscription': {
-        'id': 's1', 'packageName': 'Pro 3 months', 'status': 'active', 'accessType': 'sessions',
+        'id': 's1',
+        'packageName': 'Pro 3 months',
+        'status': 'active',
+        'accessType': 'sessions',
         'startDate': now.subtract(const Duration(days: 72)).toIso8601String(),
         'endDate': now.add(const Duration(days: 18, hours: 2)).toIso8601String(),
-        'sessionLimit': 20, 'sessionsUsed': 8, 'sessionsLeft': 12,
+        'sessionLimit': 20,
+        'sessionsUsed': 8,
+        'sessionsLeft': 12,
       },
     'subscriptions': guest
         ? []
         : [
-            {'id': 's1', 'packageName': 'Pro 3 months', 'status': 'active', 'accessType': 'sessions',
-             'sessionLimit': 20, 'sessionsUsed': 8, 'sessionsLeft': 12},
+            {
+              'id': 's1',
+              'packageName': 'Pro 3 months',
+              'status': 'active',
+              'accessType': 'sessions',
+              'sessionLimit': 20,
+              'sessionsUsed': 8,
+              'sessionsLeft': 12,
+            },
           ],
   });
 }
 
 final demoPackage = CatalogPackage.fromJson({
-  'id': 'p1', 'name': 'Gold', 'duration': '3 months', 'accessType': 'unlimited', 'price': 2400,
-  'opensAllSessions': true, 'freezeLimitDays': 14, 'invitationLimit': 2, 'ptSessions': 1, 'sessionCredits': 3,
-  'promotions': [{'type': 'pt_sessions', 'quantity': 2}],
+  'id': 'p1',
+  'name': 'Gold',
+  'duration': '3 months',
+  'accessType': 'unlimited',
+  'price': 2400,
+  'opensAllSessions': true,
+  'freezeLimitDays': 14,
+  'invitationLimit': 2,
+  'ptSessions': 1,
+  'sessionCredits': 3,
+  'promotions': [
+    {'type': 'pt_sessions', 'quantity': 2},
+  ],
 });
 
 final demoMorePackages = [
-  CatalogPackage.fromJson({'id': 'p2', 'name': '12 sessions', 'duration': '1 month', 'accessType': 'sessions', 'sessionLimit': 12, 'price': 900}),
+  CatalogPackage.fromJson({
+    'id': 'p2',
+    'name': '12 sessions',
+    'duration': '1 month',
+    'accessType': 'sessions',
+    'sessionLimit': 12,
+    'price': 900,
+  }),
 ];
 
 MyOrder demoOrder({String mode = 'instapay', String status = 'pending_payment'}) => MyOrder.fromJson({
-  'id': 'o1', 'orderNo': 'AO-7K2Q9', 'kind': 'package', 'status': status, 'paymentMode': mode, 'amount': 2400,
-  'item': {'name': 'Gold'}, 'expiresAt': _fixed.add(const Duration(days: 1)).toUtc().toIso8601String(),
+  'id': 'o1',
+  'orderNo': 'AO-7K2Q9',
+  'kind': 'package',
+  'status': status,
+  'paymentMode': mode,
+  'amount': 2400,
+  'item': {'name': 'Gold'},
+  'expiresAt': _fixed.add(const Duration(days: 1)).toUtc().toIso8601String(),
   'createdAt': _fixed.toUtc().toIso8601String(),
 });
 

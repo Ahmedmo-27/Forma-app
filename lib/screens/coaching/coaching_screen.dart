@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/coaching_api.dart';
+import '../../help/help_page.dart';
+import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
 import '../../state/session_controller.dart';
@@ -10,6 +12,7 @@ import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
 import '../home_shell.dart';
 import 'plan_overview_view.dart';
+import 'coach_view.dart';
 import 'today_view.dart';
 
 /// The coaching API for the signed-in member, wired to the session so a signed-out or switched-off answer is
@@ -17,7 +20,14 @@ import 'today_view.dart';
 CoachingApi coachingApiFor(SessionController session) {
   // The username is saved at sign-in, so the key is right even on an offline launch before /me answers.
   final memberKey = session.lastUsername ?? session.profile?.member.id ?? 'anon';
-  return CoachingApi(transport: ApiCoachingTransport(session.api), store: CoachingStore(memberKey), onApiError: session.handleApiError);
+  final modules = session.appConfig.modules;
+  return CoachingApi(
+    transport: ApiCoachingTransport(session.api),
+    store: CoachingStore(memberKey),
+    onApiError: session.handleApiError,
+    plansOn: modules.coaching,
+    trainingOn: modules.training,
+  );
 }
 
 /// Why a plan is missing, in the member's words.
@@ -31,15 +41,16 @@ String planReasonText(AppLocalizations l10n, PlanEmptyReason reason) => switch (
 String fmtNum(num? v, {int places = 1}) {
   if (v == null) return '–';
   if (v == v.roundToDouble()) return v.toInt().toString();
-  return v.toStringAsFixed(places);
+  return v.toStringAsFixed(places).replaceFirst(RegExp(r'\.?0+$'), '');
 }
 
 /// Short weekday name for 0 = Sunday … 6 = Saturday, in the app language.
-String weekdayName(BuildContext context, int weekday) => AppDates.weekdayShort(context, DateTime(2026, 12, 6 + weekday));
+String weekdayName(BuildContext context, int weekday) =>
+    AppDates.weekdayShort(context, DateTime(2026, 12, 6 + weekday));
 
 /// Today / My plan, as a tab of the shell or inside [CoachingScreen]. Progress lives on the profile page (`ProgressScreen`).
 class CoachingHome extends StatefulWidget {
-  const CoachingHome({super.key, this.api, this.initialTab = 0});
+  const CoachingHome({super.key, this.api, this.initialTab = 0, this.tourPrefix = 'coachingTab'});
 
   /// For tests; built from the session otherwise.
   final CoachingApi? api;
@@ -47,12 +58,37 @@ class CoachingHome extends StatefulWidget {
   /// 0 Today, 1 My plan.
   final int initialTab;
 
+  /// Tour key prefix: the shell tab and a pushed [CoachingScreen] can be mounted at once.
+  final String tourPrefix;
+
   @override
   State<CoachingHome> createState() => _CoachingHomeState();
 }
 
-class _CoachingHomeState extends State<CoachingHome> {
+class _CoachingHomeState extends State<CoachingHome> with SingleTickerProviderStateMixin {
   CoachingApi? _api;
+  late final TabController _tabs = TabController(length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
+  late final _tourActions = {
+    for (final (i, id) in const ['today', 'plan', 'coach'].indexed)
+      '${widget.tourPrefix}_$id': () => _tabs.animateTo(i),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    for (final MapEntry(:key, :value) in _tourActions.entries) {
+      TourController.instance.bind(key, value);
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final MapEntry(:key, :value) in _tourActions.entries) {
+      TourController.instance.unbind(key, value);
+    }
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -64,27 +100,28 @@ class _CoachingHomeState extends State<CoachingHome> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final api = _api!;
-    return DefaultTabController(
-      length: 2,
-      initialIndex: widget.initialTab.clamp(0, 1),
-      child: Column(
-        children: [
-          TabBar(
-            tabs: [
-              Tab(text: l10n.coachingToday),
-              Tab(text: l10n.coachingMyPlan),
+    final p = widget.tourPrefix;
+    return Column(
+      children: [
+        TabBar(
+          controller: _tabs,
+          tabs: [
+            Tab(key: TourKeys.of('${p}_today'), text: l10n.coachingToday),
+            Tab(key: TourKeys.of('${p}_plan'), text: l10n.coachingMyPlan),
+            Tab(key: TourKeys.of('${p}_coach'), text: l10n.coachMyCoachTab),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              TodayView(api: api),
+              PlanOverviewView(api: api),
+              CoachView(api: api),
             ],
           ),
-          Expanded(
-            child: TabBarView(
-              children: [
-                TodayView(api: api),
-                PlanOverviewView(api: api),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -98,8 +135,11 @@ class CoachingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.coachingTab)),
-    body: CoachingHome(api: api, initialTab: initialTab),
+    appBar: AppBar(
+      title: Text(context.l10n.coachingTab),
+      actions: const [HelpButton(tab: 'coaching')],
+    ),
+    body: CoachingHome(api: api, initialTab: initialTab, tourPrefix: 'coachingScreen'),
   );
 }
 

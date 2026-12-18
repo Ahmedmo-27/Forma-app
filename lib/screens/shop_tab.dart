@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../help/help_page.dart';
+import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/app_config.dart';
 import '../models/catalog.dart';
@@ -57,7 +59,8 @@ mixin _PackageShopping<T extends StatefulWidget> on State<T> {
   void open(CatalogPackage pkg) =>
       Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => PackageDetailScreen(pkg: pkg)));
 
-  Widget packageCard(CatalogPackage pkg, {required bool canOrder, required String orderLabel}) => Padding(
+  Widget packageCard(CatalogPackage pkg, {required bool canOrder, required String orderLabel, Key? key}) => Padding(
+    key: key,
     padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s12),
     child: PackageOfferCard(
       pkg: pkg,
@@ -90,6 +93,9 @@ class _ShopTabState extends State<ShopTab> with _PackageShopping {
   @override
   void initState() {
     super.initState();
+    TourController.instance
+      ..bind('shopCategories', _tourOpenAll)
+      ..bind('shopPackage0', _tourOpenFirst);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _pager = _pagerFor(SessionScope.read(context))..addListener(_changed);
@@ -99,8 +105,18 @@ class _ShopTabState extends State<ShopTab> with _PackageShopping {
 
   @override
   void dispose() {
+    TourController.instance
+      ..unbind('shopCategories', _tourOpenAll)
+      ..unbind('shopPackage0', _tourOpenFirst);
     _pager?.dispose();
     super.dispose();
+  }
+
+  // Tour actions: only open screens.
+  void _tourOpenAll() => _openCategory(null, context.l10n.shopAllPackages);
+  void _tourOpenFirst() {
+    final items = _pager?.items ?? const [];
+    if (items.isNotEmpty) open(items.first);
   }
 
   void _changed() {
@@ -138,28 +154,30 @@ class _ShopTabState extends State<ShopTab> with _PackageShopping {
     final browseByCategory = categories.length > 1;
 
     final children = <Widget>[
-      VisitReceptionCard(message: canOrder ? hint : null),
+      VisitReceptionCard(key: TourKeys.of('shopReception'), message: canOrder ? hint : null),
       const SizedBox(height: AppSpace.gapSection),
       if (pager == null || pager.initialLoading)
         const SkeletonList()
       else if (pager.failed)
         EmptyState(icon: Icons.cloud_off_outlined, message: l10n.catalogLoadFailed)
       else if (pager.items.isEmpty)
-        EmptyState(icon: Icons.storefront_outlined, message: l10n.noPackagesYet)
+        EmptyState(key: TourKeys.of('shopEmpty'), icon: Icons.storefront_outlined, message: l10n.noPackagesYet)
       else if (browseByCategory) ...[
         SectionHeader(l10n.shopCategoriesTitle),
         CategoryTiles(
+          key: TourKeys.of('shopCategories'),
           categories: categories,
           total: pager.total,
           onOpen: (c) => _openCategory(c, c == null ? l10n.shopAllPackages : categoryLabel(context, c)),
         ),
         const SizedBox(height: AppSpace.gapSection),
       ] else ...[
-        for (final pkg in pager.items) packageCard(pkg, canOrder: canOrder, orderLabel: orderLabel),
+        for (final (i, pkg) in pager.items.indexed)
+          packageCard(pkg, canOrder: canOrder, orderLabel: orderLabel, key: i == 0 ? TourKeys.of('shopPackage0') : null),
         PagerFooter(pager: pager),
       ],
       if (dropIns != null && dropIns.enabled && !dropIns.isEmpty && (browseByCategory || !(pager?.hasMore ?? false)))
-        DropInsGroup(dropIns: dropIns),
+        DropInsGroup(key: TourKeys.of('shopDropIns'), dropIns: dropIns),
     ];
 
     return RefreshIndicator(
@@ -386,10 +404,16 @@ class _ShopCategoryScreenState extends State<ShopCategoryScreen> with _PackageSh
     super.initState();
     _pager = _pagerFor(SessionScope.read(context), category: widget.category?.id)..addListener(_changed);
     _pager.refresh();
+    TourController.instance.bind('categoryPackage0', _tourOpenFirst);
+  }
+
+  void _tourOpenFirst() {
+    if (_pager.items.isNotEmpty) open(_pager.items.first);
   }
 
   @override
   void dispose() {
+    TourController.instance.unbind('categoryPackage0', _tourOpenFirst);
     _debounce?.cancel();
     _search.dispose();
     _pager.dispose();
@@ -454,6 +478,7 @@ class _ShopCategoryScreenState extends State<ShopCategoryScreen> with _PackageSh
         )
       else if (_pager.items.isEmpty)
         EmptyState(
+          key: TourKeys.of('categoryEmpty'),
           icon: searching ? Icons.search_off : Icons.storefront_outlined,
           message: searching ? l10n.shopNoMatches : l10n.noPackagesYet,
         )
@@ -467,13 +492,14 @@ class _ShopCategoryScreenState extends State<ShopCategoryScreen> with _PackageSh
             style: text.bodySmall?.copyWith(color: r.muted),
           ),
         ),
-        for (final pkg in _pager.items) packageCard(pkg, canOrder: canOrder, orderLabel: orderLabel),
+        for (final (i, pkg) in _pager.items.indexed)
+          packageCard(pkg, canOrder: canOrder, orderLabel: orderLabel, key: i == 0 ? TourKeys.of('categoryPackage0') : null),
         PagerFooter(pager: _pager),
       ],
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: Text(widget.title), actions: const [HelpButton(tab: 'shop')]),
       body: RefreshIndicator(
         onRefresh: _pager.refresh,
         child: ListView.builder(
