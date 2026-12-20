@@ -24,31 +24,34 @@ class _AttendanceTabState extends State<AttendanceTab> {
   bool _loading = false;
   bool _failed = false;
 
+  /// The page last asked for, so Try again asks for the same one.
+  int _asked = 1;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadMore());
   }
 
-  Future<void> _reload() async {
-    setState(() {
-      _items.clear();
-      _page = 0;
-      _hasMore = true;
-    });
-    await _loadMore();
-  }
+  /// Back to the first page; the list on screen stays until it arrives.
+  Future<void> _reload() => _load(1);
 
   Future<void> _loadMore() async {
-    if (_loading || !_hasMore) return;
+    if (_hasMore) await _load(_page + 1);
+  }
+
+  Future<void> _load(int number) async {
+    if (_loading) return;
+    _asked = number;
     setState(() {
       _loading = true;
       _failed = false;
     });
     try {
-      final page = await SessionScope.read(context).attendance(page: _page + 1);
+      final page = await SessionScope.read(context).attendance(page: number);
       if (!mounted) return;
       setState(() {
+        if (number == 1) _items.clear();
         _items.addAll(page.items);
         _page = page.page;
         _hasMore = page.hasMore;
@@ -91,13 +94,13 @@ class _AttendanceTabState extends State<AttendanceTab> {
       children.add(
         Padding(
           padding: const EdgeInsetsDirectional.only(top: AppSpace.s12),
-          child: AppAlert(tone: Tone.error, message: l10n.loadFailed, actionLabel: l10n.tryAgain, onAction: _loadMore),
+          child: AppAlert(tone: Tone.error, message: l10n.loadFailed, actionLabel: l10n.tryAgain, onAction: () => _load(_asked)),
         ),
       );
-    } else if (_loading) {
+    } else if (_page == 0 || (_loading && _hasMore)) {
       children.add(
         _items.isEmpty
-            ? const SkeletonList()
+            ? const Padding(padding: EdgeInsetsDirectional.only(top: AppSpace.s16), child: SkeletonList())
             : const Padding(
                 padding: EdgeInsetsDirectional.all(AppSpace.s24),
                 child: Center(child: CircularProgressIndicator()),
@@ -114,9 +117,12 @@ class _AttendanceTabState extends State<AttendanceTab> {
           if (n.metrics.pixels > n.metrics.maxScrollExtent - 200) _loadMore();
           return false;
         },
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s24),
-          children: children,
+        child: FadeIn(
+          key: ValueKey(_page > 0),
+          child: ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s24),
+            children: children,
+          ),
         ),
       ),
     );

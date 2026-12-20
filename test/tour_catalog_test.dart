@@ -45,6 +45,7 @@ void main() {
       expect(_ids(_member), [
         'app-overview',
         'notifications',
+        'news',
         'show-qr',
         'class-scan',
         'home-today',
@@ -341,6 +342,7 @@ void main() {
       ];
       expect(account, [
         'notifications',
+        'news',
         'your-details',
         'profile-photo',
         'language-appearance',
@@ -437,6 +439,15 @@ void main() {
   });
 
   for (final guest in [false, true]) {
+    testWidgets('the ? on the first tab lists every tour (${guest ? 'guest' : 'member'})', (t) async {
+      await _pumpShell(t, DemoSession(guest: guest));
+      await t.tap(find.byTooltip('Help & tutorials'));
+      await t.pumpAndSettle();
+      expect(t.widget<HelpPage>(find.byType(HelpPage)).only, isNull);
+      expect(find.text('Search tutorials'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+
     testWidgets('every tour a ${guest ? 'guest' : 'member'} can run finds each target', (t) async {
       final session = DemoSession(guest: guest);
       await _pumpShell(t, session);

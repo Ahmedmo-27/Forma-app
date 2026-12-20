@@ -59,15 +59,23 @@ mixin _PackageShopping<T extends StatefulWidget> on State<T> {
   void open(CatalogPackage pkg) =>
       Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => PackageDetailScreen(pkg: pkg)));
 
+  /// The first packages have faded in; rows built later by scrolling just appear.
+  bool _arrived = false;
+  void _setArrived() => _arrived = true;
+
   Widget packageCard(CatalogPackage pkg, {required bool canOrder, required String orderLabel, Key? key}) => Padding(
     key: key,
     padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s12),
-    child: PackageOfferCard(
-      pkg: pkg,
-      busy: ordering == pkg.id,
-      orderLabel: orderLabel,
-      onOpen: () => open(pkg),
-      onOrder: canOrder && pkg.price != null && pkg.price! > 0 ? () => order(pkg) : null,
+    child: FadeIn(
+      play: !_arrived,
+      onEnd: _setArrived,
+      child: PackageOfferCard(
+        pkg: pkg,
+        busy: ordering == pkg.id,
+        orderLabel: orderLabel,
+        onOpen: () => open(pkg),
+        onOrder: canOrder && pkg.price != null && pkg.price! > 0 ? () => order(pkg) : null,
+      ),
     ),
   );
 }
@@ -125,15 +133,13 @@ class _ShopTabState extends State<ShopTab> with _PackageShopping {
 
   Future<void> _load() async {
     final session = SessionScope.read(context);
-    final dropIns = session.appConfig.hasDropIns ? session.catalogDropIns() : null;
+    // Drop-ins are extra: if they fail, the packages' own state already says the gym is unreachable.
+    final dropIns = session.appConfig.hasDropIns
+        ? session.catalogDropIns().then<CatalogDropIns?>((d) => d, onError: (_) => null)
+        : null;
     await _pager?.refresh();
-    if (dropIns == null) return;
-    try {
-      final d = await dropIns;
-      if (mounted) setState(() => _dropIns = d);
-    } catch (_) {
-      // Drop-ins are extra; the packages' own state already says if the gym is unreachable.
-    }
+    final d = await dropIns;
+    if (d != null && mounted) setState(() => _dropIns = d);
   }
 
   void _openCategory(CatalogCategory? category, String title) => Navigator.of(context).push(
@@ -157,18 +163,22 @@ class _ShopTabState extends State<ShopTab> with _PackageShopping {
       VisitReceptionCard(key: TourKeys.of('shopReception'), message: canOrder ? hint : null),
       const SizedBox(height: AppSpace.gapSection),
       if (pager == null || pager.initialLoading)
-        const SkeletonList()
+        const SkeletonList.cards(height: 160)
       else if (pager.failed)
         EmptyState(icon: Icons.cloud_off_outlined, message: l10n.catalogLoadFailed)
       else if (pager.items.isEmpty)
         EmptyState(key: TourKeys.of('shopEmpty'), icon: Icons.storefront_outlined, message: l10n.noPackagesYet)
       else if (browseByCategory) ...[
         SectionHeader(l10n.shopCategoriesTitle),
-        CategoryTiles(
-          key: TourKeys.of('shopCategories'),
-          categories: categories,
-          total: pager.total,
-          onOpen: (c) => _openCategory(c, c == null ? l10n.shopAllPackages : categoryLabel(context, c)),
+        FadeIn(
+          play: !_arrived,
+          onEnd: _setArrived,
+          child: CategoryTiles(
+            key: TourKeys.of('shopCategories'),
+            categories: categories,
+            total: pager.total,
+            onOpen: (c) => _openCategory(c, c == null ? l10n.shopAllPackages : categoryLabel(context, c)),
+          ),
         ),
         const SizedBox(height: AppSpace.gapSection),
       ] else ...[
@@ -285,39 +295,42 @@ class _CategoryTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final (bg, fg) = colors;
     final price = minPrice == null ? null : '${l10n.shopFrom} ${formatAmount(minPrice!)} ${l10n.currencyEgp}';
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 112),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(AppSpace.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(icon, size: 22, color: fg),
-                    const Spacer(),
-                    Icon(Icons.chevron_right, size: 20, color: fg),
-                  ],
-                ),
-                const SizedBox(height: AppSpace.s12),
-                Text(
-                  name,
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: fg),
-                ),
-                const SizedBox(height: AppSpace.s2),
-                Text(l10n.shopPackagesCount(count), style: text.labelMedium?.copyWith(color: fg)),
-                if (price != null)
-                  Text(
-                    price,
-                    style: text.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
+    return PressScale(
+      builder: (context, states) => Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          statesController: states,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 112),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.all(AppSpace.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon, size: 22, color: fg),
+                      const Spacer(),
+                      Icon(Icons.chevron_right, size: 20, color: fg),
+                    ],
                   ),
-              ],
+                  const SizedBox(height: AppSpace.s12),
+                  Text(
+                    name,
+                    style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: fg),
+                  ),
+                  const SizedBox(height: AppSpace.s2),
+                  Text(l10n.shopPackagesCount(count), style: text.labelMedium?.copyWith(color: fg)),
+                  if (price != null)
+                    Text(
+                      price,
+                      style: text.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -466,9 +479,12 @@ class _ShopCategoryScreenState extends State<ShopCategoryScreen> with _PackageSh
                 ),
         ),
       ),
-      const SizedBox(height: AppSpace.s12),
+      SizedBox(
+        height: AppSpace.s12,
+        child: _pager.refreshing ? const Center(child: LinearProgressIndicator(minHeight: 2)) : null,
+      ),
       if (_pager.initialLoading)
-        const SkeletonList()
+        const SkeletonList.cards(height: 160)
       else if (_pager.failed)
         EmptyState(
           icon: Icons.cloud_off_outlined,
@@ -563,82 +579,83 @@ class PackageOfferCard extends StatelessWidget {
         : FilledButton.icon(
             onPressed: busy ? null : onOrder,
             style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-            icon: busy
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.shopping_bag_outlined, size: 18),
+            icon: BusySwap(busy: busy, size: 16, child: const Icon(Icons.shopping_bag_outlined, size: 18)),
             label: Text(orderLabel ?? l10n.orderPayAtGym),
           );
 
-    return Material(
-      color: r.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: r.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onOpen,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpace.s16),
-              child: big
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        name,
-                        const SizedBox(height: AppSpace.s8),
-                        PriceText(pkg.price, size: 30),
-                      ],
-                    )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: name),
-                        const SizedBox(width: AppSpace.s12),
-                        PriceText(pkg.price, size: 30),
-                      ],
-                    ),
-            ),
-            if (shown.isNotEmpty)
+    return PressScale(
+      builder: (context, states) => Material(
+        color: r.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: BorderSide(color: r.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          statesController: states,
+          onTap: onOpen,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s12),
-                child: Wrap(
-                  spacing: AppSpace.s8,
-                  runSpacing: AppSpace.s8,
-                  children: [
-                    for (final f in shown) _FeatureChip(icon: f.icon, label: f.text),
-                    if (features.length > _maxChips) _FeatureChip(label: l10n.moreCount(features.length - _maxChips)),
-                  ],
-                ),
-              ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: r.border)),
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, AppSpace.s8, AppSpace.s12, AppSpace.s8),
+                padding: const EdgeInsetsDirectional.all(AppSpace.s16),
                 child: big
                     ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: Align(alignment: AlignmentDirectional.centerStart, child: details),
-                          ),
-                          ?buy,
+                          name,
+                          const SizedBox(height: AppSpace.s8),
+                          PriceText(pkg.price, size: 30),
                         ],
                       )
                     : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: details),
-                          ?buy,
+                          Expanded(child: name),
+                          const SizedBox(width: AppSpace.s12),
+                          PriceText(pkg.price, size: 30),
                         ],
                       ),
               ),
-            ),
-          ],
+              if (shown.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s12),
+                  child: Wrap(
+                    spacing: AppSpace.s8,
+                    runSpacing: AppSpace.s8,
+                    children: [
+                      for (final f in shown) _FeatureChip(icon: f.icon, label: f.text),
+                      if (features.length > _maxChips) _FeatureChip(label: l10n.moreCount(features.length - _maxChips)),
+                    ],
+                  ),
+                ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: r.border)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, AppSpace.s8, AppSpace.s12, AppSpace.s8),
+                  child: big
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Align(alignment: AlignmentDirectional.centerStart, child: details),
+                            ),
+                            ?buy,
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Expanded(child: details),
+                            ?buy,
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

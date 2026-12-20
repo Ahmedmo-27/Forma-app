@@ -5,7 +5,7 @@ import '../theme/forma_roles.dart';
 
 /// Session progress: one segment per session up to [maxSegments], a plain
 /// linear bar above that. [onBrand] switches to on-primary for use inside the
-/// seed-coloured brand block.
+/// seed-coloured brand block. It fills (or empties) smoothly when [filled] changes.
 class SegmentedBar extends StatelessWidget {
   const SegmentedBar({
     super.key,
@@ -32,36 +32,46 @@ class SegmentedBar extends StatelessWidget {
     final Widget bar;
     if (count == 0) {
       bar = const SizedBox(height: 10);
-    } else if (count > maxSegments) {
-      bar = ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-        child: LinearProgressIndicator(value: done / count, minHeight: 10, color: on, backgroundColor: off),
-      );
     } else {
-      bar = SizedBox(
-        height: 10,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < count; i++) ...[
-              if (i > 0) const SizedBox(width: 3),
-              Expanded(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: i < done ? on : off,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+      bar = TweenAnimationBuilder<double>(
+        tween: Tween(end: done.toDouble()),
+        duration: AppMotion.of(context, AppMotion.base),
+        curve: AppMotion.ease,
+        builder: (_, shown, _) => _bar(count, shown, on, off),
       );
     }
     return Semantics(
       label: semanticLabel,
       value: '$done / $count',
       child: ExcludeSemantics(child: bar),
+    );
+  }
+
+  Widget _bar(int count, double shown, Color on, Color off) {
+    if (count > maxSegments) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+        child: LinearProgressIndicator(value: shown / count, minHeight: 10, color: on, backgroundColor: off),
+      );
+    }
+    return SizedBox(
+      height: 10,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            if (i > 0) const SizedBox(width: 3),
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color.lerp(off, on, (shown - i).clamp(0, 1)),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

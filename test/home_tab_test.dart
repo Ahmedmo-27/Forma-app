@@ -7,6 +7,7 @@ import 'package:forma_member/models/app_config.dart';
 import 'package:forma_member/models/member_actions.dart';
 import 'package:forma_member/models/member_profile.dart';
 import 'package:forma_member/models/occupancy.dart';
+import 'package:forma_member/screens/home_shell.dart';
 import 'package:forma_member/screens/home_tab.dart';
 import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
@@ -18,9 +19,11 @@ import 'package:forma_member/ui/ui.dart';
 class _FakeSession extends SessionController {
   _FakeSession({this.failProfile = false, this.bookings, this.busyness});
   final bool failProfile;
-  final MyBookings? bookings;
+  MyBookings? bookings;
   final GymOccupancy? busyness;
   int profileCalls = 0;
+  int busynessCalls = 0;
+  bool failBookings = false;
 
   @override
   Future<MemberProfile> refreshProfile() async {
@@ -30,10 +33,16 @@ class _FakeSession extends SessionController {
   }
 
   @override
-  Future<MyBookings> myBookings() async => bookings ?? const MyBookings();
+  Future<MyBookings> myBookings() async {
+    if (failBookings) throw Exception('offline');
+    return bookings ?? const MyBookings();
+  }
 
   @override
-  Future<GymOccupancy> occupancy() async => busyness ?? const GymOccupancy(branches: []);
+  Future<GymOccupancy> occupancy() async {
+    busynessCalls++;
+    return busyness ?? const GymOccupancy(branches: []);
+  }
 }
 
 MemberProfile _profile() {
@@ -53,7 +62,7 @@ MemberProfile _profile() {
   });
 }
 
-Widget _app(SessionController session, {String lang = 'en', Brightness brightness = Brightness.light}) => SessionScope(
+Widget _app(SessionController session, {String lang = 'en', Brightness brightness = Brightness.light, Widget home = const HomeTab()}) => SessionScope(
       controller: session,
       child: MaterialApp(
         locale: Locale(lang),
@@ -65,7 +74,7 @@ Widget _app(SessionController session, {String lang = 'en', Brightness brightnes
           GlobalCupertinoLocalizations.delegate,
         ],
         theme: TenantTheme.build(FormaPalette.forma, brightness: brightness),
-        home: const Scaffold(body: HomeTab()),
+        home: Scaffold(body: home),
       ),
     );
 
@@ -164,6 +173,99 @@ void main() {
     expect(find.text('Booked'), findsOneWidget);
   });
 
+  testWidgets('coming back to Home shows what was booked meanwhile; its timer rests while hidden', (t) async {
+    MyBookings booked(String name, DateTime start) => MyBookings.fromJson({
+      'upcoming': [
+        {
+          'id': name, 'slotId': name, 'name': name, 'status': 'confirmed', 'coveredBy': 'package',
+          'startAt': start.toIso8601String(), 'endAt': start.add(const Duration(minutes: 60)).toIso8601String(),
+        },
+      ],
+    });
+    final now = DateTime.now();
+    final session = _FakeSession()
+      ..status = SessionStatus.signedIn
+      ..appConfig = const AppConfig(modules: AppModules(booking: true))
+      ..profile = _profile();
+    final tab = ValueNotifier(0);
+    addTearDown(tab.dispose);
+    await t.pumpWidget(_app(
+      session,
+      home: ValueListenableBuilder(
+        valueListenable: tab,
+        builder: (_, i, _) => IndexedStack(index: i, children: const [HomeTab(), SizedBox()]),
+      ),
+    ));
+    await t.pumpAndSettle();
+    expect(find.text('NEXT CLASS'), findsNothing);
+
+    Future<void> awayAndBack() async {
+      tab.value = 1;
+      await t.pumpAndSettle();
+      final calls = session.busynessCalls;
+      await t.pump(const Duration(minutes: 5));
+      expect(session.busynessCalls, calls);
+      tab.value = 0;
+      await t.pumpAndSettle();
+    }
+
+    session.bookings = booked('Spinning', now.add(const Duration(days: 1)));
+    await awayAndBack();
+    expect(find.text('Spinning'), findsOneWidget);
+    // No connection: the last answer stays.
+    session.failBookings = true;
+    await awayAndBack();
+    expect(find.text('Spinning'), findsOneWidget);
+    // Over already.
+    session
+      ..failBookings = false
+      ..bookings = booked('Yoga', now.subtract(const Duration(hours: 3)));
+    await awayAndBack();
+    expect(find.text('NEXT CLASS'), findsNothing);
+  });
+
+  group('the button to the Shop', () {
+    Map<String, dynamic> sub({int days = 30, int left = 12, String status = 'active'}) => {
+      'id': 's1', 'packageName': 'Pro', 'status': status, 'sessionLimit': 20, 'sessionsLeft': left,
+      'endDate': DateTime.now().add(Duration(days: days, hours: -1)).toIso8601String(),
+    };
+    final cases = <(String, Map<String, dynamic>?, List<Object>, Map<String, dynamic>, bool, String?)>[
+      ('no package', null, [], {}, true, 'Browse packages'),
+      ('plenty left', sub(), [], {}, true, null),
+      ('7 days left', sub(days: 7), [], {}, true, 'Renew package'),
+      ('8 days left', sub(days: 8), [], {}, true, null),
+      ('2 sessions left', sub(left: 2), [], {}, true, 'Renew package'),
+      ('3 sessions left', sub(left: 3), [], {}, true, null),
+      ('next package waiting', sub(days: 2), [sub(status: 'upcoming')], {}, true, null),
+      ('frozen', sub(days: 2), [], {'freeze': {'endDate': null}}, true, null),
+      ('on hold', null, [], {'blocked': true}, true, null),
+      ('gym without a Shop', null, [], {}, false, null),
+    ];
+    for (final (name, current, subs, member, shop, label) in cases) {
+      testWidgets('$name → ${label ?? 'none'}', (t) async {
+        final session = _FakeSession()
+          ..status = SessionStatus.signedIn
+          ..profile = MemberProfile.fromJson({
+            'member': {'id': 'm1', 'name': 'Ahmed', 'checkInCode': '1042', ...member},
+            'currentSubscription': current,
+            'subscriptions': subs,
+          });
+        String? opened;
+        await t.pumpWidget(_app(
+          session,
+          home: ShellNavigator(tabIds: ['home', if (shop) 'shop'], select: (id) => opened = id, child: const HomeTab()),
+        ));
+        await t.pumpAndSettle();
+        if (label == null) {
+          expect(find.byType(FilledButton), findsNothing);
+          return;
+        }
+        await t.tap(find.widgetWithText(FilledButton, label));
+        expect(opened, 'shop');
+      });
+    }
+  });
+
   testWidgets('no busyness card when the gym has not switched it on', (t) async {
     final session = _FakeSession()
       ..status = SessionStatus.signedIn
@@ -201,7 +303,9 @@ void main() {
       expect(find.text(l10n.peakNowChip), findsOneWidget);
       expect(find.text('Nasr City'), findsWidgets);
 
-      // Switching branch shows that branch's level; it has no headcount.
+      // Switching branch shows that branch's level; it has no headcount. The card is last on Home.
+      await t.ensureVisible(find.byIcon(Icons.expand_more));
+      await t.pumpAndSettle();
       await t.tap(find.byIcon(Icons.expand_more));
       await t.pumpAndSettle();
       await t.tap(find.text('Maadi').last);

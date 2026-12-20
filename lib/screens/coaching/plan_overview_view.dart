@@ -79,9 +79,12 @@ class _PlanOverviewViewState extends State<PlanOverviewView> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
-        children: children,
+      child: FadeIn(
+        key: ValueKey(p != null),
+        child: ListView(
+          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
+          children: children,
+        ),
       ),
     );
   }

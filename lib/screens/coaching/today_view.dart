@@ -1,13 +1,19 @@
 import 'dart:async';
+import 'dart:math' show max;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../../core/coaching_api.dart';
+import '../../core/push_service.dart';
+import '../../core/screen_awake.dart';
 import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/coaching.dart';
+import '../../state/session_scope.dart';
 import '../../theme/app_tokens.dart';
+import '../../theme/app_type.dart';
 import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
 import '../../widgets/action_feedback.dart';
@@ -38,7 +44,10 @@ class _TodayViewState extends State<TodayView> {
   bool _loading = true;
   Object? _error;
 
-  /// The day shown ("YYYY-MM-DD"), or null for the gym's today.
+  /// Another day is loading; the old one stays on screen, dimmed and locked.
+  bool _moving = false;
+
+  /// The day asked for ("YYYY-MM-DD"), or null for the gym's today.
   String? _date;
 
   /// A workout day picked on a rest day.
@@ -51,20 +60,36 @@ class _TodayViewState extends State<TodayView> {
   /// Bumped on every load, so set rows rebuild their text fields from fresh data.
   int _generation = 0;
 
-  // Rest timer.
+  // Rest timer. It counts to a fixed end: the ticker stops while the phone is locked, the time does not.
   Timer? _restTicker;
-  int _restLeft = 0;
+  DateTime _restEnd = DateTime(0);
+  late final AppLifecycleListener _lifecycle;
+
+  /// Its own notifier, so a tick redraws the rest bar and not the whole workout.
+  final _restLeft = ValueNotifier(0);
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: _tickRest,
+      // iPhone: the lock screen says when the rest is over; on screen, the rest bar does.
+      onHide: () {
+        if (!_restHeld || !mounted) return;
+        final l10n = context.l10n;
+        _restPush?.scheduleRestOver(end: _restEnd, title: l10n.restOverTitle, body: l10n.restOverBody);
+      },
+      onShow: () => _restPush?.cancelRestOver(),
+    );
     _load();
   }
 
   @override
   void dispose() {
     _saveWaiting();
-    _restTicker?.cancel();
+    _lifecycle.dispose();
+    _endRest();
+    _restLeft.dispose();
     super.dispose();
   }
 
@@ -81,18 +106,25 @@ class _TodayViewState extends State<TodayView> {
       _loading = _data == null;
       _error = null;
     });
+    final (date, dayKey) = (_date, _dayKey);
+    // An answer for a day that has since been left is dropped.
+    bool current() => mounted && date == _date && dayKey == _dayKey;
     try {
-      final result = await widget.api.today(date: _date, dayKey: _dayKey);
-      if (!mounted) return;
+      final result = await widget.api.today(date: date, dayKey: dayKey);
+      if (!current()) return;
       setState(() {
+        _moving = false;
         _data = result.today;
         _generation++;
         _offline = result.offline;
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!current()) return;
       setState(() {
+        // Keeping the old day here would look like the new one.
+        if (_moving) _data = null;
+        _moving = false;
         _error = e;
         _loading = false;
       });
@@ -100,18 +132,22 @@ class _TodayViewState extends State<TodayView> {
   }
 
   void _goTo(String? date) {
+    AppHaptics.tick();
     _saveWaiting();
     setState(() {
       _date = date;
       _dayKey = null;
-      _data = null;
+      _moving = true;
     });
     _load();
   }
 
   void _pickDay(String key) {
     _saveWaiting();
-    setState(() => _dayKey = key);
+    setState(() {
+      _dayKey = key;
+      _moving = true;
+    });
     _load();
   }
 
@@ -159,21 +195,62 @@ class _TodayViewState extends State<TodayView> {
     }
   }
 
+  void _setDone(PlanExercise exercise) {
+    final w = _data?.workout;
+    if (w?.day case final day? when w!.ticks.doneCount(day) == day.setCount) {
+      AppHaptics.success();
+      _stopRest(); // Nothing left to rest for.
+      return;
+    }
+    _startRest(exercise);
+  }
+
   void _startRest(PlanExercise exercise) {
     final secs = exercise.restSec ?? 0;
     if (secs <= 0) return;
     _restTicker?.cancel();
-    setState(() => _restLeft = secs);
-    _restTicker = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return t.cancel();
-      setState(() => _restLeft = _restLeft - 1);
-      if (_restLeft <= 0) t.cancel();
-    });
+    _restEnd = clock.now().add(Duration(seconds: secs));
+    _restLeft.value = secs;
+    _restTicker = Timer.periodic(const Duration(seconds: 1), (_) => _tickRest());
+    // The screen stays on while resting, and the lock screen counts down too.
+    if (!_restHeld) ScreenAwake.hold();
+    _restHeld = true;
+    final l10n = context.l10n;
+    _restPush = SessionScope.read(context).push..showRest(
+      end: _restEnd,
+      channelName: l10n.restChannelName,
+      title: l10n.restNotifTitle,
+      body: l10n.restNotifBody,
+    );
+  }
+
+  bool _restHeld = false;
+
+  /// Kept from the start of the rest: [dispose] may not look up the session.
+  PushService? _restPush;
+
+  /// Stops the ticker and gives back the screen and the notification.
+  void _endRest() {
+    _restTicker?.cancel();
+    if (!_restHeld) return;
+    _restHeld = false;
+    ScreenAwake.release();
+    _restPush?.cancelRest();
+  }
+
+  void _tickRest() {
+    if (!(_restTicker?.isActive ?? false)) return;
+    final left = _restEnd.difference(clock.now());
+    _restLeft.value = max(0, (left.inMilliseconds / 1000).ceil());
+    if (_restLeft.value > 0) return;
+    _endRest();
+    // One that ended while the phone was away closes quietly.
+    if (left > const Duration(seconds: -2)) AppHaptics.alert();
   }
 
   void _stopRest() {
-    _restTicker?.cancel();
-    setState(() => _restLeft = 0);
+    _endRest();
+    _restLeft.value = 0;
   }
 
   @override
@@ -182,7 +259,11 @@ class _TodayViewState extends State<TodayView> {
     final d = _data;
     Widget body;
     if (_loading && d == null) {
-      body = ListView(padding: const EdgeInsetsDirectional.all(AppSpace.gutter), children: const [SkeletonList()]);
+      body = ListView(padding: const EdgeInsetsDirectional.all(AppSpace.gutter), children: const [
+        Center(child: Skeleton.line(width: 140)),
+        SizedBox(height: AppSpace.s24),
+        SkeletonList.cards(height: 160),
+      ]);
     } else if (d == null) {
       body = ListView(
         children: [
@@ -203,14 +284,27 @@ class _TodayViewState extends State<TodayView> {
     }
     return Stack(
       children: [
-        RefreshIndicator(onRefresh: _load, child: body),
-        if (_restLeft > 0)
-          PositionedDirectional(
-            start: AppSpace.gutter,
-            end: AppSpace.gutter,
-            bottom: AppSpace.gutter,
-            child: _RestBar(secondsLeft: _restLeft, onSkip: _stopRest),
+        RefreshIndicator(onRefresh: _load, child: FadeIn(key: ValueKey(d != null), child: StaleContent(stale: _moving, child: body))),
+        PositionedDirectional(
+          start: AppSpace.gutter,
+          end: AppSpace.gutter,
+          bottom: AppSpace.gutter,
+          child: ValueListenableBuilder<int>(
+            valueListenable: _restLeft,
+            builder: (context, left, _) => AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.base),
+              switchInCurve: AppMotion.ease,
+              switchOutCurve: Curves.easeIn,
+              transitionBuilder: (child, shown) => SlideTransition(
+                position: shown.drive(Tween(begin: const Offset(0, 1), end: Offset.zero)),
+                child: FadeTransition(opacity: shown, child: child),
+              ),
+              child: left > 0
+                  ? _RestBar(key: const ValueKey('rest'), secondsLeft: left, onSkip: _stopRest)
+                  : const SizedBox.shrink(key: ValueKey('none')),
+            ),
           ),
+        ),
       ],
     );
   }
@@ -283,10 +377,14 @@ class _TodayViewState extends State<TodayView> {
       Stat(value: '$done', total: '$total', label: l10n.coachingSetsDone, size: StatSize.sm),
       const SizedBox(height: AppSpace.s8),
       SegmentedBar(total: total, filled: done, semanticLabel: l10n.coachingSetsDone),
-      if (total > 0 && done == total) ...[
-        const SizedBox(height: AppSpace.s12),
-        AppAlert(tone: Tone.success, icon: Icons.emoji_events_outlined, message: l10n.coachingWorkoutDone),
-      ],
+      LateContent(
+        children: [
+          if (total > 0 && done == total) ...[
+            const SizedBox(height: AppSpace.s12),
+            AppAlert(tone: Tone.success, icon: Icons.emoji_events_outlined, message: l10n.coachingWorkoutDone),
+          ],
+        ],
+      ),
       for (var i = 0; i < day.exercises.length; i++) ...[
         const SizedBox(height: AppSpace.s12),
         KeyedSubtree(
@@ -297,7 +395,7 @@ class _TodayViewState extends State<TodayView> {
             exercise: day.exercises[i],
             ticks: w.ticks,
             onChanged: _workoutChanged,
-            onSetDone: _startRest,
+            onSetDone: _setDone,
             onOpenDetail: (ex) => showExerciseDetail(context, widget.api, ex),
           ),
         ),
@@ -379,7 +477,7 @@ class _DayStrip extends StatelessWidget {
 }
 
 class _RestBar extends StatelessWidget {
-  const _RestBar({required this.secondsLeft, required this.onSkip});
+  const _RestBar({super.key, required this.secondsLeft, required this.onSkip});
 
   final int secondsLeft;
   final VoidCallback onSkip;
@@ -406,8 +504,12 @@ class _RestBar extends StatelessWidget {
                   liveRegion: true,
                   label: '${l10n.coachingRestTimer} $m:$s',
                   excludeSemantics: true,
-                  child: Text(
-                    '${l10n.coachingRestTimer}  $m:$s',
+                  child: Text.rich(
+                    // Equal-width digits, so the time does not shift as it counts.
+                    TextSpan(
+                      text: '${l10n.coachingRestTimer}  ',
+                      children: [TextSpan(text: '$m:$s', style: ScoreText.time)],
+                    ),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(color: r.onInk, fontWeight: FontWeight.w800),
                   ),
                 ),

@@ -71,57 +71,60 @@ class _PtPreviewScreenState extends State<PtPreviewScreen> {
     final data = _data;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.personalTraining)),
-      body: RefreshIndicator(
+      body: PageWidth(child: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
-          children: [
-            if (data == null && _error == null) const SkeletonList(),
-            if (_error != null)
-              EmptyState(
-                icon: Icons.cloud_off_outlined,
-                message: actionErrorText(context, _error!),
-                actionLabel: l10n.tryAgain,
-                onAction: _load,
-              ),
-            if (data != null) ...[
-              ..._status(data.interest),
-              ListGroup(
-                header: l10n.ptHowTitle,
-                children: [
-                  ListRow(icon: Icons.assignment_outlined, title: l10n.ptHowPlanTitle, subtitle: l10n.ptHowPlan),
-                  ListRow(icon: Icons.sports_outlined, title: l10n.ptHowSessionsTitle, subtitle: l10n.ptHowSessions),
-                  ListRow(icon: Icons.insights_outlined, title: l10n.ptHowFollowTitle, subtitle: l10n.ptHowFollow),
-                ],
-              ),
-              ListGroup(
-                header: l10n.ptSampleTitle,
-                children: [
-                  for (final (name, sets) in [
-                    (l10n.ptSampleSquat, l10n.ptSampleSquatSets),
-                    (l10n.ptSampleBench, l10n.ptSampleBenchSets),
-                    (l10n.ptSampleRow, l10n.ptSampleRowSets),
-                    (l10n.ptSamplePlank, l10n.ptSamplePlankSets),
-                  ])
-                    ListRow(icon: Icons.fitness_center, title: name, subtitle: sets),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: AppSpace.s8, start: AppSpace.s4),
-                child: Text(
-                  l10n.ptSampleNote,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: FormaRoles.of(context).muted),
+        child: FadeIn(
+          key: ValueKey(data != null),
+          child: ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
+            children: [
+              if (data == null && _error == null) const SkeletonList(),
+              if (_error != null)
+                EmptyState(
+                  icon: Icons.cloud_off_outlined,
+                  message: actionErrorText(context, _error!),
+                  actionLabel: l10n.tryAgain,
+                  onAction: _load,
                 ),
-              ),
-              if (data.coaches.isNotEmpty || data.ownCoachOnly) ...[
-                SectionHeader(data.ownCoachOnly ? l10n.ptYourCoachTitle : l10n.ptCoachesTitle),
-                if (data.coaches.isEmpty) AppAlert(tone: Tone.neutral, message: l10n.ptNoCoachYet),
-                for (final c in data.coaches) ...[CoachProfileCard(coach: c), const SizedBox(height: AppSpace.s12)],
+              if (data != null) ...[
+                ..._status(data.interest),
+                ListGroup(
+                  header: l10n.ptHowTitle,
+                  children: [
+                    ListRow(icon: Icons.assignment_outlined, title: l10n.ptHowPlanTitle, subtitle: l10n.ptHowPlan),
+                    ListRow(icon: Icons.sports_outlined, title: l10n.ptHowSessionsTitle, subtitle: l10n.ptHowSessions),
+                    ListRow(icon: Icons.insights_outlined, title: l10n.ptHowFollowTitle, subtitle: l10n.ptHowFollow),
+                  ],
+                ),
+                ListGroup(
+                  header: l10n.ptSampleTitle,
+                  children: [
+                    for (final (name, sets) in [
+                      (l10n.ptSampleSquat, l10n.ptSampleSquatSets),
+                      (l10n.ptSampleBench, l10n.ptSampleBenchSets),
+                      (l10n.ptSampleRow, l10n.ptSampleRowSets),
+                      (l10n.ptSamplePlank, l10n.ptSamplePlankSets),
+                    ])
+                      ListRow(icon: Icons.fitness_center, title: name, subtitle: sets),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: AppSpace.s8, start: AppSpace.s4),
+                  child: Text(
+                    l10n.ptSampleNote,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: FormaRoles.of(context).muted),
+                  ),
+                ),
+                if (data.coaches.isNotEmpty || data.ownCoachOnly) ...[
+                  SectionHeader(data.ownCoachOnly ? l10n.ptYourCoachTitle : l10n.ptCoachesTitle),
+                  if (data.coaches.isEmpty) AppAlert(tone: Tone.neutral, message: l10n.ptNoCoachYet),
+                  for (final c in data.coaches) ...[CoachProfileCard(coach: c), const SizedBox(height: AppSpace.s12)],
+                ],
               ],
             ],
-          ],
+          ),
         ),
-      ),
+      )),
       bottomNavigationBar: data == null || !data.interest.canAsk
           ? null
           : SafeArea(
@@ -186,13 +189,12 @@ class CoachProfileCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.lg),
                 child: photo == null
                     ? fallback
-                    : Image.network(
+                    : AppImage(
                         photo,
                         width: AppSpace.s64,
                         height: AppSpace.s64,
-                        fit: BoxFit.cover,
                         excludeFromSemantics: true,
-                        errorBuilder: (_, _, _) => fallback,
+                        fallback: fallback,
                       ),
               ),
               const SizedBox(width: AppSpace.s12),

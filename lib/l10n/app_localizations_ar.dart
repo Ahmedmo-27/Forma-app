@@ -684,6 +684,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loadFailed => 'تعذّر التحميل. اسحب للمحاولة مرة أخرى.';
 
   @override
+  String get errNoConnection =>
+      'تعذّر الوصول إلى الخادم. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.';
+
+  @override
   String get bookingAttended => 'حضرت';
 
   @override
@@ -2142,6 +2146,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get homeRenew => 'جدّد باقتك';
+
+  @override
+  String get trainingDraftTitle => 'تكمّل تمرينك؟';
+
+  @override
+  String get trainingDraftBody => 'بدأت تسجّل تمرين ومحفظتوش.';
+
+  @override
+  String get trainingDraftDiscard => 'ابدأ من الأول';
+
+  @override
+  String get trainingDraftContinue => 'كمّل';
+
+  @override
   String get trainingCopyLast => 'انسخ آخر تمرين';
 
   @override
@@ -2304,6 +2323,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profilePhotoGallery => 'اختر صورة';
+
+  @override
+  String get profilePhotoView => 'عرض الصورة';
+
+  @override
+  String get profilePhotoEdit => 'قص أو تدوير';
+
+  @override
+  String get profilePhotoRotate => 'تدوير';
+
+  @override
+  String get profilePhotoEditHint =>
+      'اسحب لتحريك الصورة، وقرّب بإصبعين للتكبير.';
+
+  @override
+  String get profilePhotoLoadFailed => 'تعذّر تحميل صورتك. حاول مرة أخرى.';
 
   @override
   String get profilePhotoRemove => 'إزالة الصورة';
@@ -2577,7 +2612,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHelpButtonBody =>
-      'دوس على ؟ عشان تشوف شروحات الشاشة اللي إنت فيها. كل الشروحات موجودة في الحساب > المساعدة والشروحات. وتقدر تدوّر فيها هناك.';
+      'دوس على ؟ عشان تشوف شروحات الشاشة اللي إنت فيها. في أول تبويب هتلاقي كل الشروحات وتقدر تدوّر فيها. وموجودة كمان في الحساب > المساعدة والشروحات.';
 
   @override
   String get tourPhotoTitle => 'صورتك الشخصية';
@@ -2587,7 +2622,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourPhotoBody =>
-      'دوس على صورتك عشان تصوّر، أو تختار صورة من موبايلك، أو تشيلها. إنت بس اللي بتشوفها. صورة الجيم بتاعة الحضور حاجة منفصلة.';
+      'دوس على صورتك عشان تصوّر، أو تختار صورة من موبايلك. ولما يبقى عندك صورة هتلاقي كمان «عرض الصورة» و«قص أو تدوير» و«إزالة الصورة». إنت بس اللي بتشوفها. صورة الجيم بتاعة الحضور حاجة منفصلة.';
 
   @override
   String get tourLangTitle => 'اللغة والشكل';
@@ -2637,7 +2672,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHomePackageBody =>
-      'باقتك الحالية: الحصص الفاضلة والأيام الفاضلة وإمتى بتخلص. كارت الدخول بتاعك تحتها على طول. لو اشتراكك متجمد أو موقوف، هيظهر تنبيه فوق. اسحب لتحت عشان تحدّث.';
+      'باقتك الحالية: الحصص الفاضلة والأيام الفاضلة وإمتى بتخلص. كارت الدخول بتاعك تحتها على طول. لو اشتراكك متجمد أو موقوف، هيظهر تنبيه فوق. ولما تقرّب تخلص، هيظهر هنا زرار التجديد. اسحب لتحت عشان تحدّث.';
 
   @override
   String get tourHomeBusyBody =>
@@ -3076,7 +3111,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourLogTipsBody =>
-      'ابدأ بنسخة من آخر تمرين، أو دوّر في مكتبة التمارين. التمرين اللي عملته قبل كده بيبدأ بآخر أرقامه. مفيش نت؟ التمرين بيستنى على موبايلك ويترفع بعدين.';
+      'ابدأ بنسخة من آخر تمرين، أو دوّر في مكتبة التمارين. التمرين اللي عملته قبل كده بيبدأ بآخر أرقامه. مفيش نت؟ التمرين بيستنى على موبايلك ويترفع بعدين. ولو التطبيق قفل قبل ما تحفظ، تقدر تكمّل من مكان ما وقفت.';
 
   @override
   String get tourTrainProgTitle => 'تمرينك لحد دلوقتي';
@@ -3153,4 +3188,121 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tourCancelScheduleBody =>
       'وتقدر كمان تلغي من الكلاس نفسه في الجدول.';
+
+  @override
+  String get newsTitle => 'الأخبار';
+
+  @override
+  String get newsAll => 'الكل';
+
+  @override
+  String get newsUnread => 'غير المقروءة';
+
+  @override
+  String get newsUnreadLabel => 'غير مقروء';
+
+  @override
+  String get newsMarkAllRead => 'تعليم الكل كمقروء';
+
+  @override
+  String get newsEmpty => 'لا توجد أخبار بعد. سيُحفظ هنا كل ما يرسله لك الجيم.';
+
+  @override
+  String get newsAllCaughtUp => 'لا جديد. قرأت كل شيء.';
+
+  @override
+  String get newsLoadFailed => 'تعذّر تحميل الأخبار.';
+
+  @override
+  String get newsToday => 'اليوم';
+
+  @override
+  String get newsYesterday => 'أمس';
+
+  @override
+  String newsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خبرًا غير مقروء',
+      few: '$count أخبار غير مقروءة',
+      two: 'خبران غير مقروءين',
+      one: 'خبر واحد غير مقروء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلبًا بانتظارك',
+      few: '$count طلبات بانتظارك',
+      two: 'طلبان بانتظارك',
+      one: 'طلب واحد بانتظارك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tourNewsSub => 'كل الإشعارات في مكان واحد';
+
+  @override
+  String get tourNewsOpenBody =>
+      'كل حاجة الجيم بيبعتهالك بتتحفظ هنا، حتى الإشعار اللي فاتك أو اللي قفلته. الرقم بيوضحلك اللي لسه ما قريتوش.';
+
+  @override
+  String get tourNewsFilterTitle => 'الكل أو غير المقروءة';
+
+  @override
+  String get tourNewsFilterBody => 'اعرض كل حاجة، أو اللي لسه ما قريتوش بس.';
+
+  @override
+  String get tourNewsRowTitle => 'خبر واحد';
+
+  @override
+  String get tourNewsRowBody =>
+      'الأخبار اللي ما اتقرتش مكتوبة بخط تقيل وجنبها نقطة. دوس على أي خبر عشان تقراه ويفتحلك الشاشة المناسبة.';
+
+  @override
+  String get tourNewsMarkAllBody => 'علّم كل اللي قدامك إنه اتقرا بدوسة واحدة.';
+
+  @override
+  String get tourNotifyNewsBody =>
+      'فاتك إشعار؟ كل الإشعارات محفوظة كمان في الأخبار، هنا في الحساب.';
+
+  @override
+  String get homeBookClass => 'احجز حصة';
+
+  @override
+  String get homeBookClassHint => 'لم تحجز أي حصة بعد. شاهد الحصص المتاحة.';
+
+  @override
+  String get tourHomeBookBody => 'لسه ما حجزتش كلاس؟ من هنا تفتح الجدول وتحجز.';
+
+  @override
+  String get classDetailsHint => 'عرض تفاصيل الحصة';
+
+  @override
+  String get addToCalendar => 'أضف إلى التقويم';
+
+  @override
+  String get calendarFailed => 'تعذّر فتح التقويم.';
+
+  @override
+  String get restChannelName => 'مؤقت الراحة';
+
+  @override
+  String get restNotifTitle => 'وقت الراحة';
+
+  @override
+  String get restNotifBody =>
+      'تبدأ مجموعتك التالية عندما يصل العداد إلى الصفر.';
+
+  @override
+  String get restOverTitle => 'انتهت الراحة';
+
+  @override
+  String get restOverBody => 'حان وقت المجموعة التالية.';
 }

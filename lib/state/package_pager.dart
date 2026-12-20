@@ -25,8 +25,10 @@ class PackagePager extends ChangeNotifier {
   int _page = 0;
   bool hasMore = false;
 
-  /// First page not loaded yet (or reloading after a failure).
-  bool get initialLoading => _busy && _page == 0;
+  /// First page not loaded yet (or reloading after a failure), with nothing to show meanwhile.
+  bool get initialLoading => _busy && _page == 0 && items.isEmpty;
+  /// Asking for the first page again while the last answer stays on screen.
+  bool get refreshing => _busy && _page == 0 && items.isNotEmpty;
   bool get loadingMore => _busy && _page > 0;
 
   /// The first page failed; nothing to show.
@@ -47,20 +49,22 @@ class PackagePager extends ChangeNotifier {
     _busy = true;
     failed = false;
     moreFailed = false;
-    _page = 0;
-    items.clear();
+    _page = 0; // The packages on screen stay until the answer arrives.
     hasMore = false;
     _notify();
     try {
       final result = await _load(category: category, search: _search, page: 1);
       if (gen != _generation) return;
-      items.addAll(result.packages);
+      items
+        ..clear()
+        ..addAll(result.packages);
       categories = result.categories ?? categories;
       total = result.total;
       hasMore = result.hasMore;
       _page = 1;
     } catch (_) {
       if (gen != _generation) return;
+      items.clear();
       failed = true;
     } finally {
       if (gen == _generation) {

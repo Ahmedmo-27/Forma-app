@@ -27,6 +27,15 @@ class Env {
     return 'http://$host:$_devPort/api';
   }
 
+  /// Crash and error reports (Sentry project forma-member). On in prod builds only; SENTRY_DSN overrides,
+  /// e.g. to try reporting from a dev build. A DSN only lets the app send events, so it is not a secret.
+  static const String sentryDsn = String.fromEnvironment(
+    'SENTRY_DSN',
+    defaultValue: appEnv == 'prod'
+        ? 'https://762e996aebc0939e7f5e3c53f4262a86@o4512482498969600.ingest.de.sentry.io/4512625043308624'
+        : '',
+  );
+
   /// Public Forma site, home of the privacy policy linked from the store listings.
   static const String siteOrigin = 'https://www.forma-official.com';
 

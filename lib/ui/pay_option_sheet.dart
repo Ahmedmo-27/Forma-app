@@ -64,7 +64,7 @@ class PayOption extends StatelessWidget {
       {required int holdHours, bool selected = false, VoidCallback? onTap}) {
     final l10n = context.l10n;
     final (IconData icon, String title, String subtitle) = switch (mode) {
-      'online' => (Icons.credit_card, l10n.payByCardOption, l10n.payByCardOptionHint),
+      'online' => (Icons.credit_card_outlined, l10n.payByCardOption, l10n.payByCardOptionHint),
       'instapay' => (Icons.swap_horiz, l10n.payByInstapay, l10n.payInstapayOptionHint),
       _ => (Icons.payments_outlined, l10n.payAtGymOption, l10n.payAtGymOptionHint(holdHours)),
     };

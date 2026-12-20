@@ -1,9 +1,11 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:forma_member/core/screen_awake.dart';
 import 'package:forma_member/core/api_client.dart';
 import 'package:forma_member/core/coaching_api.dart';
 import 'package:forma_member/models/app_config.dart';
@@ -13,6 +15,7 @@ import 'package:forma_member/screens/account_tab.dart';
 import 'package:forma_member/screens/coaching/coaching_screen.dart';
 import 'package:forma_member/screens/coaching/progress_view.dart';
 import 'package:forma_member/screens/home_shell.dart';
+import 'package:forma_member/ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/demo_session.dart';
@@ -170,6 +173,20 @@ class GatedTransport extends FakeTransport {
   }
 }
 
+/// Holds the day asked for until [gate] completes.
+class SlowDayTransport extends FakeTransport {
+  SlowDayTransport() : super(routes: fullTransport().routes);
+
+  Completer<void>? gate;
+
+  @override
+  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) async {
+    final g = gate;
+    if (g != null) await g.future;
+    return super.get(path, query: query);
+  }
+}
+
 CoachingApi apiWith(FakeTransport t) => CoachingApi(transport: t, store: CoachingStore('m1'));
 
 void main() {
@@ -318,6 +335,17 @@ void main() {
       final other = CoachingApi(transport: t, store: CoachingStore('m2'));
       expect(() => other.today(), throwsA(isA<ApiException>()));
     });
+
+    test('keeps saved days for two weeks of the gym\'s today, then drops them', () async {
+      final store = CoachingStore('m1');
+      await store.cacheToday(todayJson(date: '2026-11-25'), isToday: false); // 15 days before today (2026-12-10)
+      await store.cacheToday(todayJson(date: '2026-11-26'), isToday: false); // exactly 14 days: kept
+      await store.cacheToday(todayJson(), isToday: true);
+      expect(await store.cachedToday('2026-11-25'), isNull);
+      expect(await store.cachedToday('2026-11-26'), isNotNull);
+      expect(await store.cachedToday('2026-12-10'), isNotNull);
+      expect(await store.cachedToday(null), isNotNull); // the "last today" copy is never pruned
+    });
   });
 
   group('screens', () {
@@ -344,11 +372,81 @@ void main() {
       expect(t.of('PUT').single.$3!['entries'], [
         {'exerciseIdx': 0, 'setIdx': 1, 'done': true, 'actualReps': null, 'actualWeightKg': null},
       ]);
-      // The rest timer started (90 s); skip it.
+      // The rest timer started (90 s). Counting down redraws the rest bar, not the workout.
+      final workout = tester.widget(find.text('Bench press'));
+      final clock = find.textContaining(RegExp(r'\d:\d\d'));
+      final before = tester.widget<Text>(clock).textSpan!.toPlainText();
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.widget<Text>(clock).textSpan!.toPlainText(), isNot(before));
+      expect(tester.widget(find.text('Bench press')), same(workout));
+      // Skip it.
       expect(find.text('Skip'), findsOneWidget);
       await tester.tap(find.text('Skip'));
       await tester.pump();
+      expect(find.text('Skip'), findsOneWidget); // Sliding out.
+      await tester.pumpAndSettle();
       expect(find.text('Skip'), findsNothing);
+    });
+
+    testWidgets('today: ticks, the finished workout and the end of the rest are felt', (tester) async {
+      final felt = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') felt.add('${call.arguments}'.split('.').last);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await pump(tester, CoachingHome(api: apiWith(fullTransport())));
+      await tester.tap(find.bySemanticsLabel('Set 1 done'));
+      await tester.pumpAndSettle();
+      expect(felt, ['selectionClick']);
+      expect(find.byIcon(Icons.emoji_events_outlined), findsNothing);
+      for (var i = 0; i < 91; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      await tester.pumpAndSettle();
+      expect(felt, ['selectionClick', 'warningNotification']);
+      expect(find.text('Skip'), findsNothing);
+      // The last set ends the workout: no rest after it.
+      await tester.tap(find.bySemanticsLabel('Set 2 done'));
+      await tester.pumpAndSettle();
+      expect(felt.skip(2), ['selectionClick', 'successNotification']);
+      expect(find.byIcon(Icons.emoji_events_outlined), findsOneWidget);
+      expect(find.text('Skip'), findsNothing);
+    });
+
+    testWidgets('today: the rest goes on while the phone is locked, and ends quietly if it ended there', (tester) async {
+      final felt = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') felt.add('${call.arguments}'.split('.').last);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      var now = DateTime(2026, 12, 10, 18);
+      // The clock moves but the ticker does not: what a locked phone does.
+      Future<void> lockFor(int seconds) async {
+        for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+        now = now.add(Duration(seconds: seconds));
+        for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+        await tester.pump();
+      }
+
+      await withClock(Clock(() => now), () async {
+        await pump(tester, CoachingHome(api: apiWith(fullTransport())));
+        await tester.tap(find.bySemanticsLabel('Set 1 done'));
+        await tester.pump();
+        expect(ScreenAwake.holding, isTrue); // The screen stays on while resting.
+        await lockFor(60);
+        expect(find.textContaining('0:30'), findsOneWidget);
+        await lockFor(60);
+        await tester.pumpAndSettle();
+        expect(find.text('Skip'), findsNothing);
+        expect(ScreenAwake.holding, isFalse);
+        expect(felt, ['selectionClick']);
+      });
     });
 
     testWidgets('today: tapping an exercise opens its steps and machine', (tester) async {
@@ -385,6 +483,39 @@ void main() {
       final put = t.of('PUT').single.$3!;
       expect(put['date'], '2026-12-10');
       expect(put['entries'], hasLength(1));
+    });
+
+    testWidgets('today: the old day stays, locked, while another loads', (tester) async {
+      final t = SlowDayTransport();
+      await pump(tester, CoachingHome(api: apiWith(t)));
+      final gate = t.gate = Completer<void>();
+      t.routes['$base/today'] = todayJson(date: '2026-12-09');
+      await tester.tap(find.byTooltip('Previous day'));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonList), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Set 2 done'), warnIfMissed: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(t.of('PUT'), isEmpty); // Nothing ticked on the day being left.
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Back to today'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Set 2 done'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(t.of('PUT').single.$3!['date'], '2026-12-09');
+    });
+
+    testWidgets('today: a day that cannot load says so instead of keeping the old one', (tester) async {
+      final t = fullTransport();
+      await pump(tester, CoachingHome(api: apiWith(t)));
+      t.failWith = ApiException(500, 'Server error');
+      await tester.tap(find.byTooltip('Previous day'));
+      await tester.pumpAndSettle();
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.bySemanticsLabel('Set 2 done'), findsNothing);
     });
 
     testWidgets('today: rest day offers the plan days', (tester) async {

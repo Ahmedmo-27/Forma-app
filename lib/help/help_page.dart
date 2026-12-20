@@ -44,7 +44,7 @@ class _HelpPageState extends State<HelpPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.helpTitle)),
-      body: ListView(
+      body: PageWidth(child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
         children: [
           if (widget.only == null)
@@ -77,12 +77,13 @@ class _HelpPageState extends State<HelpPage> {
                 ],
               ),
         ],
-      ),
+      )),
     );
   }
 }
 
-/// App bar `?`: one tour starts at once, several open a short list.
+/// App bar `?`: the first tab (Home, or Welcome for guests) opens every tour.
+/// Elsewhere one tour starts at once, several open a short list.
 /// Give it a key only at a call site that is mounted once (see TourKeys).
 class HelpButton extends StatelessWidget {
   const HelpButton({super.key, required this.tab});
@@ -98,15 +99,16 @@ class HelpButton extends StatelessWidget {
       icon: const Icon(Icons.help_outline),
       onPressed: () {
         final session = SessionScope.read(context);
+        final showAll = tab == resolveTab(session.appConfig, 'home')!.$1;
         final ids = [
           for (final s in availableScenarios(session.appConfig, session.profile))
-            if (s.tabsFor(session.appConfig, session.profile).contains(tab)) s.id,
+            if (!showAll && s.tabsFor(session.appConfig, session.profile).contains(tab)) s.id,
         ];
         if (ids.length == 1) {
           TourController.instance.start(ids.single);
           return;
         }
-        // No tour for this screen yet: show everything, with the overview first.
+        // Home, or no tour for this screen yet: show everything.
         Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => HelpPage(only: ids.isEmpty ? null : ['app-overview', ...ids])));

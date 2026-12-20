@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 import '../l10n/l10n.dart';
+import '../widgets/action_feedback.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
@@ -58,7 +59,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       // Signed out: the app shows the sign-in screen at the root.
       navigator.popUntil((route) => route.isFirst);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = actionErrorText(context, e));
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -84,7 +85,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.deleteAccount)),
-      body: Form(
+      body: PageWidth(child: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s24),
@@ -123,7 +124,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ),
           ],
         ),
-      ),
+      )),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: r.surface,
@@ -133,16 +134,17 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s12),
-            child: FilledButton(
-              onPressed: _deleting ? null : _delete,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                backgroundColor: r.error,
-                foregroundColor: r.onError,
+            child: PressScale(
+              builder: (_, states) => FilledButton(
+                statesController: states,
+                onPressed: _deleting ? null : _delete,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  backgroundColor: r.error,
+                  foregroundColor: r.onError,
+                ),
+                child: BusySwap(busy: _deleting, color: r.error, child: Text(l10n.deleteAccount)),
               ),
-              child: _deleting
-                  ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: r.onError))
-                  : Text(l10n.deleteAccount),
             ),
           ),
         ),

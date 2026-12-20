@@ -8,6 +8,12 @@
 	<string>Scan your class check-in code, take a photo of your InBody printout, or film a form clip for your coach.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record sound with the form clips you film for your coach.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Add a class you booked to your calendar.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Add a class you booked to your calendar.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Pick a place for a class you add to your calendar.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -62,8 +68,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

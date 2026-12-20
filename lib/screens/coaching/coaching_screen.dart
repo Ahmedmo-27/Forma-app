@@ -140,7 +140,7 @@ class CoachingScreen extends StatelessWidget {
       title: Text(context.l10n.coachingTab),
       actions: const [HelpButton(tab: 'coaching')],
     ),
-    body: CoachingHome(api: api, initialTab: initialTab, tourPrefix: 'coachingScreen'),
+    body: PageWidth(child: CoachingHome(api: api, initialTab: initialTab, tourPrefix: 'coachingScreen')),
   );
 }
 

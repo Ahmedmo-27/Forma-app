@@ -467,6 +467,7 @@
   "noBookings": "No bookings yet. Book a class from the schedule.",
   "noOrders": "No orders yet.",
   "loadFailed": "Could not load this. Pull to try again.",
+  "errNoConnection": "Could not reach the server. Check your connection and try again.",
   "bookingAttended": "Attended",
   "bookingCancelledStatus": "Cancelled",
   "bookingMissed": "Missed",
@@ -1337,6 +1338,11 @@
       }
     }
   },
+  "homeRenew": "Renew package",
+  "trainingDraftTitle": "Continue your workout?",
+  "trainingDraftBody": "You started logging one and didn't save it.",
+  "trainingDraftDiscard": "Start over",
+  "trainingDraftContinue": "Continue",
   "trainingCopyLast": "Copy my last workout",
   "trainingSearchExercise": "Search exercises",
   "trainingRecentExercises": "Recent",
@@ -1403,6 +1409,11 @@
   "profilePhotoHint": "Only you see this picture in the app. The gym keeps its own photo for check-in.",
   "profilePhotoCamera": "Take photo",
   "profilePhotoGallery": "Choose photo",
+  "profilePhotoView": "View picture",
+  "profilePhotoEdit": "Crop or rotate",
+  "profilePhotoRotate": "Rotate",
+  "profilePhotoEditHint": "Drag to move. Pinch to zoom.",
+  "profilePhotoLoadFailed": "Could not load your picture. Try again.",
   "profilePhotoRemove": "Remove picture",
   "profilePhotoSaved": "Picture saved",
   "profilePhotoRemoved": "Picture removed",
@@ -1515,7 +1526,16 @@
   "helpSearch": "Search tutorials",
   "helpNoResults": "No tutorials match your search.",
   "tourStepOf": "Step {current} of {total}",
-  "@tourStepOf": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "@tourStepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "tourNext": "Next",
   "tourSkip": "Skip",
   "tourDone": "Done",
@@ -1545,10 +1565,10 @@
   "tourNavTraining": "Log your own workouts and follow your progress.",
   "tourNavAccount": "Your details, language, appearance, password, and this help.",
   "tourHelpButtonTitle": "Help on every screen",
-  "tourHelpButtonBody": "Tap ? to see the tutorials for the screen you are on. All of them are in Account > Help & tutorials. You can search them there.",
+  "tourHelpButtonBody": "Tap ? to see the tutorials for the screen you are on. On the first tab it shows all of them, with search. They are also in Account > Help & tutorials.",
   "tourPhotoTitle": "Your profile picture",
   "tourPhotoSub": "Add or change your own picture",
-  "tourPhotoBody": "Tap your picture to take a photo, pick one from your phone, or remove it. Only you see it. The photo the gym uses at check-in is separate.",
+  "tourPhotoBody": "Tap your picture to take a photo or pick one from your phone. Once you have one, you can also use \"View picture\", \"Crop or rotate\" or \"Remove picture\". Only you see it. The photo the gym uses at check-in is separate.",
   "tourLangTitle": "Language and appearance",
   "tourLangSub": "Arabic or English, light or dark",
   "tourLangBody": "Pick Arabic or English, or follow your phone's language.",
@@ -1563,7 +1583,7 @@
   "tourHomeTitle": "Your Home screen",
   "tourHomeSub": "Your package, gym busyness and what's next",
   "tourHomePackageTitle": "Your package at a glance",
-  "tourHomePackageBody": "Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. Pull down to refresh.",
+  "tourHomePackageBody": "Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. When it is about to end, a button to renew shows here. Pull down to refresh.",
   "tourHomeBusyBody": "How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.",
   "tourHomeNextClassBody": "The next class you booked, with its time and whether it's paid.",
   "tourHomePtBody": "Your personal training sessions left, and when they expire.",
@@ -1583,10 +1603,22 @@
   "tourPayCardBody": "Pay on the gym's secure payment page. Your package is ready as soon as the payment goes through. If a payment doesn't go through, you can try again.",
   "tourPayInstapayTitle": "Pay by InstaPay",
   "tourPayInstapayBody": "Transfer the amount by InstaPay, then send the screenshot of the transfer here within {hours} hours. The gym checks it and activates your package.",
-  "@tourPayInstapayBody": {"placeholders": {"hours": {"type": "int"}}},
+  "@tourPayInstapayBody": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "tourPayAtGymTitle": "Pay at the gym",
   "tourPayAtGymBody": "Order here and pay at reception. Reception holds the package for you for {hours} hours.",
-  "@tourPayAtGymBody": {"placeholders": {"hours": {"type": "int"}}},
+  "@tourPayAtGymBody": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "tourMyPackagesTitle": "Your packages",
   "tourMyPackagesSub": "Sessions left, end dates and class credits",
   "tourMyPackagesBody": "Every package you've had, newest first: sessions left, start and end dates, credits for each class, freeze days and guest invitations. When you buy one, it appears here.",
@@ -1598,7 +1630,16 @@
   "tourDaysTitle": "Pick a day",
   "tourDaysBody": "Swipe through the coming days. Days with classes are shown in full colour.",
   "tourBookBody": "Each class shows its time, coach and places left. Tap Book to save your place. You can book up to {days} days ahead and have up to {count} bookings at a time.",
-  "@tourBookBody": {"placeholders": {"days": {"type": "int"}, "count": {"type": "int"}}},
+  "@tourBookBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tourWaitlistTitle": "Join a waitlist",
   "tourWaitlistSub": "When a class is full",
   "tourWaitlistBody": "When a class is full, you can join its waitlist instead of booking, and see your place in line. If a place opens, we hold it for you for a short time and send a notification. Tap Claim spot before the countdown ends. You can leave the waitlist any time, and it closes an hour before the class.",
@@ -1692,7 +1733,7 @@
   "tourClipsBody": "Film a set or pick a video, and add the exercise and a note if you like. Stay online while it uploads. Your coach's note appears under the video, and you can delete a video any time. Tips on filming and the length limit show before you start, and you can cancel while it's sending.",
   "tourReportBody": "Open this to see a month with your coach: sessions, visits, workouts, new records, how much of the plan you followed, and your coach's notes. Pick an earlier month at the top. It also shows your meals, weight change and weekly check-ins when there are any.",
   "tourLogTipsTitle": "Log faster",
-  "tourLogTipsBody": "Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later.",
+  "tourLogTipsBody": "Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later. If the app closes before you save, you can continue where you stopped.",
   "tourTrainProgTitle": "Your training so far",
   "tourTrainProgSub": "Streak, tips, records and past workouts",
   "tourStreakBody": "How many weeks in a row you trained, your total visits, and how many are left to the next milestone.",
@@ -1713,5 +1754,50 @@
   "tourSignOutBody": "Sign out of this phone. You'll need your username and password to sign in again.",
   "tourLogPrivacyTitle": "Who can see your workouts",
   "tourLogPrivacyBody": "Only you, unless you have personal training. While it's active, your coach can see the workouts you log, including the ones from before you started.",
-  "tourCancelScheduleBody": "You can also cancel from the class in Schedule."
+  "tourCancelScheduleBody": "You can also cancel from the class in Schedule.",
+  "newsTitle": "News",
+  "newsAll": "All",
+  "newsUnread": "Unread",
+  "newsUnreadLabel": "Unread",
+  "newsMarkAllRead": "Mark all as read",
+  "newsEmpty": "No news yet. Everything the gym sends you will be kept here.",
+  "newsAllCaughtUp": "All caught up. You have read everything.",
+  "newsLoadFailed": "Couldn't load your news.",
+  "newsToday": "Today",
+  "newsYesterday": "Yesterday",
+  "newsUnreadCount": "{count, plural, =1{1 unread news item} other{{count} unread news items}}",
+  "@newsUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersWaitingCount": "{count, plural, =1{1 order waiting for you} other{{count} orders waiting for you}}",
+  "@ordersWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourNewsSub": "Every notification, kept in one place",
+  "tourNewsOpenBody": "Everything the gym sends you is kept here, even a notification you missed or turned off. The number shows what you haven't read.",
+  "tourNewsFilterTitle": "All or unread",
+  "tourNewsFilterBody": "Show everything, or only what you haven't read yet.",
+  "tourNewsRowTitle": "One news item",
+  "tourNewsRowBody": "Unread items are bold and have a dot. Tap one to read it and open the right screen.",
+  "tourNewsMarkAllBody": "Mark everything on screen as read in one tap.",
+  "tourNotifyNewsBody": "Missed one? Every notification is also kept in News, here in Account.",
+  "homeBookClass": "Book a class",
+  "homeBookClassHint": "No class booked yet. See what's on.",
+  "tourHomeBookBody": "No class booked yet? This opens Schedule, where you can book one.",
+  "classDetailsHint": "Show class details",
+  "addToCalendar": "Add to calendar",
+  "calendarFailed": "Couldn't open your calendar.",
+  "restChannelName": "Rest timer",
+  "restNotifTitle": "Resting",
+  "restNotifBody": "Your next set starts when this reaches zero.",
+  "restOverTitle": "Rest is over",
+  "restOverBody": "Time for your next set."
 }

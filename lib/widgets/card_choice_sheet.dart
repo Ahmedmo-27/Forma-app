@@ -6,6 +6,7 @@ import '../models/card_checkin.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
+import '../ui/ui.dart';
 import 'action_feedback.dart';
 
 /// Asks the member what a card tap was for (a booked class, PT or open gym)
@@ -78,7 +79,7 @@ class _CardChoiceSheetState extends State<_CardChoiceSheet> {
   }
 
   IconData _icon(String type) => switch (type) {
-        'CLASS' => Icons.event_available,
+        'CLASS' => Icons.event_available_outlined,
         'PT' => Icons.sports_gymnastics,
         _ => Icons.fitness_center,
       };
@@ -121,9 +122,7 @@ class _CardChoiceSheetState extends State<_CardChoiceSheet> {
                     leading: Icon(_icon(option.type)),
                     title: Text(option.title.isEmpty ? _subtitle(context, option) : option.title),
                     subtitle: Text(_subtitle(context, option)),
-                    trailing: _busyKey == option.key
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.chevron_right),
+                    trailing: BusySwap(busy: _busyKey == option.key, child: const Icon(Icons.chevron_right)),
                     enabled: _busyKey == null,
                     onTap: () => _pick(option),
                   ),

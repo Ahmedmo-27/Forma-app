@@ -61,6 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _formError = switch (e) {
           _ when e.isMobileAppDisabled => e.message,
           _ when e.statusCode == 401 => context.l10n.wrongCredentials,
+          _ when e.statusCode == 0 => context.l10n.errNoConnection,
           _ => e.message,
         };
       });
@@ -75,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final r = FormaRoles.of(context);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      body: SafeArea(
+      body: PageWidth(child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s24, vertical: AppSpace.s32),
@@ -143,14 +144,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         validator: (value) => (value ?? '').isEmpty ? l10n.passwordRequired : null,
                       ),
                       const SizedBox(height: AppSpace.s24),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                        onPressed: _loading ? null : _submit,
-                        iconAlignment: IconAlignment.end,
-                        icon: _loading
-                            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.arrow_forward, size: 18),
-                        label: Text(l10n.signIn),
+                      PressScale(
+                        builder: (_, states) => FilledButton.icon(
+                          statesController: states,
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                          onPressed: _loading ? null : _submit,
+                          iconAlignment: IconAlignment.end,
+                          icon: BusySwap(busy: _loading, child: const Icon(Icons.arrow_forward, size: 18)),
+                          label: Text(l10n.signIn),
+                        ),
                       ),
                       const SizedBox(height: AppSpace.s16),
                       Text(
@@ -177,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }

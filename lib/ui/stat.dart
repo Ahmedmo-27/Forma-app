@@ -7,7 +7,8 @@ enum StatSize { lg, sm }
 
 /// The signature numeral: a big Barlow Condensed value with an overline label,
 /// e.g. "12/20 · SESSIONS LEFT". Colour is inherited, so it works on the
-/// background (ink) and inside the brand block (on-primary).
+/// background (ink) and inside the brand block (on-primary). A whole number counts to its new
+/// value when it changes; screen readers get the final value only.
 class Stat extends StatelessWidget {
   const Stat({super.key, required this.value, this.label, this.total, this.size = StatSize.lg});
 
@@ -21,6 +22,7 @@ class Stat extends StatelessWidget {
     final color = DefaultTextStyle.of(context).style.color ?? Theme.of(context).colorScheme.onSurface;
     final fontSize = size == StatSize.lg ? 56.0 : 36.0;
     final numStyle = ScoreText.score.copyWith(fontSize: fontSize, height: .88, color: color);
+    final number = int.tryParse(value);
     return Semantics(
       label: [total == null ? value : '$value / $total', ?label].join(' '),
       excludeSemantics: true,
@@ -31,23 +33,14 @@ class Stat extends StatelessWidget {
           // Numbers always read left to right, also in Arabic ("12/20").
           Directionality(
             textDirection: TextDirection.ltr,
-            child: Text.rich(
-              TextSpan(
-                text: value,
-                style: numStyle,
-                children: [
-                  if (total != null)
-                    TextSpan(
-                      text: '/$total',
-                      style: numStyle.copyWith(
-                        fontSize: fontSize * .45,
-                        fontWeight: FontWeight.w700,
-                        color: color.withValues(alpha: .7),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            child: number == null || '$number' != value
+                ? _number(value, numStyle)
+                : TweenAnimationBuilder<int>(
+                    tween: IntTween(end: number),
+                    duration: AppMotion.of(context, AppMotion.slow),
+                    curve: AppMotion.ease,
+                    builder: (_, shown, _) => _number('$shown', numStyle),
+                  ),
           ),
           if (label != null) ...[
             const SizedBox(height: AppSpace.s4),
@@ -67,4 +60,22 @@ class Stat extends StatelessWidget {
       ),
     );
   }
+
+  Widget _number(String shown, TextStyle style) => Text.rich(
+    TextSpan(
+      text: shown,
+      style: style,
+      children: [
+        if (total != null)
+          TextSpan(
+            text: '/$total',
+            style: style.copyWith(
+              fontSize: style.fontSize! * .45,
+              fontWeight: FontWeight.w700,
+              color: style.color!.withValues(alpha: .7),
+            ),
+          ),
+      ],
+    ),
+  );
 }

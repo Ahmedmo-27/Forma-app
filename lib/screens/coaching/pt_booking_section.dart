@@ -54,7 +54,7 @@ class _PtBookingSectionState extends State<PtBookingSection> {
         ],
       ),
     );
-    if (yes == true && mounted) await _run(() => widget.api.bookPtTime(time.id), l10n.ptBooked);
+    if (yes == true && mounted) await _run(() => widget.api.bookPtTime(time.id).then((_) => AppHaptics.success()), l10n.ptBooked);
   }
 
   String _status(PtBookingEntry b) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -151,12 +152,45 @@ class CoachingStore {
 
   Future<Map<String, dynamic>?> cachedTraining() => _readJson(_trainingKey);
 
+  /// A new workout being typed, so it survives the phone closing the app.
+  String get _draftKey => 'forma_coaching_${memberKey}_workout_draft';
+
+  Future<OwnWorkout?> readDraft() async {
+    final json = await _readJson(_draftKey);
+    return json == null ? null : OwnWorkout.fromJson(json);
+  }
+
+  /// Null clears it.
+  Future<void> writeDraft(OwnWorkout? draft) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (draft == null) {
+      await prefs.remove(_draftKey);
+    } else {
+      await prefs.setString(_draftKey, jsonEncode(draft.toJson()));
+    }
+  }
+
   Future<void> cacheToday(Map<String, dynamic> json, {required bool isToday}) async {
     final prefs = await SharedPreferences.getInstance();
     final date = json['date']?.toString();
     final raw = jsonEncode(json);
     if (date != null) await prefs.setString(_todayKey(date), raw);
     if (isToday) await prefs.setString(_lastTodayKey, raw);
+    await _pruneOldDays(prefs, DateTime.tryParse('${json['today']}') ?? clock.now());
+  }
+
+  /// Days kept on the phone for offline use; older saved days are dropped so the store does not grow forever.
+  static const keepDays = 14;
+
+  /// [today] is the gym's day from the server's answer (the phone's clock when missing).
+  Future<void> _pruneOldDays(SharedPreferences prefs, DateTime today) async {
+    final prefix = _todayKey('');
+    final c = DateTime.utc(today.year, today.month, today.day - keepDays);
+    final cutoff = '${c.year.toString().padLeft(4, '0')}-${c.month.toString().padLeft(2, '0')}-${c.day.toString().padLeft(2, '0')}';
+    for (final key in prefs.getKeys()) {
+      // Dates are YYYY-MM-DD, so string order is date order; "last" sorts after any date and stays.
+      if (key.startsWith(prefix) && key.substring(prefix.length).compareTo(cutoff) < 0) await prefs.remove(key);
+    }
   }
 
   Future<Map<String, dynamic>?> cachedToday(String? date) => _readJson(date == null ? _lastTodayKey : _todayKey(date));

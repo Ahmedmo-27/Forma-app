@@ -48,6 +48,10 @@ class FormaPalette {
   /// Sand border color used by the Forma sign-in card.
   static const Color sand = Color(0xFFE6DCC8);
 
+  /// Behind the logo while the app starts. Same as ic_launcher_background (Android) and
+  /// LaunchScreen.storyboard (iOS), so the phone's launch screen runs into the app's own.
+  static const Color launch = Color(0xFF192A46);
+
   static final FormaPalette forma = _fromHex(defaults, branded: false);
 
   /// Same as normalizeHexColor() in Frontend/src/lib/validation.js.

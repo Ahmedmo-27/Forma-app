@@ -5,6 +5,7 @@ import 'package:forma_member/screens/change_password_screen.dart';
 import 'package:forma_member/screens/home_shell.dart';
 import 'package:forma_member/screens/instapay_pay_screen.dart';
 import 'package:forma_member/screens/login_screen.dart';
+import 'package:forma_member/screens/news_screen.dart';
 import 'package:forma_member/screens/package_detail_screen.dart';
 import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/theme/app_tokens.dart';
@@ -23,6 +24,7 @@ void main() {
     'instapay': (DemoSession.new, () => InstapayPayScreen(order: demoOrder())),
     'card pay': (DemoSession.new, () => CardPayScreen(order: demoOrder(mode: 'online'))),
     'change password': (DemoSession.new, () => const ChangePasswordScreen()),
+    'news': (NewsDemoSession.new, () => const NewsScreen()),
   };
 
   void smallPhone(WidgetTester t) {

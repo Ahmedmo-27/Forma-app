@@ -1130,6 +1130,12 @@ abstract class AppLocalizations {
   /// **'Could not load this. Pull to try again.'**
   String get loadFailed;
 
+  /// No description provided for @errNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get errNoConnection;
+
   /// No description provided for @bookingAttended.
   ///
   /// In en, this message translates to:
@@ -3542,6 +3548,36 @@ abstract class AppLocalizations {
   /// **'Remove set {n}'**
   String trainingRemoveSet(int n);
 
+  /// No description provided for @homeRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew package'**
+  String get homeRenew;
+
+  /// No description provided for @trainingDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue your workout?'**
+  String get trainingDraftTitle;
+
+  /// No description provided for @trainingDraftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You started logging one and didn\'t save it.'**
+  String get trainingDraftBody;
+
+  /// No description provided for @trainingDraftDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get trainingDraftDiscard;
+
+  /// No description provided for @trainingDraftContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get trainingDraftContinue;
+
   /// No description provided for @trainingCopyLast.
   ///
   /// In en, this message translates to:
@@ -3853,6 +3889,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose photo'**
   String get profilePhotoGallery;
+
+  /// No description provided for @profilePhotoView.
+  ///
+  /// In en, this message translates to:
+  /// **'View picture'**
+  String get profilePhotoView;
+
+  /// No description provided for @profilePhotoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop or rotate'**
+  String get profilePhotoEdit;
+
+  /// No description provided for @profilePhotoRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get profilePhotoRotate;
+
+  /// No description provided for @profilePhotoEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move. Pinch to zoom.'**
+  String get profilePhotoEditHint;
+
+  /// No description provided for @profilePhotoLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your picture. Try again.'**
+  String get profilePhotoLoadFailed;
 
   /// No description provided for @profilePhotoRemove.
   ///
@@ -4289,7 +4355,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHelpButtonBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap ? to see the tutorials for the screen you are on. All of them are in Account > Help & tutorials. You can search them there.'**
+  /// **'Tap ? to see the tutorials for the screen you are on. On the first tab it shows all of them, with search. They are also in Account > Help & tutorials.'**
   String get tourHelpButtonBody;
 
   /// No description provided for @tourPhotoTitle.
@@ -4307,7 +4373,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourPhotoBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap your picture to take a photo, pick one from your phone, or remove it. Only you see it. The photo the gym uses at check-in is separate.'**
+  /// **'Tap your picture to take a photo or pick one from your phone. Once you have one, you can also use \"View picture\", \"Crop or rotate\" or \"Remove picture\". Only you see it. The photo the gym uses at check-in is separate.'**
   String get tourPhotoBody;
 
   /// No description provided for @tourLangTitle.
@@ -4397,7 +4463,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomePackageBody.
   ///
   /// In en, this message translates to:
-  /// **'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. Pull down to refresh.'**
+  /// **'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. When it is about to end, a button to renew shows here. Pull down to refresh.'**
   String get tourHomePackageBody;
 
   /// No description provided for @tourHomeBusyBody.
@@ -5153,7 +5219,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourLogTipsBody.
   ///
   /// In en, this message translates to:
-  /// **'Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later.'**
+  /// **'Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later. If the app closes before you save, you can continue where you stopped.'**
   String get tourLogTipsBody;
 
   /// No description provided for @tourTrainProgTitle.
@@ -5281,6 +5347,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can also cancel from the class in Schedule.'**
   String get tourCancelScheduleBody;
+
+  /// No description provided for @newsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get newsTitle;
+
+  /// No description provided for @newsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get newsAll;
+
+  /// No description provided for @newsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get newsUnread;
+
+  /// No description provided for @newsUnreadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get newsUnreadLabel;
+
+  /// No description provided for @newsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get newsMarkAllRead;
+
+  /// No description provided for @newsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No news yet. Everything the gym sends you will be kept here.'**
+  String get newsEmpty;
+
+  /// No description provided for @newsAllCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up. You have read everything.'**
+  String get newsAllCaughtUp;
+
+  /// No description provided for @newsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your news.'**
+  String get newsLoadFailed;
+
+  /// No description provided for @newsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get newsToday;
+
+  /// No description provided for @newsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get newsYesterday;
+
+  /// No description provided for @newsUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread news item} other{{count} unread news items}}'**
+  String newsUnreadCount(int count);
+
+  /// No description provided for @ordersWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order waiting for you} other{{count} orders waiting for you}}'**
+  String ordersWaitingCount(int count);
+
+  /// No description provided for @tourNewsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every notification, kept in one place'**
+  String get tourNewsSub;
+
+  /// No description provided for @tourNewsOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the gym sends you is kept here, even a notification you missed or turned off. The number shows what you haven\'t read.'**
+  String get tourNewsOpenBody;
+
+  /// No description provided for @tourNewsFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All or unread'**
+  String get tourNewsFilterTitle;
+
+  /// No description provided for @tourNewsFilterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything, or only what you haven\'t read yet.'**
+  String get tourNewsFilterBody;
+
+  /// No description provided for @tourNewsRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One news item'**
+  String get tourNewsRowTitle;
+
+  /// No description provided for @tourNewsRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread items are bold and have a dot. Tap one to read it and open the right screen.'**
+  String get tourNewsRowBody;
+
+  /// No description provided for @tourNewsMarkAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark everything on screen as read in one tap.'**
+  String get tourNewsMarkAllBody;
+
+  /// No description provided for @tourNotifyNewsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed one? Every notification is also kept in News, here in Account.'**
+  String get tourNotifyNewsBody;
+
+  /// No description provided for @homeBookClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a class'**
+  String get homeBookClass;
+
+  /// No description provided for @homeBookClassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No class booked yet. See what\'s on.'**
+  String get homeBookClassHint;
+
+  /// No description provided for @tourHomeBookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No class booked yet? This opens Schedule, where you can book one.'**
+  String get tourHomeBookBody;
+
+  /// No description provided for @classDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show class details'**
+  String get classDetailsHint;
+
+  /// No description provided for @addToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get addToCalendar;
+
+  /// No description provided for @calendarFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open your calendar.'**
+  String get calendarFailed;
+
+  /// No description provided for @restChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest timer'**
+  String get restChannelName;
+
+  /// No description provided for @restNotifTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting'**
+  String get restNotifTitle;
+
+  /// No description provided for @restNotifBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next set starts when this reaches zero.'**
+  String get restNotifBody;
+
+  /// No description provided for @restOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest is over'**
+  String get restOverTitle;
+
+  /// No description provided for @restOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your next set.'**
+  String get restOverBody;
 }
 
 class _AppLocalizationsDelegate

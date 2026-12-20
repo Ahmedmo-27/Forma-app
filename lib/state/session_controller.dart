@@ -13,6 +13,7 @@ import '../models/catalog.dart';
 import '../models/member_actions.dart';
 import '../models/gym_branding.dart';
 import '../models/member_profile.dart';
+import '../models/news.dart';
 import '../models/occupancy.dart';
 import '../theme/forma_palette.dart';
 
@@ -42,7 +43,13 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   final SessionStore _store;
 
   /// FCM push; [PushService.init] runs at launch, registration follows sign-in.
-  late final PushService push = PushService(api);
+  late final PushService push = PushService(api)..onNewsChanged = refreshBadges;
+
+  /// Unread News, shown on the Account tab and its News row.
+  final newsUnread = ValueNotifier<int>(0);
+
+  /// Orders waiting for the member's card payment or transfer screenshot (My activity → Orders).
+  final ordersWaiting = ValueNotifier<int>(0);
 
   SessionStatus status = SessionStatus.restoring;
   GymBranding? gym;
@@ -107,6 +114,8 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     _observeLifecycle();
     notifyListeners();
     _registerPush();
+    push.sendPendingRead();
+    unawaited(refreshBadges());
     // Offline is fine: the saved copy stays, Home says so, and the app retries.
     await _refreshQuietly();
   }
@@ -156,6 +165,8 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     _observeLifecycle();
     notifyListeners();
     _registerPush();
+    push.sendPendingRead();
+    unawaited(refreshBadges());
 
     await _refreshQuietly();
   }
@@ -228,8 +239,9 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   /// Back in the foreground after a failed refresh: try again straight away.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) return;
-    if (status != SessionStatus.signedIn || !profileRefreshFailed) return;
+    if (state != AppLifecycleState.resumed || status != SessionStatus.signedIn) return;
+    unawaited(refreshBadges());
+    if (!profileRefreshFailed) return;
     _retryTimer?.cancel();
     _retryTimer = null;
     unawaited(_refreshQuietly());
@@ -253,6 +265,38 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
       rethrow;
     }
   }
+
+  /// Re-reads the News and Orders counts. Quiet: a server without News (404) or no network keeps the last counts.
+  Future<void> refreshBadges() async {
+    if (status != SessionStatus.signedIn) return;
+    final token = api.token;
+    try {
+      final data = await api.get('/member-portal/badges');
+      if (api.token != token) return; // Signed out or in again meanwhile.
+      newsUnread.value = (data['news'] as num?)?.toInt() ?? 0;
+      ordersWaiting.value = (data['orders'] as num?)?.toInt() ?? 0;
+    } catch (_) {}
+  }
+
+  void _adoptUnread(Map<String, dynamic> data) {
+    final unread = data['unread'];
+    if (unread is num) newsUnread.value = unread.toInt();
+  }
+
+  /// Newest first; [before] is the last page's `nextCursor`.
+  Future<NewsPage> news({String? before, bool unreadOnly = false}) => _guarded(() async {
+    final page = NewsPage.fromJson(
+      await api.get('/member-portal/news', query: {'before': ?before, if (unreadOnly) 'unread': 'true'}),
+    );
+    newsUnread.value = page.unread;
+    return page;
+  });
+
+  Future<void> readNews(String id) => _guarded(() async => _adoptUnread(await api.post('/member-portal/news/$id/read')));
+
+  /// [upTo]: the newest item on screen, so one that arrived meanwhile stays unread.
+  Future<void> readAllNews(String upTo) =>
+      _guarded(() async => _adoptUnread(await api.post('/member-portal/news/read-all', {'upTo': upTo})));
 
   Future<void> _adoptConfig(dynamic json) async {
     if (json is! Map<String, dynamic>) return;
@@ -354,6 +398,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<List<MyOrder>> myOrders() => _guarded(() async {
         final data = await api.get('/member-portal/orders');
+        unawaited(refreshBadges()); // The Orders count follows the list.
         return (data['orders'] as List? ?? const []).whereType<Map<String, dynamic>>().map(MyOrder.fromJson).toList();
       });
 
@@ -367,6 +412,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
           'paymentMode': paymentMode,
           'idempotencyKey': idempotencyKey,
         });
+        unawaited(refreshBadges());
         return MyOrder.fromJson(data['order'] as Map<String, dynamic>);
       });
 
@@ -379,6 +425,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   Future<MyOrder> uploadPaymentProof(String orderId, {required List<int> bytes, required String filename}) =>
       _guarded(() async {
         final data = await api.postFile('/member-portal/orders/$orderId/proof', field: 'proof', bytes: bytes, filename: filename);
+        unawaited(refreshBadges());
         return MyOrder.fromJson(data['order'] as Map<String, dynamic>);
       });
 
@@ -404,7 +451,10 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
         );
       });
 
-  Future<void> cancelOrder(String orderId) => _guarded(() => api.post('/member-portal/orders/$orderId/cancel'));
+  Future<void> cancelOrder(String orderId) => _guarded(() async {
+    await api.post('/member-portal/orders/$orderId/cancel');
+    unawaited(refreshBadges());
+  });
 
   Future<MyRequests> myRequests() => _guarded(() async => MyRequests.fromJson(await api.get('/member-portal/requests')));
 
@@ -483,6 +533,8 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     gym = null;
     profile = null;
     appConfig = AppConfig.fallback;
+    newsUnread.value = 0;
+    ordersWaiting.value = 0;
     mustChangePassword = false;
     signOutNotice = notice;
     status = SessionStatus.signedOut;

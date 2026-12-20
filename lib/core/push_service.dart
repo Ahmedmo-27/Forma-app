@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_app_installations/firebase_app_installations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'api_client.dart';
 
@@ -26,6 +28,9 @@ class PushService {
 
   /// The section the member opened from a notification; the home shell resets it to null.
   final ValueNotifier<String?> opened = ValueNotifier<String?>(null);
+
+  /// A push arrived or one was marked read: the session re-reads the News count.
+  VoidCallback? onNewsChanged;
 
   static const _channel = AndroidNotificationChannel(
     'forma_updates', // also named in AndroidManifest.xml
@@ -72,7 +77,7 @@ class PushService {
           requestSoundPermission: false,
         ),
       ),
-      onDidReceiveNotificationResponse: (r) => _open(r.payload),
+      onDidReceiveNotificationResponse: (r) => _openPayload(r.payload),
     );
     await _local
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
@@ -84,21 +89,22 @@ class PushService {
     FirebaseMessaging.onMessage.listen((m) {
       // A card tap asking "what are you checking in for?" opens the choice right away.
       if (m.data['section']?.toString() == cardChoiceSection) {
-        _open(cardChoiceSection);
+        open(cardChoiceSection);
         return;
       }
+      onNewsChanged?.call();
       _showForeground(m);
     });
-    FirebaseMessaging.onMessageOpenedApp.listen((m) => _open(m.data['section']?.toString()));
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => openData(m.data));
 
     _ready = true;
     debugPrint('Push: ready');
 
     // The app was launched by tapping a notification while it was closed.
     final initial = await messaging.getInitialMessage();
-    if (initial != null) _open(initial.data['section']?.toString());
+    if (initial != null) openData(initial.data);
     final launch = await _local.getNotificationAppLaunchDetails();
-    if (launch?.didNotificationLaunchApp == true) _open(launch!.notificationResponse?.payload);
+    if (launch?.didNotificationLaunchApp == true) _openPayload(launch!.notificationResponse?.payload);
   }
 
   /// After sign-in (or on launch when already signed in): ask permission once and
@@ -155,6 +161,80 @@ class PushService {
     _registeredFid = fid;
   }
 
+  static const _restId = 7101;
+
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Android, while a rest runs: a silent notification that counts down by itself and goes at zero.
+  /// Not kept in News. Needs push to have started (it shares the notification plugin).
+  Future<void> showRest({
+    required DateTime end,
+    required String channelName,
+    required String title,
+    required String body,
+  }) async {
+    if (!_ready || _ios) return;
+    try {
+      final left = end.difference(DateTime.now());
+      if (left <= Duration.zero) return;
+      await _local.show(
+        id: _restId,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'forma_rest',
+            channelName,
+            importance: Importance.low,
+            priority: Priority.low,
+            playSound: false,
+            enableVibration: false,
+            onlyAlertOnce: true,
+            silent: true,
+            showWhen: true,
+            when: end.millisecondsSinceEpoch,
+            usesChronometer: true,
+            chronometerCountDown: true,
+            timeoutAfter: left.inMilliseconds,
+            icon: '@drawable/ic_stat_forma',
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Rest notification failed: $e');
+    }
+  }
+
+  /// iPhone, when Today leaves the screen during a rest: "Rest is over" at [end], with sound.
+  Future<void> scheduleRestOver({required DateTime end, required String title, required String body}) async {
+    if (!_ready || !_ios || !end.isAfter(DateTime.now())) return;
+    try {
+      await _local.zonedSchedule(
+        id: _restId,
+        scheduledDate: tz.TZDateTime.from(end, tz.UTC),
+        title: title,
+        body: body,
+        androidScheduleMode: AndroidScheduleMode.inexact,
+        notificationDetails: const NotificationDetails(iOS: DarwinNotificationDetails()),
+      );
+    } catch (e) {
+      debugPrint('Rest notification failed: $e');
+    }
+  }
+
+  /// Back on screen: the rest bar takes over from the scheduled iPhone notification.
+  Future<void> cancelRestOver() async {
+    if (_ios) await cancelRest();
+  }
+
+  /// The rest was skipped, ended on screen, or the workout is done.
+  Future<void> cancelRest() async {
+    if (!_ready) return;
+    try {
+      await _local.cancel(id: _restId);
+    } catch (_) {}
+  }
+
   /// Android does not show notification messages while the app is open; show them here.
   void _showForeground(RemoteMessage message) {
     final n = message.notification;
@@ -163,7 +243,7 @@ class PushService {
       id: message.messageId?.hashCode ?? n.hashCode,
       title: n.title,
       body: n.body,
-      payload: message.data['section']?.toString(),
+      payload: jsonEncode({'section': message.data['section'], 'newsId': message.data['newsId']}),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _channel.id,
@@ -177,7 +257,37 @@ class PushService {
     );
   }
 
-  void _open(String? section) {
+  /// A local notification's payload: `{section, newsId}` as JSON, or a bare section from older builds.
+  void _openPayload(String? payload) {
+    if (payload == null || !payload.startsWith('{')) return open(payload);
+    try {
+      openData(jsonDecode(payload) as Map<String, dynamic>);
+    } catch (_) {}
+  }
+
+  /// A tapped push (also its local copy): mark its News item read, then open its section.
+  void openData(Map<String, dynamic> data) {
+    final newsId = data['newsId']?.toString();
+    if (newsId != null && newsId.isNotEmpty) {
+      _pendingRead = newsId;
+      // On a cold launch the session token may not be read yet; the session calls this again once it is.
+      sendPendingRead();
+    }
+    open(data['section']?.toString());
+  }
+
+  String? _pendingRead;
+
+  /// Marks the last tapped push read, once there is a session to send it with.
+  void sendPendingRead() {
+    final id = _pendingRead;
+    if (id == null || _api.token == null) return;
+    _pendingRead = null;
+    unawaited(_api.post('/member-portal/news/$id/read').then((_) => onNewsChanged?.call(), onError: (_) {}));
+  }
+
+  /// Sends the member to [section], as a notification tap does (News rows use it too).
+  void open(String? section) {
     if (section == null || section.isEmpty) return;
     // Re-set even when unchanged, so tapping two order pushes in a row both land.
     opened.value = null;

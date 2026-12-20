@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/forma_roles.dart';
+import 'app_image.dart';
 
 /// The gym's logo from /uploads, or its initials in a squared tile.
 /// [onBar] uses the navigation-bar colours, for logos on the dark ink band.
@@ -46,7 +47,7 @@ class GymLogo extends StatelessWidget {
           ? fallback
           : ClipRRect(
               borderRadius: radius,
-              child: Image.network(url!, width: size, height: size, fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback),
+              child: AppImage(url!, width: size, height: size, fit: BoxFit.contain, fallback: fallback),
             ),
     );
   }

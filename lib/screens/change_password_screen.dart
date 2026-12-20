@@ -57,7 +57,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       showActionSnack(context, context.l10n.passwordChanged);
       if (!widget.forced) Navigator.of(context).pop();
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = actionErrorText(context, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -77,7 +77,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             TextButton(onPressed: () => SessionScope.read(context).logout(), child: Text(l10n.signOut)),
         ],
       ),
-      body: Form(
+      body: PageWidth(child: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s24),
@@ -115,7 +115,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             ),
           ],
         ),
-      ),
+      )),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: r.surface,
@@ -125,12 +125,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           top: false,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s12),
-            child: FilledButton(
-              onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-              child: _saving
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.savePassword),
+            child: PressScale(
+              builder: (_, states) => FilledButton(
+                statesController: states,
+                onPressed: _saving ? null : _save,
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                child: BusySwap(busy: _saving, child: Text(l10n.savePassword)),
+              ),
             ),
           ),
         ),

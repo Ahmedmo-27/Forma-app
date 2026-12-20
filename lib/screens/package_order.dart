@@ -62,6 +62,7 @@ Future<bool> orderPackage(BuildContext context, CatalogPackage pkg, String mode,
       rethrow;
     }
     _unansweredKeys.remove(slot);
+    if (!card) AppHaptics.success(); // By card, nothing is settled until it is paid.
     onBusy?.call(false);
     if (!context.mounted) return true;
     if (instapay) {

@@ -119,7 +119,7 @@ class _InstapayPayScreenState extends State<InstapayPayScreen> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.payByInstapay)),
-        body: RefreshIndicator(
+        body: PageWidth(child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
             padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
@@ -139,7 +139,7 @@ class _InstapayPayScreenState extends State<InstapayPayScreen> {
               ],
             ],
           ),
-        ),
+        )),
         // The one main action stays on screen while the member reads the details.
         bottomNavigationBar: order.needsProof
             ? DecoratedBox(
@@ -182,7 +182,7 @@ class _StatusAlert extends StatelessWidget {
         (Tone.error, Icons.error_outline, l10n.proofRejected(order.rejectionReason!)),
       'pending_payment' => (
         Tone.warning,
-        Icons.schedule,
+        Icons.schedule_outlined,
         order.expiresAt != null ? l10n.proofDueBy(AppDates.dateTime(context, order.expiresAt!)) : l10n.instapaySteps,
       ),
       'awaiting_verification' => (Tone.info, Icons.hourglass_top, l10n.proofSent),
@@ -321,13 +321,7 @@ class _UploadTile extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(color: r.primary, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: busy
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: r.onPrimary),
-                        )
-                      : Icon(Icons.upload_rounded, color: r.onPrimary),
+                  child: BusySwap(busy: busy, color: r.onPrimary, child: Icon(Icons.upload_rounded, color: r.onPrimary)),
                 ),
                 const SizedBox(width: AppSpace.s16),
                 Expanded(

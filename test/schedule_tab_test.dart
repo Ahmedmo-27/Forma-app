@@ -5,6 +5,7 @@ import 'package:forma_member/l10n/l10n.dart';
 import 'package:forma_member/models/app_config.dart';
 import 'package:forma_member/models/catalog.dart';
 import 'package:forma_member/models/member_actions.dart';
+import 'package:forma_member/screens/home_shell.dart';
 import 'package:forma_member/screens/schedule_tab.dart';
 import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
@@ -60,7 +61,7 @@ class _Session extends SessionController {
   }
 }
 
-Widget _app(SessionController session, {String lang = 'en'}) => SessionScope(
+Widget _app(SessionController session, {String lang = 'en', ValueNotifier<DateTime?>? day}) => SessionScope(
       controller: session,
       child: MaterialApp(
         locale: Locale(lang),
@@ -72,7 +73,14 @@ Widget _app(SessionController session, {String lang = 'en'}) => SessionScope(
           GlobalCupertinoLocalizations.delegate,
         ],
         theme: TenantTheme.build(FormaPalette.forma),
-        home: const Scaffold(body: ScheduleTab()),
+        home: Scaffold(
+          body: ShellNavigator(
+            tabIds: const ['home', 'schedule'],
+            select: (_) {},
+            scheduleDay: day,
+            child: const ScheduleTab(),
+          ),
+        ),
       ),
     );
 
@@ -195,5 +203,52 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Could not load the class schedule. Pull to try again.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets("tapping a class opens its details; the row's own button still books in one tap", (t) async {
+    final session = _session([_slot('s1', 'Spinning', _at(1, 7)), _slot('s2', 'Yoga', _at(1, 9))]);
+    await t.pumpWidget(_app(session));
+    await t.pumpAndSettle();
+
+    await t.tap(find.widgetWithText(FilledButton, 'Book').first);
+    await t.pumpAndSettle();
+    expect(session.booked, ['s1']);
+    expect(find.byType(BottomSheet), findsNothing);
+
+    await t.tap(find.text('Yoga'));
+    await t.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(sheet, findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Salma')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Maadi')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('In your package')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.textContaining('hours before the class')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Add to calendar')), findsNothing);
+
+    await t.tap(find.descendant(of: sheet, matching: find.widgetWithText(FilledButton, 'Book')));
+    await t.pumpAndSettle();
+    expect(session.booked, ['s1', 's2']);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('a booked class offers Add to calendar in its details', (t) async {
+    final session = _session([_slot('s1', 'Spinning', _at(1, 7), booking: {'id': 'b1', 'status': 'confirmed'})]);
+    await t.pumpWidget(_app(session));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Spinning'));
+    await t.pumpAndSettle();
+    expect(find.text('Add to calendar'), findsOneWidget);
+  });
+
+  testWidgets("Home's next class opens Schedule on that day", (t) async {
+    final day = ValueNotifier<DateTime?>(null);
+    final session = _session([_slot('s1', 'Spinning', _at(1, 7)), _slot('s2', 'Yoga', _at(3, 9))]);
+    await t.pumpWidget(_app(session, day: day));
+    await t.pumpAndSettle();
+    expect(find.text('Yoga'), findsNothing);
+    day.value = DateTime(_at(3, 0).year, _at(3, 0).month, _at(3, 0).day);
+    await t.pumpAndSettle();
+    expect(find.text('Yoga'), findsOneWidget);
+    expect(find.text('Spinning'), findsNothing);
   });
 }

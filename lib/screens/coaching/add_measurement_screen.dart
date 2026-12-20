@@ -317,7 +317,7 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.coachingAddMeasurement)),
-      body: Form(
+      body: PageWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsetsDirectional.all(AppSpace.gutter),
@@ -375,13 +375,11 @@ class _AddMeasurementScreenState extends State<AddMeasurementScreen> {
             const SizedBox(height: AppSpace.s16),
             FilledButton(
               onPressed: _saving || _scanning ? null : _save,
-              child: _saving
-                  ? const SizedBox.square(dimension: AppSpace.s20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.coachingSave),
+              child: BusySwap(busy: _saving, child: Text(l10n.coachingSave)),
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

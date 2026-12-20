@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/occupancy.dart';
 import '../theme/app_tokens.dart';
+import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 
@@ -52,20 +53,31 @@ class GymBusynessCard extends StatelessWidget {
             ],
           ),
           if (level != null) ...[
-            const SizedBox(height: AppSpace.s4),
-            Text(l10n.capacityNow(percent), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            Text(
-              b.count != null ? l10n.busyNowWithCount(b.count!) : l10n.busyNowHint,
-              style: text.bodySmall?.copyWith(color: r.muted),
-            ),
             const SizedBox(height: AppSpace.s12),
-            _CapacityBar(level: level, percent: percent),
+            Row(
+              children: [
+                _CapacityRing(level: level, percent: percent),
+                const SizedBox(width: AppSpace.s16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.capacityNow(percent), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        b.count != null ? l10n.busyNowWithCount(b.count!) : l10n.busyNowHint,
+                        style: text.bodySmall?.copyWith(color: r.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ],
           if (peakLine != null) ...[
             const SizedBox(height: AppSpace.s12),
             Row(
               children: [
-                Icon(Icons.schedule, size: 16, color: b.isPeakNow ? Tone.warning.filled(r).$1 : r.muted),
+                Icon(Icons.schedule_outlined, size: 16, color: b.isPeakNow ? Tone.warning.filled(r).$1 : r.muted),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(child: Text(peakLine, style: text.bodyMedium)),
                 if (b.isPeakNow) StatusChip(label: l10n.peakNowChip, tone: Tone.warning),
@@ -104,9 +116,9 @@ class GymBusynessCard extends StatelessWidget {
   }
 }
 
-/// A bar filled to the capacity percent, in the level's tone.
-class _CapacityBar extends StatelessWidget {
-  const _CapacityBar({required this.level, required this.percent});
+/// A circle filled to the capacity percent, in the level's tone, with the percent inside.
+class _CapacityRing extends StatelessWidget {
+  const _CapacityRing({required this.level, required this.percent});
   final BusyLevel level;
   final int percent;
 
@@ -116,13 +128,30 @@ class _CapacityBar extends StatelessWidget {
     return Semantics(
       label: '${GymBusynessCard._levelLabel(context, level)}, ${context.l10n.capacityNow(percent)}',
       child: ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.xs),
-          child: LinearProgressIndicator(
-            value: percent.clamp(0, 100) / 100,
-            minHeight: 10,
-            color: GymBusynessCard.toneOf(level).filled(r).$1,
-            backgroundColor: r.surfaceSunken,
+        child: SizedBox.square(
+          dimension: 80,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CircularProgressIndicator(
+                value: percent.clamp(0, 100) / 100,
+                strokeWidth: 8,
+                strokeAlign: BorderSide.strokeAlignInside,
+                color: GymBusynessCard.toneOf(level).filled(r).$1,
+                backgroundColor: r.surfaceSunken,
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.all(AppSpace.s16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$percent%',
+                    textDirection: TextDirection.ltr,
+                    style: ScoreText.num.copyWith(color: r.ink),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../l10n/l10n.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
+import '../ui/page_width.dart';
 import '../widgets/action_feedback.dart';
 
 /// Opens the camera, reads the class QR shown by staff and checks the member in.
@@ -62,7 +63,7 @@ class _ClassScanScreenState extends State<_ClassScanScreen> {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.classScanTitle)),
-      body: Stack(
+      body: PageWidth(child: Stack(
         children: [
           MobileScanner(
             controller: _controller,
@@ -85,7 +86,7 @@ class _ClassScanScreenState extends State<_ClassScanScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

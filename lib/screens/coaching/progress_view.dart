@@ -37,7 +37,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(context.l10n.myProgress)),
-    body: ProgressView(api: _api!),
+    body: PageWidth(child: ProgressView(api: _api!)),
   );
 }
 
@@ -181,11 +181,14 @@ class _ProgressViewState extends State<ProgressView> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        // Build it all so tours can spotlight sections further down.
-        scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
-        children: children,
+      child: FadeIn(
+        key: ValueKey(m != null),
+        child: ListView(
+          // Build it all so tours can spotlight sections further down.
+          scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
+          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
+          children: children,
+        ),
       ),
     );
   }

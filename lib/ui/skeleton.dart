@@ -76,25 +76,28 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
   }
 }
 
-/// A stack of card-shaped skeletons for list screens.
+/// A stack of card-shaped skeletons for list screens. The list around it gives the side padding,
+/// so the cards sit where the real ones will.
 class SkeletonList extends StatelessWidget {
-  const SkeletonList({super.key, this.count = 3});
+  const SkeletonList({super.key}) : count = 3, height = 72, gap = AppSpace.gapSection, titled = true;
+
+  /// Cards only, without a heading over each.
+  const SkeletonList.cards({super.key, this.count = 3, required this.height, this.gap = AppSpace.s12}) : titled = false;
 
   final int count;
+  final double height;
+  final double gap;
+  final bool titled;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpace.gutter),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < count; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpace.gapSection),
-              const Skeleton.line(width: 140),
-              const SizedBox(height: AppSpace.s8),
-              const Skeleton.block(height: 72),
-            ],
-          ],
-        ),
-      );
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var i = 0; i < count; i++) ...[
+        if (i > 0) SizedBox(height: gap),
+        if (titled) ...[const Skeleton.line(width: 140), const SizedBox(height: AppSpace.s8)],
+        Skeleton.block(height: height),
+      ],
+    ],
+  );
 }

@@ -65,7 +65,9 @@ class _ExerciseDetailBodyState extends State<_ExerciseDetailBody> {
               onAction: () => setState(() => _future = widget.api.exerciseDetail(ex)),
             )
           else
-            ..._detail(context, d, lang),
+            FadeIn(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _detail(context, d, lang)),
+            ),
         ];
         return ListView(
           controller: widget.scroll,
@@ -96,11 +98,10 @@ class _ExerciseDetailBodyState extends State<_ExerciseDetailBody> {
                   padding: const EdgeInsetsDirectional.only(end: AppSpace.s8),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: Image.network(
+                    child: AppImage(
                       Env.resolveAssetUrl(url)!,
-                      fit: BoxFit.cover,
                       excludeFromSemantics: true,
-                      errorBuilder: (_, _, _) => Container(
+                      fallback: Container(
                         color: r.surfaceSunken,
                         child: Icon(Icons.fitness_center, color: r.muted),
                       ),

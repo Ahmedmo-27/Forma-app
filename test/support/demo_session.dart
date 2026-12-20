@@ -7,6 +7,7 @@ import 'package:forma_member/models/attendance.dart';
 import 'package:forma_member/models/catalog.dart';
 import 'package:forma_member/models/member_actions.dart';
 import 'package:forma_member/models/member_profile.dart';
+import 'package:forma_member/models/news.dart';
 import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
 import 'package:forma_member/theme/forma_palette.dart';
@@ -32,6 +33,13 @@ class DemoSession extends SessionController {
 
   @override
   Future<MemberProfile> refreshProfile() async => profile!;
+
+  /// Zero unread, so the shell and Account look as they did before News.
+  @override
+  Future<void> refreshBadges() async {}
+
+  @override
+  Future<NewsPage> news({String? before, bool unreadOnly = false}) async => const NewsPage(items: [], unread: 0);
 
   @override
   Future<CatalogPackagePage> catalogPackagePage({
@@ -226,3 +234,49 @@ Widget demoApp(
     home: home,
   ),
 );
+
+/// A member with News: two unread today (an order, a gym message) and one read from yesterday.
+class NewsDemoSession extends DemoSession {
+  NewsDemoSession({this.failReadAll = false, int unread = 2}) {
+    newsUnread.value = unread;
+  }
+
+  final bool failReadAll;
+  final reads = <String>[];
+  final readAlls = <String>[];
+  final listed = <bool>[];
+
+  static NewsItem item(String id, String section, String title, DateTime at, {bool read = false, String? arTitle}) =>
+      NewsItem(
+        id: id,
+        kind: section.isEmpty ? 'custom' : 'order_paid',
+        section: section,
+        enTitle: title,
+        enBody: '$title, with a longer line of text that the gym wrote about it.',
+        arTitle: arTitle,
+        arBody: arTitle == null ? null : '$arTitle، مع سطر أطول كتبه الجيم.',
+        read: read,
+        createdAt: at,
+      );
+
+  late final items = [
+    item('n3', 'orders', 'Payment received', DateTime(2026, 12, 8, 9, 30), arTitle: 'تم استلام الدفع'),
+    item('n2', '', 'Gym closed Friday', DateTime(2026, 12, 8, 8)),
+    item('n1', 'bookings', 'Class moved', DateTime(2026, 12, 7, 18), read: true),
+  ];
+
+  @override
+  Future<NewsPage> news({String? before, bool unreadOnly = false}) async {
+    listed.add(unreadOnly);
+    return NewsPage(items: [for (final i in items) if (!unreadOnly || !i.read) i], unread: newsUnread.value);
+  }
+
+  @override
+  Future<void> readNews(String id) async => reads.add(id);
+
+  @override
+  Future<void> readAllNews(String upTo) async {
+    readAlls.add(upTo);
+    if (failReadAll) throw Exception('offline');
+  }
+}

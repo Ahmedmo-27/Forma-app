@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
+import 'press_scale.dart';
 
 /// The default card: surface fill, hairline border, 12 corners, no shadow.
-/// Tappable when [onTap] is set.
+/// Tappable when [onTap] is set; then it shrinks slightly while held.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
@@ -18,7 +19,10 @@ class SurfaceCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      onTap == null ? _card(context, null) : PressScale(builder: (context, states) => _card(context, states));
+
+  Widget _card(BuildContext context, WidgetStatesController? states) {
     final r = FormaRoles.of(context);
     return Material(
       color: r.surface,
@@ -29,6 +33,7 @@ class SurfaceCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        statesController: states,
         child: Padding(padding: padding, child: child),
       ),
     );

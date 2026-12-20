@@ -298,6 +298,36 @@ final List<TourScenario> tourCatalog = [
         title: (l) => l.tourNotifyTitle,
         body: (l) => l.tourNotifyBody,
       ),
+      TourStep(target: 'accountNews', tab: 'account', title: (l) => l.newsTitle, body: (l) => l.tourNotifyNewsBody),
+    ],
+  ),
+  TourScenario(
+    id: 'news',
+    section: TourSection.gettingStarted,
+    title: (l) => l.newsTitle,
+    subtitle: (l) => l.tourNewsSub,
+    helpTab: 'news',
+    steps: [
+      TourStep(
+        target: 'accountNews',
+        tab: 'account',
+        blockAction: false,
+        title: (l) => l.newsTitle,
+        body: (l) => l.tourNewsOpenBody,
+      ),
+      TourStep(target: 'newsFilter', title: (l) => l.tourNewsFilterTitle, body: (l) => l.tourNewsFilterBody),
+      TourStep(
+        target: 'newsRow0',
+        alts: const ['newsEmpty'],
+        title: (l) => l.tourNewsRowTitle,
+        body: (l) => l.tourNewsRowBody,
+      ),
+      TourStep(
+        target: 'newsMarkAll',
+        optional: true,
+        title: (l) => l.newsMarkAllRead,
+        body: (l) => l.tourNewsMarkAllBody,
+      ),
     ],
   ),
   TourScenario(
@@ -342,14 +372,6 @@ final List<TourScenario> tourCatalog = [
         title: (l) => l.tourHomePackageTitle,
         body: (l) => l.tourHomePackageBody,
       ),
-      // Shown only when the gym turned busyness on, the member has a class booked, or has PT.
-      TourStep(
-        target: 'homeBusy',
-        tab: 'home',
-        optional: true,
-        title: (l) => l.gymBusynessTitle,
-        body: (l) => l.tourHomeBusyBody,
-      ),
       TourStep(
         target: 'homeNextClass',
         tab: 'home',
@@ -358,11 +380,26 @@ final List<TourScenario> tourCatalog = [
         body: (l) => l.tourHomeNextClassBody,
       ),
       TourStep(
+        target: 'homeBookClass',
+        tab: 'home',
+        optional: true,
+        title: (l) => l.homeBookClass,
+        body: (l) => l.tourHomeBookBody,
+      ),
+      TourStep(
         target: 'homePt',
         tab: 'home',
         optional: true,
         title: (l) => l.personalTraining,
         body: (l) => l.tourHomePtBody,
+      ),
+      // Shown only when the gym turned busyness on, the member has a class booked, or has PT.
+      TourStep(
+        target: 'homeBusy',
+        tab: 'home',
+        optional: true,
+        title: (l) => l.gymBusynessTitle,
+        body: (l) => l.tourHomeBusyBody,
       ),
     ],
   ),

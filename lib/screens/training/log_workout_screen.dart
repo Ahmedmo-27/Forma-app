@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -79,7 +80,7 @@ class _ExerciseDraft {
 
 /// Log a workout, or change one from the last 30 days.
 class LogWorkoutScreen extends StatefulWidget {
-  const LogWorkoutScreen({super.key, required this.api, required this.overview, this.workout});
+  const LogWorkoutScreen({super.key, required this.api, required this.overview, this.workout, this.draft});
 
   final CoachingApi api;
   final TrainingOverview overview;
@@ -87,20 +88,32 @@ class LogWorkoutScreen extends StatefulWidget {
   /// The workout being changed; a new one when null.
   final OwnWorkout? workout;
 
+  /// A new workout that was never saved, to go on with.
+  final OwnWorkout? draft;
+
   @override
   State<LogWorkoutScreen> createState() => _LogWorkoutScreenState();
 }
 
 class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
-  late final _id = widget.workout?.id ?? _newId();
-  late final _title = TextEditingController(text: widget.workout?.title ?? '');
-  late String _date = widget.workout?.date ?? DateKey.of(DateTime.now());
+  static const _draftDelay = Duration(milliseconds: 500);
+
+  /// What the screen opens with. A draft keeps its id, so a workout the server already got is not saved twice.
+  late final _start = widget.workout ?? widget.draft;
+  late final _id = _start?.id ?? _newId();
+  late final _title = TextEditingController(text: _start?.title ?? '');
+  late String _date = _start?.date ?? DateKey.of(DateTime.now());
   late final _exercises = [
-    for (final e in widget.workout?.exercises ?? const <LoggedExercise>[]) _ExerciseDraft(e.exercise, e.sets),
+    for (final e in _start?.exercises ?? const <LoggedExercise>[]) _ExerciseDraft(e.exercise, e.sets),
   ];
-  bool _changed = false;
+  late bool _changed = widget.draft != null;
   bool _showErrors = false;
   bool _busy = false;
+  Timer? _draftTimer;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Exercises and sets closing on screen: already removed as far as the member and Save know.
+  final _leaving = <Object>{};
 
   static String _newId() {
     final random = Random.secure();
@@ -108,7 +121,49 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: _saveWaitingDraft);
+  }
+
+  /// Keeps what is typed on the phone. Only for a new workout: a saved one is still there if a change is lost.
+  void _saveDraft() {
+    final draft = _current;
+    final empty = draft.exercises.isEmpty && draft.title.isEmpty;
+    widget.api.store.writeDraft(empty ? null : draft).ignore();
+  }
+
+  void _saveWaitingDraft() {
+    if (!(_draftTimer?.isActive ?? false)) return;
+    _draftTimer!.cancel();
+    _saveDraft();
+  }
+
+  Future<void> _clearDraft() async {
+    _draftTimer?.cancel();
+    if (widget.workout == null) await widget.api.store.writeDraft(null);
+  }
+
+  /// The workout as typed, without rows closing on screen.
+  OwnWorkout get _current {
+    bool kept(Object row) => !_leaving.contains(row);
+    return OwnWorkout(
+      id: _id,
+      date: _date,
+      title: _title.text.trim(),
+      notes: widget.workout?.notes ?? '',
+      feedback: widget.workout?.feedback,
+      exercises: [
+        for (final e in _exercises.where(kept))
+          LoggedExercise(exercise: e.exercise, sets: [for (final s in e.sets.where(kept)) s.value]),
+      ],
+    );
+  }
+
+  @override
   void dispose() {
+    _saveWaitingDraft(); // A tapped notification closes this screen without asking.
+    _lifecycle.dispose();
     _title.dispose();
     for (final e in _exercises) {
       e.dispose();
@@ -116,10 +171,34 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     super.dispose();
   }
 
-  void _edit(VoidCallback change) => setState(() {
-    change();
-    _changed = true;
-  });
+  void _edit(VoidCallback change) {
+    setState(() {
+      change();
+      _changed = true;
+    });
+    if (widget.workout != null) return;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(_draftDelay, _saveDraft);
+  }
+
+  Future<void> _remove(Object row, Future<void> Function() close) async {
+    if (!_leaving.add(row)) return;
+    _edit(() {});
+    await close();
+    if (mounted) _drop(row);
+  }
+
+  void _drop(Object row) {
+    if (!_leaving.remove(row)) return;
+    _edit(() {
+      _exercises.remove(row);
+      for (final e in _exercises) {
+        e.sets.remove(row);
+      }
+    });
+    // Its text fields are still on screen until this frame ends.
+    WidgetsBinding.instance.addPostFrameCallback((_) => row is _SetDraft ? row.dispose() : (row as _ExerciseDraft).dispose());
+  }
 
   /// The sets of the last time they did this exercise, so most numbers are already right.
   List<TrainingSet> _lastSets(String exerciseId) {
@@ -159,6 +238,7 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
 
   Future<void> _save() async {
     final l10n = context.l10n;
+    _leaving.toList().forEach(_drop);
     final complete = _exercises.every((e) => e.sets.every((s) => s.value.isFilled(e.exercise.trackingType)));
     if (_exercises.isEmpty || !complete) {
       setState(() => _showErrors = true);
@@ -167,18 +247,8 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     }
     setState(() => _busy = true);
     try {
-      final outcome = await widget.api.saveOwnWorkout(
-        OwnWorkout(
-          id: _id,
-          date: _date,
-          title: _title.text.trim(),
-          notes: widget.workout?.notes ?? '',
-          feedback: widget.workout?.feedback,
-          exercises: [
-            for (final e in _exercises) LoggedExercise(exercise: e.exercise, sets: [for (final s in e.sets) s.value]),
-          ],
-        ),
-      );
+      final outcome = await widget.api.saveOwnWorkout(_current);
+      if (outcome != SaveOutcome.rejected) await _clearDraft();
       if (!mounted) return;
       if (outcome == SaveOutcome.rejected) {
         // Keep what they typed on the screen.
@@ -220,13 +290,14 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
       body: l10n.trainingLeaveBody,
       confirmLabel: l10n.trainingLeave,
     );
-    if (ok && mounted) Navigator.of(context).pop();
+    if (!ok) return;
+    await _clearDraft();
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final r = FormaRoles.of(context);
     final last = widget.overview.workouts.firstOrNull;
     return PopScope(
       canPop: !_changed,
@@ -241,7 +312,7 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
               IconButton(tooltip: l10n.coachingDelete, onPressed: _busy ? null : _delete, icon: const Icon(Icons.delete_outline)),
           ],
         ),
-        body: ListView(
+        body: PageWidth(child: ListView(
           padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
           children: [
             // Said before every save, so nobody is surprised later by what a coach can read.
@@ -273,20 +344,21 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
               ],
             ),
             const SizedBox(height: AppSpace.s12),
-            for (final (i, e) in _exercises.indexed) ...[
-              _ExerciseCard(
+            for (final e in _exercises)
+              ClosingRow(
                 key: ObjectKey(e),
-                draft: e,
-                showErrors: _showErrors,
-                onEdit: _edit,
-                onRemove: () => _edit(() {
-                  final removed = _exercises.removeAt(i);
-                  // Its text fields are still on screen until this frame ends.
-                  WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
-                }),
+                builder: (context, close) => Padding(
+                  padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s12),
+                  child: _ExerciseCard(
+                    draft: e,
+                    showErrors: _showErrors,
+                    onEdit: _edit,
+                    leaving: _leaving,
+                    onRemove: () => _remove(e, close),
+                    onRemoveSet: _remove,
+                  ),
+                ),
               ),
-              const SizedBox(height: AppSpace.s12),
-            ],
             if (_exercises.isEmpty && widget.workout == null && last != null) ...[
               OutlinedButton.icon(
                 onPressed: () => _edit(() => _exercises.addAll([for (final e in last.exercises) _ExerciseDraft(e.exercise, e.sets)])),
@@ -298,15 +370,16 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
             if (_exercises.length < _maxExercises)
               OutlinedButton.icon(onPressed: _addExercise, icon: const Icon(Icons.add), label: Text(l10n.trainingAddExercise)),
           ],
-        ),
+        )),
         bottomNavigationBar: SafeArea(
           minimum: const EdgeInsetsDirectional.all(AppSpace.gutter).resolve(Directionality.of(context)),
-          child: FilledButton(
-            onPressed: _busy ? null : _save,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSpace.targetMin)),
-            child: _busy
-                ? SizedBox.square(dimension: AppSpace.s20, child: CircularProgressIndicator(strokeWidth: 2, color: r.onPrimary))
-                : Text(l10n.coachingSave),
+          child: PressScale(
+            builder: (_, states) => FilledButton(
+              statesController: states,
+              onPressed: _busy ? null : _save,
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSpace.targetMin)),
+              child: BusySwap(busy: _busy, child: Text(l10n.coachingSave)),
+            ),
           ),
         ),
       ),
@@ -315,11 +388,20 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
 }
 
 class _ExerciseCard extends StatelessWidget {
-  const _ExerciseCard({super.key, required this.draft, required this.onEdit, required this.onRemove, required this.showErrors});
+  const _ExerciseCard({
+    required this.draft,
+    required this.onEdit,
+    required this.leaving,
+    required this.onRemove,
+    required this.onRemoveSet,
+    required this.showErrors,
+  });
 
   final _ExerciseDraft draft;
   final void Function(VoidCallback change) onEdit;
+  final Set<Object> leaving;
   final VoidCallback onRemove;
+  final void Function(Object set, Future<void> Function() close) onRemoveSet;
   final bool showErrors;
 
   @override
@@ -334,6 +416,7 @@ class _ExerciseCard extends StatelessWidget {
       TrackingType.reps => (l10n.coachingReps, null),
       TrackingType.repsWeight => (l10n.coachingReps, l10n.coachingKg),
     };
+    final kept = draft.sets.where((s) => !leaving.contains(s)).toList();
     return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,55 +439,52 @@ class _ExerciseCard extends StatelessWidget {
             ],
           ),
           for (final (i, s) in draft.sets.indexed)
-            Padding(
+            ClosingRow(
               key: ObjectKey(s),
-              padding: const EdgeInsetsDirectional.only(top: AppSpace.s12),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: AppSpace.s32,
-                    child: Text(
-                      '${i + 1}',
-                      semanticsLabel: l10n.coachingSetLabel(i + 1),
-                      style: text.bodyMedium?.copyWith(color: r.muted),
-                    ),
-                  ),
-                  for (final (controller, label) in [(s.a, labelA), if (labelB != null) (s.b, labelB)]) ...[
-                    Expanded(
-                      child: TextField(
-                        controller: controller,
-                        textAlign: TextAlign.center,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        decoration: InputDecoration(
-                          labelText: label,
-                          isDense: true,
-                          errorText: showErrors && controller == s.a && !s.value.isFilled(type) ? l10n.trainingFillIn : null,
-                        ),
-                        onChanged: (_) => onEdit(() {}),
+              builder: (context, close) => Padding(
+                padding: const EdgeInsetsDirectional.only(top: AppSpace.s12),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: AppSpace.s32,
+                      child: Text(
+                        '${i + 1}',
+                        semanticsLabel: l10n.coachingSetLabel(i + 1),
+                        style: text.bodyMedium?.copyWith(color: r.muted),
                       ),
                     ),
-                    const SizedBox(width: AppSpace.s8),
+                    for (final (controller, label) in [(s.a, labelA), if (labelB != null) (s.b, labelB)]) ...[
+                      Expanded(
+                        child: TextField(
+                          controller: controller,
+                          textAlign: TextAlign.center,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          decoration: InputDecoration(
+                            labelText: label,
+                            isDense: true,
+                            errorText: showErrors && controller == s.a && !s.value.isFilled(type) ? l10n.trainingFillIn : null,
+                          ),
+                          onChanged: (_) => onEdit(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.s8),
+                    ],
+                    IconButton(
+                      tooltip: l10n.trainingRemoveSet(i + 1),
+                      onPressed: kept.length == 1 ? null : () => onRemoveSet(s, close),
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
                   ],
-                  IconButton(
-                    tooltip: l10n.trainingRemoveSet(i + 1),
-                    onPressed: draft.sets.length == 1
-                        ? null
-                        : () => onEdit(() {
-                            final removed = draft.sets.removeAt(i);
-                            WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
-                          }),
-                    icon: const Icon(Icons.remove_circle_outline),
-                  ),
-                ],
+                ),
               ),
             ),
           if (draft.sets.length < _maxSets)
             TextButton.icon(
-              onPressed: () => onEdit(() => draft.sets.add(_SetDraft(type, draft.sets.last.value))),
+              onPressed: () => onEdit(() => draft.sets.add(_SetDraft(type, kept.last.value))),
               icon: const Icon(Icons.add),
               label: Text(l10n.trainingAddSet),
             ),

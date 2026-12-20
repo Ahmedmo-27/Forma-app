@@ -14,8 +14,14 @@ import 'forma_roles.dart';
 /// any gym palette. Before sign-in the app uses [FormaPalette.forma]; after
 /// sign-in it rebuilds with the gym's palette and MaterialApp animates the switch.
 class TenantTheme {
-  static ThemeData build(FormaPalette p, {Brightness brightness = Brightness.light}) =>
-      fromRoles(FormaRoles.derive(seed: p.seed, background: p.background, brightness: brightness));
+  /// One theme per set of colours. The app asks for its theme on every session change, and a
+  /// rebuilt copy never equals the last one, so MaterialApp would animate the whole app each time.
+  static final _built = <(Color, Color, Brightness), ThemeData>{};
+
+  static ThemeData build(FormaPalette p, {Brightness brightness = Brightness.light}) => _built.putIfAbsent(
+    (p.seed, p.background, brightness),
+    () => fromRoles(FormaRoles.derive(seed: p.seed, background: p.background, brightness: brightness)),
+  );
 
   static ThemeData fromRoles(FormaRoles r) {
     final scheme = ColorScheme(

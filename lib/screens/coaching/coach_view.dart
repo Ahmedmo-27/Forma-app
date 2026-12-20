@@ -162,11 +162,14 @@ class _CoachViewState extends State<CoachView> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        // Build it all so tours can spotlight sections further down.
-        scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
-        children: children,
+      child: FadeIn(
+        key: ValueKey(d != null),
+        child: ListView(
+          // Build it all so tours can spotlight sections further down.
+          scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
+          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s32),
+          children: children,
+        ),
       ),
     );
   }

@@ -153,13 +153,13 @@ class _CardPayScreenState extends State<CardPayScreen> {
                 )
               : null,
         ),
-        body: switch (_stage) {
+        body: PageWidth(child: switch (_stage) {
           _Stage.paying when _checkout != null =>
             (widget.checkoutViewBuilder ?? _defaultView)(context, _checkout!, _onReturn),
           _Stage.checking => _Checking(text: l10n.cardChecking),
           _Stage.done => _Result(order: _order, onTryAgain: _start, onDone: _close, busy: _starting),
           _ => _Summary(order: _order, busy: _starting, onPay: _start),
-        },
+        }),
       ),
     );
   }
@@ -228,13 +228,14 @@ class _Summary extends StatelessWidget {
         if (order.needsCardPayment)
           _BottomAction(
             note: l10n.cardSecureNote,
-            child: FilledButton.icon(
-              onPressed: busy ? null : onPay,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-              icon: busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.lock_outline),
-              label: Text(amount != null ? l10n.payAmountByCard(amount) : l10n.payByCard),
+            child: PressScale(
+              builder: (_, states) => FilledButton.icon(
+                statesController: states,
+                onPressed: busy ? null : onPay,
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                icon: BusySwap(busy: busy, child: const Icon(Icons.lock_outline)),
+                label: Text(amount != null ? l10n.payAmountByCard(amount) : l10n.payByCard),
+              ),
             ),
           ),
       ],

@@ -52,6 +52,11 @@ dependencies:
   file_picker: ^13.6.1
   mobile_scanner: ^7.5.1
   video_compress: ^3.1.4
+  sentry_flutter: ^10.9.0
+  screen_brightness: ^2.1.12
+  wakelock_plus: ^1.8.2
+  add_2_calendar: ^3.1.1
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +78,8 @@ flutter_launcher_icons:
   image_path: assets/branding/app_icon.png
   adaptive_icon_background: "#192A46"
   adaptive_icon_foreground: assets/branding/app_icon_foreground.png
+  # The foreground PNG already has its own margin, so skip the tool's extra 16%.
+  adaptive_icon_foreground_inset: 0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -90,6 +97,7 @@ flutter:
 
   assets:
     - assets/branding/forma_logo_stacked.png
+    - assets/branding/app_icon_foreground.png
 
   # Scoreboard design system type (SIL OFL, licences in assets/fonts/OFL-*.txt).
   # Cairo: every UI text, Arabic + Latin. Cairo ships no static 500/800, so

@@ -52,7 +52,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(),
-      body: ListView(
+      body: PageWidth(child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s8, AppSpace.gutter, AppSpace.s24),
         children: [
           Text(l10n.packageOverline.toUpperCase(), style: text.labelSmall),
@@ -110,7 +110,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
             ],
           ],
         ],
-      ),
+      )),
       bottomNavigationBar: canBuy && mode != null
           ? _Cta(key: TourKeys.of('detailBuy'), pkg: pkg, mode: mode, busy: _busy, showHint: modes.length == 1, onPressed: () => _buy(mode))
           : null,
@@ -161,13 +161,14 @@ class _Cta extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FilledButton.icon(
-                onPressed: busy ? null : onPressed,
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                icon: busy
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Icon(icon),
-                label: Text(label),
+              PressScale(
+                builder: (_, states) => FilledButton.icon(
+                  statesController: states,
+                  onPressed: busy ? null : onPressed,
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  icon: BusySwap(busy: busy, child: Icon(icon)),
+                  label: Text(label),
+                ),
               ),
               if (showHint) ...[
                 const SizedBox(height: AppSpace.s8),

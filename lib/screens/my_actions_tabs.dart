@@ -60,12 +60,12 @@ class _LoaderState<T> extends State<_Loader<T>> with ReloadOnShow {
                 onAction: reload,
               )
             else
-              const SkeletonList(),
+              const Padding(padding: EdgeInsetsDirectional.all(AppSpace.gutter), child: SkeletonList()),
           ],
         ),
       );
     }
-    return RefreshIndicator(onRefresh: reload, child: widget.builder(context, data, reload));
+    return RefreshIndicator(onRefresh: reload, child: FadeIn(child: widget.builder(context, data, reload)));
   }
 }
 
@@ -100,7 +100,17 @@ class MyBookingsView extends StatelessWidget {
             if (data.upcoming.isNotEmpty) ...[
               SectionHeader(l10n.upcomingLabel),
               for (final (i, b) in data.upcoming.indexed)
-                _spaced(_BookingCard(key: i == 0 ? TourKeys.of('bookingsFirst') : null, booking: b, onChanged: reload)),
+                ClosingRow(
+                  key: ValueKey('upcoming-${b.id}'),
+                  builder: (context, close) => _spaced(
+                    _BookingCard(
+                      key: i == 0 ? TourKeys.of('bookingsFirst') : null,
+                      booking: b,
+                      onChanged: reload,
+                      onCancelled: close,
+                    ),
+                  ),
+                ),
             ],
             if (data.past.isNotEmpty) ...[
               SectionHeader(l10n.pastLabel),
@@ -115,9 +125,12 @@ class MyBookingsView extends StatelessWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({super.key, required this.booking, required this.onChanged});
+  const _BookingCard({super.key, required this.booking, required this.onChanged, this.onCancelled});
   final MyBooking booking;
   final Future<void> Function() onChanged;
+
+  /// Closes the card before the list reloads without it.
+  final Future<void> Function()? onCancelled;
 
   Future<void> _cancel(BuildContext context) async {
     final l10n = context.l10n;
@@ -133,6 +146,7 @@ class _BookingCard extends StatelessWidget {
     try {
       await session.cancelBooking(booking.id);
       if (context.mounted) showActionSnack(context, l10n.bookingCancelled);
+      await onCancelled?.call();
     } catch (e) {
       if (context.mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     }
@@ -627,7 +641,7 @@ class _FreezeFormState extends State<_FreezeForm> {
       const SizedBox(height: 16),
       ListTile(
         contentPadding: EdgeInsetsDirectional.zero,
-        leading: const Icon(Icons.event),
+        leading: const Icon(Icons.event_outlined),
         title: Text(l10n.freezeStartLabel),
         subtitle: Text(AppDates.date(context, _start)),
         onTap: _pickDate,

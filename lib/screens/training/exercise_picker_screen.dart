@@ -93,7 +93,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final recent = _query.isEmpty ? widget.recent.take(8).toList() : const <LibraryExercise>[];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.trainingAddExercise)),
-      body: ListView(
+      body: PageWidth(child: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s32),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
@@ -121,7 +121,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           else if (_more)
             OutlinedButton(onPressed: () => _search(page: _page + 1), child: Text(l10n.trainingShowMore)),
         ],
-      ),
+      )),
     );
   }
 }

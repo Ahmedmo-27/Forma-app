@@ -9,6 +9,8 @@ import '../state/session_scope.dart';
 String actionErrorText(BuildContext context, Object error) {
   final l10n = context.l10n;
   if (error is! ApiException) return l10n.loadFailed;
+  // No answer or a timeout: the client's own message is English only.
+  if (error.statusCode == 0) return l10n.errNoConnection;
   final config = SessionScope.read(context).appConfig;
   return switch (error.code) {
     'SLOT_FULL' => l10n.errSlotFull,

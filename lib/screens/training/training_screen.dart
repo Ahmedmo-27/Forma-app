@@ -69,7 +69,31 @@ class _TrainingHomeState extends State<TrainingHome> {
     if (mounted) _load();
   }
 
-  Future<void> _log([OwnWorkout? workout]) => _open(LogWorkoutScreen(api: _api!, overview: _data!, workout: workout));
+  Future<void> _log([OwnWorkout? workout]) async {
+    var draft = workout == null ? await _api!.store.readDraft() : null;
+    if (!mounted) return;
+    if (draft != null) {
+      final l10n = context.l10n;
+      final goOn = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l10n.trainingDraftTitle),
+          content: Text(l10n.trainingDraftBody),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.trainingDraftDiscard)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.trainingDraftContinue)),
+          ],
+        ),
+      );
+      if (goOn == null) return; // Closed without choosing: the draft stays.
+      if (!goOn) {
+        draft = null;
+        await _api!.store.writeDraft(null);
+      }
+      if (!mounted) return;
+    }
+    await _open(LogWorkoutScreen(api: _api!, overview: _data!, workout: workout, draft: draft));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,11 +206,14 @@ class _TrainingHomeState extends State<TrainingHome> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView(
-        // Short page; build it all so tours can spotlight rows further down on small phones.
-        scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s32),
-        children: children,
+      child: FadeIn(
+        key: ValueKey(data != null),
+        child: ListView(
+          // Short page; build it all so tours can spotlight rows further down on small phones.
+          scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
+          padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s16, AppSpace.gutter, AppSpace.s32),
+          children: children,
+        ),
       ),
     );
   }
@@ -204,7 +231,7 @@ class TrainingScreen extends StatelessWidget {
       title: Text(context.l10n.trainingTab),
       actions: const [HelpButton(tab: 'training')],
     ),
-    body: TrainingHome(api: api, tourPrefix: 'trainingScreen'),
+    body: PageWidth(child: TrainingHome(api: api, tourPrefix: 'trainingScreen')),
   );
 }
 

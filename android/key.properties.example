@@ -1,0 +1,7 @@
+# Copy to key.properties (git-ignored) and fill in. Keep the .jks and these passwords backed up:
+# a lost upload key needs a Play support reset.
+# storeFile is relative to android/app/.
+storeFile=upload-keystore.jks
+storePassword=
+keyAlias=upload
+keyPassword=

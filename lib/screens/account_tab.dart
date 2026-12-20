@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 
 import '../core/upload_limits.dart';
 import '../help/help_page.dart';
 import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
+import '../state/session_controller.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
@@ -16,9 +18,15 @@ import '../widgets/privacy_link.dart';
 import 'change_password_screen.dart';
 import 'coaching/progress_view.dart';
 import 'delete_account_screen.dart';
-import 'instapay_pay_screen.dart' show imageExtension;
+import 'home_shell.dart' show badgeCount;
+import 'news_screen.dart';
+import 'photo_screens.dart';
 
 /// Member details, InBody (coaching gyms), language, change password, sign out.
+/// Opens News (Account row, News tour).
+void openNews(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewsScreen()));
+
 class AccountTab extends StatelessWidget {
   const AccountTab({super.key});
 
@@ -64,6 +72,34 @@ class AccountTab extends StatelessWidget {
           username: username,
           photoUrl: m?.photoUrl,
           onTap: () => _editPhoto(context),
+        ),
+        const SizedBox(height: AppSpace.gapSection),
+        ListGroup(
+          children: [
+            ValueListenableBuilder<int>(
+              valueListenable: session.newsUnread,
+              builder: (context, n, _) => ListRow(
+                key: TourKeys.of('accountNews'),
+                icon: Icons.notifications_none,
+                title: l10n.newsTitle,
+                trailing: n == 0
+                    ? null
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Semantics(
+                            label: l10n.newsUnreadCount(n),
+                            excludeSemantics: true,
+                            child: Badge(label: Text(badgeCount(n))),
+                          ),
+                          const SizedBox(width: AppSpace.s4),
+                          Icon(Icons.chevron_right, color: r.muted, textDirection: Directionality.of(context)),
+                        ],
+                      ),
+                onTap: () => openNews(context),
+              ),
+            ),
+          ],
         ),
         if (!guest &&
             (session.appConfig.modules.coaching ||
@@ -217,18 +253,33 @@ class AccountTab extends StatelessWidget {
     if (picked != null) await session.setLocale(picked.$1);
   }
 
-  /// Take, choose or remove the member's own picture. Only they see it; the gym's check-in photo is separate.
+  /// View, crop or rotate, take, choose or remove the member's own picture. Only they see it; the gym's check-in photo is separate.
   Future<void> _editPhoto(BuildContext context) async {
     final session = SessionScope.read(context);
     final l10n = context.l10n;
     final hasPhoto = session.profile?.member.photoUrl != null;
     final picked = await showModalBottomSheet<String>(
       context: context,
+      // Five rows: taller than the default sheet on small phones.
+      isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (ctx) => _ChoiceSheet(
         title: l10n.profilePhotoTitle,
         subtitle: '${l10n.profilePhotoHint}\n${l10n.uploadHintPhoto}',
         children: [
+          if (hasPhoto) ...[
+            ListRow(
+              icon: Icons.visibility_outlined,
+              title: l10n.profilePhotoView,
+              onTap: () => Navigator.pop(ctx, 'view'),
+            ),
+            ListRow(
+              icon: Icons.crop_rotate,
+              title: l10n.profilePhotoEdit,
+              onTap: () => Navigator.pop(ctx, 'edit'),
+            ),
+          ],
           ListRow(
             icon: Icons.photo_camera_outlined,
             title: l10n.profilePhotoCamera,
@@ -257,36 +308,51 @@ class AccountTab extends StatelessWidget {
         if (context.mounted) showActionSnack(context, l10n.profilePhotoRemoved);
         return;
       }
-      XFile? file;
-      try {
-        // Small on the phone: the server keeps pictures under 2 MB.
-        file = await ImagePicker().pickImage(
-          source: picked == 'camera' ? ImageSource.camera : ImageSource.gallery,
-          maxWidth: 1024,
-          maxHeight: 1024,
-          imageQuality: 85,
-        );
-      } on PlatformException {
-        if (context.mounted) showActionSnack(context, l10n.errImageUnreadable, error: true);
+      if (picked == 'view') {
+        // Links last a day; the open screen picks up the new one. Offline it keeps what it has.
+        session.refreshProfile().ignore();
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PhotoViewScreen()));
         return;
       }
-      if (file == null) return;
-      if (overUploadLimit(await file.length())) {
-        if (context.mounted) showActionSnack(context, l10n.uploadTooBig(uploadMaxMb), error: true);
-        return;
+      Future<Uint8List> Function() load;
+      if (picked == 'edit') {
+        load = () => _savedPhoto(session);
+      } else {
+        XFile? file;
+        try {
+          // Larger than what is saved, so a zoomed-in crop stays sharp.
+          file = await ImagePicker().pickImage(
+            source: picked == 'camera' ? ImageSource.camera : ImageSource.gallery,
+            maxWidth: 2048,
+            maxHeight: 2048,
+            imageQuality: 85,
+          );
+        } on PlatformException {
+          if (context.mounted) showActionSnack(context, l10n.errImageUnreadable, error: true);
+          return;
+        }
+        if (file == null) return;
+        if (overUploadLimit(await file.length())) {
+          if (context.mounted) showActionSnack(context, l10n.uploadTooBig(uploadMaxMb), error: true);
+          return;
+        }
+        load = file.readAsBytes;
       }
-      final bytes = await file.readAsBytes();
-      // The server checks the extension against the content; name it by what it is.
-      final ext = imageExtension(bytes);
-      if (ext == null) {
-        if (context.mounted) showActionSnack(context, l10n.errImageUnreadable, error: true);
-        return;
-      }
-      await session.uploadPhoto(bytes: bytes, filename: 'me.$ext');
-      if (context.mounted) showActionSnack(context, l10n.profilePhotoSaved);
+      if (!context.mounted) return;
+      final saved = await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => PhotoEditScreen(load: load)));
+      if (saved == true && context.mounted) showActionSnack(context, l10n.profilePhotoSaved);
     } catch (e) {
       if (context.mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     }
+  }
+
+  /// The picture saved now. Links last a day, so the profile is refreshed for a new one first.
+  static Future<Uint8List> _savedPhoto(SessionController session) async {
+    await session.refreshProfile();
+    // Plain http: the storage link is signed and must not get the member's session headers.
+    final res = await http.get(Uri.parse(session.profile!.member.photoUrl!)).timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) throw http.ClientException('Picture answered ${res.statusCode}');
+    return res.bodyBytes;
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
@@ -358,13 +424,7 @@ class _ProfileHeader extends StatelessWidget {
                     ? tile
                     : ClipRRect(
                         borderRadius: radius,
-                        child: Image.network(
-                          photoUrl!,
-                          width: 64,
-                          height: 64,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => tile,
-                        ),
+                        child: AppImage(photoUrl!, width: 64, height: 64, fallback: tile),
                       ),
                 PositionedDirectional(
                   end: -4,
@@ -412,7 +472,7 @@ class _ChoiceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s16),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -675,6 +675,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadFailed => 'Could not load this. Pull to try again.';
 
   @override
+  String get errNoConnection =>
+      'Could not reach the server. Check your connection and try again.';
+
+  @override
   String get bookingAttended => 'Attended';
 
   @override
@@ -2142,6 +2146,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeRenew => 'Renew package';
+
+  @override
+  String get trainingDraftTitle => 'Continue your workout?';
+
+  @override
+  String get trainingDraftBody =>
+      'You started logging one and didn\'t save it.';
+
+  @override
+  String get trainingDraftDiscard => 'Start over';
+
+  @override
+  String get trainingDraftContinue => 'Continue';
+
+  @override
   String get trainingCopyLast => 'Copy my last workout';
 
   @override
@@ -2310,6 +2330,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePhotoGallery => 'Choose photo';
+
+  @override
+  String get profilePhotoView => 'View picture';
+
+  @override
+  String get profilePhotoEdit => 'Crop or rotate';
+
+  @override
+  String get profilePhotoRotate => 'Rotate';
+
+  @override
+  String get profilePhotoEditHint => 'Drag to move. Pinch to zoom.';
+
+  @override
+  String get profilePhotoLoadFailed =>
+      'Could not load your picture. Try again.';
 
   @override
   String get profilePhotoRemove => 'Remove picture';
@@ -2587,7 +2623,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHelpButtonBody =>
-      'Tap ? to see the tutorials for the screen you are on. All of them are in Account > Help & tutorials. You can search them there.';
+      'Tap ? to see the tutorials for the screen you are on. On the first tab it shows all of them, with search. They are also in Account > Help & tutorials.';
 
   @override
   String get tourPhotoTitle => 'Your profile picture';
@@ -2597,7 +2633,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourPhotoBody =>
-      'Tap your picture to take a photo, pick one from your phone, or remove it. Only you see it. The photo the gym uses at check-in is separate.';
+      'Tap your picture to take a photo or pick one from your phone. Once you have one, you can also use \"View picture\", \"Crop or rotate\" or \"Remove picture\". Only you see it. The photo the gym uses at check-in is separate.';
 
   @override
   String get tourLangTitle => 'Language and appearance';
@@ -2648,7 +2684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomePackageBody =>
-      'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. Pull down to refresh.';
+      'Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. When it is about to end, a button to renew shows here. Pull down to refresh.';
 
   @override
   String get tourHomeBusyBody =>
@@ -3089,7 +3125,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourLogTipsBody =>
-      'Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later.';
+      'Start from a copy of your last workout, or search the exercise library. An exercise you did before starts with its last numbers. No signal? The workout waits on your phone and goes up later. If the app closes before you save, you can continue where you stopped.';
 
   @override
   String get tourTrainProgTitle => 'Your training so far';
@@ -3167,4 +3203,120 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourCancelScheduleBody =>
       'You can also cancel from the class in Schedule.';
+
+  @override
+  String get newsTitle => 'News';
+
+  @override
+  String get newsAll => 'All';
+
+  @override
+  String get newsUnread => 'Unread';
+
+  @override
+  String get newsUnreadLabel => 'Unread';
+
+  @override
+  String get newsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get newsEmpty =>
+      'No news yet. Everything the gym sends you will be kept here.';
+
+  @override
+  String get newsAllCaughtUp => 'All caught up. You have read everything.';
+
+  @override
+  String get newsLoadFailed => 'Couldn\'t load your news.';
+
+  @override
+  String get newsToday => 'Today';
+
+  @override
+  String get newsYesterday => 'Yesterday';
+
+  @override
+  String newsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread news items',
+      one: '1 unread news item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ordersWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders waiting for you',
+      one: '1 order waiting for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tourNewsSub => 'Every notification, kept in one place';
+
+  @override
+  String get tourNewsOpenBody =>
+      'Everything the gym sends you is kept here, even a notification you missed or turned off. The number shows what you haven\'t read.';
+
+  @override
+  String get tourNewsFilterTitle => 'All or unread';
+
+  @override
+  String get tourNewsFilterBody =>
+      'Show everything, or only what you haven\'t read yet.';
+
+  @override
+  String get tourNewsRowTitle => 'One news item';
+
+  @override
+  String get tourNewsRowBody =>
+      'Unread items are bold and have a dot. Tap one to read it and open the right screen.';
+
+  @override
+  String get tourNewsMarkAllBody =>
+      'Mark everything on screen as read in one tap.';
+
+  @override
+  String get tourNotifyNewsBody =>
+      'Missed one? Every notification is also kept in News, here in Account.';
+
+  @override
+  String get homeBookClass => 'Book a class';
+
+  @override
+  String get homeBookClassHint => 'No class booked yet. See what\'s on.';
+
+  @override
+  String get tourHomeBookBody =>
+      'No class booked yet? This opens Schedule, where you can book one.';
+
+  @override
+  String get classDetailsHint => 'Show class details';
+
+  @override
+  String get addToCalendar => 'Add to calendar';
+
+  @override
+  String get calendarFailed => 'Couldn\'t open your calendar.';
+
+  @override
+  String get restChannelName => 'Rest timer';
+
+  @override
+  String get restNotifTitle => 'Resting';
+
+  @override
+  String get restNotifBody => 'Your next set starts when this reaches zero.';
+
+  @override
+  String get restOverTitle => 'Rest is over';
+
+  @override
+  String get restOverBody => 'Time for your next set.';
 }

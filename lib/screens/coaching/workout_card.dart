@@ -117,14 +117,7 @@ class ExerciseThumb extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: resolved == null
           ? fallback
-          : Image.network(
-              resolved,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => fallback,
-            ),
+          : AppImage(resolved, width: size, height: size, excludeFromSemantics: true, fallback: fallback),
     );
   }
 }
@@ -181,6 +174,7 @@ class _SetRowState extends State<SetRow> {
             onChanged: widget.readOnly
                 ? null
                 : (v) {
+                    AppHaptics.tick();
                     setState(() => e.done = v ?? false);
                     widget.onChanged(e.done);
                   },

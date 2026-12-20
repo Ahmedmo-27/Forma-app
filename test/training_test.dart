@@ -16,6 +16,7 @@ import 'package:forma_member/screens/home_shell.dart';
 import 'package:forma_member/screens/training/log_workout_screen.dart';
 import 'package:forma_member/screens/training/pt_preview_screen.dart';
 import 'package:forma_member/screens/training/training_screen.dart';
+import 'package:forma_member/ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'coaching_test.dart' show FakeTransport, measurementsJson;
@@ -209,6 +210,35 @@ void main() {
     expect(find.byType(LogWorkoutScreen), findsNothing);
   });
 
+  testWidgets('a removed set closes first, but is never saved and never the last one', (t) async {
+    final tr = transport();
+    await t.pumpWidget(demoApp(session(), TrainingScreen(api: api(tr))));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Log a workout'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Copy my last workout'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Add set'));
+    await t.pumpAndSettle();
+    await t.enterText(find.widgetWithText(TextField, 'Reps').last, '5');
+    final height = t.getSize(find.byType(ClosingRow).first).height;
+
+    await t.tap(find.byIcon(Icons.remove_circle_outline).first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 80));
+    expect(t.getSize(find.byType(ClosingRow).first).height, inExclusiveRange(height / 2, height));
+    // The one left cannot be removed while the other is still closing.
+    final remove = find.ancestor(of: find.byIcon(Icons.remove_circle_outline).last, matching: find.byType(IconButton));
+    expect(t.widget<IconButton>(remove).onPressed, isNull);
+
+    await t.tap(find.text('Save')); // Before it has closed.
+    await t.pumpAndSettle();
+    final body = tr.of('PUT').single.$3!;
+    expect((body['exercises'] as List).single['sets'], [
+      {'reps': 5, 'weightKg': 60.0},
+    ]);
+  });
+
   testWidgets('typed sets are not lost by a stray back', (t) async {
     await t.pumpWidget(demoApp(session(), TrainingScreen(api: api(transport()))));
     await t.pumpAndSettle();
@@ -220,6 +250,88 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.text('Leave without saving?'), findsOneWidget);
+  });
+
+  Future<void> openDraft(WidgetTester t, CoachingApi a) async {
+    await t.pumpWidget(demoApp(session(), TrainingScreen(key: UniqueKey(), api: a)));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Log a workout'));
+    await t.pumpAndSettle();
+  }
+
+  /// Types a workout, then the app is gone without Save.
+  Future<String> closedWhileTyping(WidgetTester t, CoachingApi a) async {
+    await openDraft(t, a);
+    await t.tap(find.text('Copy my last workout'));
+    await t.pumpAndSettle();
+    await t.enterText(find.widgetWithText(TextField, 'Reps'), '11');
+    await t.pumpWidget(const SizedBox()); // Before the delay is over.
+    await t.pump();
+    return (await a.store.readDraft())!.id;
+  }
+
+  testWidgets('a workout the app closed on can be continued, and saving clears it', (t) async {
+    final tr = transport();
+    final a = api(tr);
+    final id = await closedWhileTyping(t, a);
+    expect(await CoachingStore('m2').readDraft(), isNull); // Another member on this phone.
+
+    await openDraft(t, a);
+    expect(find.text('Continue your workout?'), findsOneWidget);
+    await t.tapAt(const Offset(5, 5)); // Closing the question keeps it.
+    await t.pumpAndSettle();
+    expect(find.byType(LogWorkoutScreen), findsNothing);
+    await t.tap(find.text('Log a workout'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Continue'));
+    await t.pumpAndSettle();
+    expect(find.text('11'), findsOneWidget);
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(tr.of('PUT').single.$2, '$base/workouts/$id');
+    expect(await a.store.readDraft(), isNull);
+  });
+
+  testWidgets('a draft goes away with Start over and with Leave', (t) async {
+    final a = api(transport());
+    await closedWhileTyping(t, a);
+    await openDraft(t, a);
+    await t.tap(find.text('Start over'));
+    await t.pumpAndSettle();
+    expect(find.text('11'), findsNothing);
+    expect(await a.store.readDraft(), isNull);
+
+    await t.tap(find.text('Copy my last workout'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(await a.store.readDraft(), isNotNull);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Leave'));
+    await t.pumpAndSettle();
+    expect(find.byType(LogWorkoutScreen), findsNothing);
+    expect(await a.store.readDraft(), isNull);
+  });
+
+  testWidgets('a refused workout stays typed and kept; changing a saved one keeps no draft', (t) async {
+    final a = api(transport()..failPutWith = ApiException(400, 'no', code: 'LOG_DATE_TOO_OLD'));
+    await openDraft(t, a);
+    await t.tap(find.text('Copy my last workout'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Save'));
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    expect(find.byType(LogWorkoutScreen), findsOneWidget);
+    expect(await a.store.readDraft(), isNotNull);
+
+    await t.pumpWidget(const SizedBox()); // Takes the first screen off.
+    await a.store.writeDraft(null);
+    final overview = TrainingOverview.fromJson(overviewJson());
+    await t.pumpWidget(demoApp(session(), LogWorkoutScreen(key: UniqueKey(), api: a, overview: overview, workout: workout('abcdef01'))));
+    await t.pumpAndSettle();
+    await t.enterText(find.widgetWithText(TextField, 'Reps'), '12');
+    await t.pump(const Duration(seconds: 1));
+    expect(await a.store.readDraft(), isNull);
   });
 
   testWidgets('asking about PT says the coach will see earlier logs, then shows the request', (t) async {

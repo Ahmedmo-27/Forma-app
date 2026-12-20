@@ -8,7 +8,7 @@ import '../help/tour_controller.dart';
 import '../models/app_config.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
-import '../ui/gym_logo.dart';
+import '../ui/ui.dart';
 import '../widgets/card_choice_sheet.dart';
 import 'account_tab.dart';
 import 'attendance_tab.dart';
@@ -158,6 +158,23 @@ List<String> activitySectionsFor(AppConfig config) {
   ];
 }
 
+/// Whether a notification or News item for [section] opens something for this person at this gym.
+bool canOpenSection(AppConfig config, String section) {
+  final m = config.modules;
+  switch (section) {
+    case PushService.cardChoiceSection:
+      return !config.isGuest;
+    case 'coaching' || 'coach':
+      return m.coaching && !config.isGuest;
+    case 'training':
+      return m.training && !config.isGuest;
+    case 'home':
+      return true;
+  }
+  final ids = [for (final t in shellTabsFor(config)) t.id];
+  return ids.contains(section) || (ids.contains('activity') && activitySectionsFor(config).contains(section));
+}
+
 /// The member's packages, check-ins, bookings, orders and requests under one tab.
 class ActivityTab extends StatelessWidget {
   const ActivityTab({super.key});
@@ -200,7 +217,10 @@ class ActivityTab extends StatelessWidget {
           TabBar(
             isScrollable: sections.length > 3,
             tabAlignment: sections.length > 3 ? TabAlignment.start : null,
-            tabs: [for (final id in sections) Tab(text: label(id))],
+            tabs: [
+              for (final id in sections)
+                id == 'orders' ? Tab(child: _OrdersTabLabel(label(id))) : Tab(text: label(id)),
+            ],
           ),
           Expanded(child: TabBarView(children: [for (final id in sections) view(id)])),
         ],
@@ -208,6 +228,34 @@ class ActivityTab extends StatelessWidget {
     );
   }
 }
+
+/// "Orders" with the number of orders waiting for the member's payment or screenshot.
+class _OrdersTabLabel extends StatelessWidget {
+  const _OrdersTabLabel(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: SessionScope.of(context).ordersWaiting,
+    builder: (context, n, _) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+        if (n > 0) ...[
+          const SizedBox(width: AppSpace.s8),
+          Semantics(
+            label: context.l10n.ordersWaitingCount(n),
+            excludeSemantics: true,
+            child: Badge(label: Text(badgeCount(n))),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// "9+" above nine, as badges show it.
+String badgeCount(int n) => n > 9 ? '9+' : '$n';
 
 /// Signed-in shell: app bar with the gym's logo and name, the dark ink bottom bar, tabs from the app config.
 class HomeShell extends StatefulWidget {
@@ -224,6 +272,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   bool _tourOfferChecked = false;
   final _navActions = <String, VoidCallback>{};
   final _activityFocus = ValueNotifier<String?>(null);
+  final _scheduleDay = ValueNotifier<DateTime?>(null);
   PushService? _push;
 
   @override
@@ -233,7 +282,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       ..attach(SessionScope.of(context))
       ..selectTab = _selectForTour
       ..currentTab = _currentTabId
-      ..bind('accountProgress', _tourOpenProgress);
+      ..bind('accountProgress', _tourOpenProgress)
+      ..bind('accountNews', _tourOpenNews);
     final push = SessionScope.of(context).push;
     if (identical(push, _push)) return;
     _push?.opened.removeListener(_onPushOpened);
@@ -280,6 +330,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   // Tour action: the My progress row of Account.
   void _tourOpenProgress() =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressScreen()));
+
+  // Tour action: the News row of Account.
+  void _tourOpenNews() => openNews(context);
 
   /// Show a My activity inner tab, even if it was picked before and the member
   /// swiped away since (a ValueNotifier ignores the same value twice).
@@ -336,7 +389,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _push?.opened.removeListener(_onPushOpened);
     _activityFocus.dispose();
-    final tours = TourController.instance..unbind('accountProgress', _tourOpenProgress);
+    _scheduleDay.dispose();
+    final tours = TourController.instance
+      ..unbind('accountProgress', _tourOpenProgress)
+      ..unbind('accountNews', _tourOpenNews);
     for (final MapEntry(:key, :value) in _navActions.entries) {
       tours.unbind('nav_$key', value);
     }
@@ -355,17 +411,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (section == null || !mounted) return;
     _push!.opened.value = null;
     final config = SessionScope.of(context).appConfig;
+    if (!canOpenSection(config, section)) return;
     final ids = [for (final t in shellTabsFor(config)) t.id];
     // A card tap with more than one option: ask what it was for.
     if (section == PushService.cardChoiceSection) {
-      if (config.isGuest) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
       _promptCardChoice();
       return;
     }
     // A coaching plan was published or updated: open it fresh on the plan tab.
     if (section == 'coaching') {
-      if (!config.modules.coaching || config.isGuest) return;
       Navigator.of(context)
         ..popUntil((route) => route.isFirst)
         ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen(initialTab: 1)));
@@ -373,7 +428,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
     // The coach left a note on a plan workout: open My coach.
     if (section == 'coach') {
-      if (!config.modules.coaching || config.isGuest) return;
       Navigator.of(context)
         ..popUntil((route) => route.isFirst)
         ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen(initialTab: 2)));
@@ -381,7 +435,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
     // An answer to "I'm interested in PT".
     if (section == 'training') {
-      if (!config.modules.training || config.isGuest) return;
       Navigator.of(context)
         ..popUntil((route) => route.isFirst)
         ..push(
@@ -444,36 +497,65 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               child: GymLogo(name: gymName, url: gym?.logoUrl, size: 32),
             ),
             const SizedBox(width: AppSpace.s12),
-            Flexible(child: Text(index == 0 ? gymName : tabs[index].label(l10n), overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: FadeOnChange(
+                value: tabs[index].id,
+                child: Text(index == 0 ? gymName : tabs[index].label(l10n), overflow: TextOverflow.ellipsis),
+              ),
+            ),
           ],
         ),
         // The only keyed HelpButton: pushed screens add their own, without a key.
         actions: [HelpButton(key: TourKeys.of('shellHelp'), tab: tabs[index].id)],
       ),
-      body: ShellNavigator(
+      body: PageWidth(child: ShellNavigator(
         tabIds: [for (final t in tabs) t.id],
         activityFocus: _activityFocus,
+        scheduleDay: _scheduleDay,
         select: (id) => setState(() => _current = id),
-        child: IndexedStack(
-          index: index,
-          children: [for (final tab in tabs) KeyedSubtree(key: ValueKey(tab.id), child: tab.builder(context))],
+        child: FadeOnChange(
+          value: tabs[index].id,
+          child: IndexedStack(
+            index: index,
+            children: [for (final tab in tabs) KeyedSubtree(key: ValueKey(tab.id), child: tab.builder(context))],
+          ),
         ),
-      ),
+      )),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
-        onDestinationSelected: (i) => setState(() => _current = tabs[i].id),
+        onDestinationSelected: (i) {
+          if (i != index) AppHaptics.tick();
+          setState(() => _current = tabs[i].id);
+        },
         destinations: [
           for (final tab in tabs)
             NavigationDestination(
               key: TourKeys.of('nav_${tab.id}'),
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.selectedIcon),
+              icon: tab.id == 'account' ? _NewsBadge(Icon(tab.icon)) : Icon(tab.icon),
+              selectedIcon: tab.id == 'account' ? _NewsBadge(Icon(tab.selectedIcon)) : Icon(tab.selectedIcon),
               label: tab.label(l10n),
             ),
         ],
       ),
     );
   }
+}
+
+/// The Account icon with the unread News count, so a member on another tab sees something is new.
+class _NewsBadge extends StatelessWidget {
+  const _NewsBadge(this.icon);
+  final Widget icon;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: SessionScope.of(context).newsUnread,
+    builder: (context, n, _) => n == 0
+        ? icon
+        : Semantics(
+            label: context.l10n.newsUnreadCount(n),
+            child: Badge(label: Text(badgeCount(n)), child: icon),
+          ),
+  );
 }
 
 /// Lets a tab send the member to another tab (e.g. guest Welcome → Shop).
@@ -483,8 +565,21 @@ class ShellNavigator extends InheritedWidget {
     required this.tabIds,
     required this.select,
     this.activityFocus,
+    this.scheduleDay,
     required super.child,
   });
+
+  /// The day Schedule should show next (Home's next class); Schedule listens and ignores null.
+  final ValueNotifier<DateTime?>? scheduleDay;
+
+  /// Opens Schedule on [day].
+  void showScheduleDay(DateTime day) {
+    if (!has('schedule')) return;
+    // Null first, so the same day picked twice still lands after the member moved away.
+    scheduleDay?.value = null;
+    scheduleDay?.value = DateTime(day.year, day.month, day.day);
+    select('schedule');
+  }
 
   /// The My activity inner tab to show, set when a notification is tapped.
   final ValueListenable<String?>? activityFocus;

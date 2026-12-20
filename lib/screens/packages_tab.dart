@@ -20,18 +20,23 @@ class PackagesTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: () => session.refreshProfile().then((_) {}, onError: (_) {}),
       child: subs == null
-          ? ListView(children: const [SkeletonList()])
+          ? ListView(
+              padding: const EdgeInsetsDirectional.all(AppSpace.gutter),
+              children: const [SkeletonList.cards(height: 160)],
+            )
           : subs.isEmpty
           ? ListView(
               children: [
                 EmptyState(key: TourKeys.of('packagesEmpty'), icon: Icons.card_membership_outlined, message: context.l10n.noPackages),
               ],
             )
-          : ListView.separated(
+          : FadeIn(
+              child: ListView.separated(
               padding: const EdgeInsetsDirectional.all(AppSpace.gutter),
               itemCount: subs.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpace.s12),
               itemBuilder: (context, i) => _PackageCard(key: i == 0 ? TourKeys.of('packagesFirst') : null, sub: subs[i]),
+              ),
             ),
     );
   }

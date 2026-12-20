@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:add_2_calendar/add_2_calendar.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
@@ -15,6 +16,7 @@ import '../ui/ui.dart';
 import '../widgets/catalog_widgets.dart';
 import '../widgets/reload_on_show.dart';
 import 'card_pay_screen.dart';
+import 'home_shell.dart' show ShellNavigator;
 
 /// Upcoming classes for the next days: a day strip, then that day's classes. With the
 /// booking module on, each class has a Book (or Cancel booking) button; the
@@ -31,28 +33,165 @@ class ScheduleTab extends StatefulWidget {
 class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
   Schedule? _schedule;
   String? _branchId;
+
+  /// The branch [_schedule] is for; differs from [_branchId] while another one loads.
+  String? _loadedBranchId;
   bool _failed = false;
   String? _busySlotId;
   DateTime? _day;
 
+  /// Where the picked day's classes come in from: 1 the end side (a later day), -1 the start side.
+  int _dayFrom = 0;
+
+  ValueNotifier<DateTime?>? _askedDay;
+
   @override
   Future<void> reload() => _load();
 
-  Future<void> _load() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final asked = ShellNavigator.maybeOf(context)?.scheduleDay;
+    if (identical(asked, _askedDay)) return;
+    _askedDay?.removeListener(_showAskedDay);
+    _askedDay = asked?..addListener(_showAskedDay);
+    _showAskedDay();
+  }
+
+  @override
+  void dispose() {
+    _askedDay?.removeListener(_showAskedDay);
+    super.dispose();
+  }
+
+  /// Home's next class: open on its day.
+  void _showAskedDay() {
+    final day = _askedDay?.value;
+    if (day == null || day == _day || !mounted) return;
+    setState(() {
+      _dayFrom = 0;
+      _day = day;
+    });
+  }
+
+  /// Time, length, coach, branch, seats, price and the cancellation rule, with the row's own action.
+  void _showDetails(ScheduleSlot slot) {
+    final l10n = context.l10n;
+    final config = SessionScope.read(context).appConfig;
+    void run(VoidCallback? action) {
+      Navigator.pop(context);
+      action?.call();
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final r = FormaRoles.of(ctx);
+        final text = Theme.of(ctx).textTheme;
+        final minutes = slot.endAt.difference(slot.startAt).inMinutes;
+        final booked = slot.isBooked || slot.mine;
+        Widget line(IconData icon, String value) => Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 20, color: r.muted),
+              const SizedBox(width: AppSpace.s12),
+              Expanded(child: Text(value, style: text.bodyMedium)),
+            ],
+          ),
+        );
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(slot.name, style: text.titleLarge),
+                const SizedBox(height: AppSpace.s12),
+                line(
+                  Icons.schedule_outlined,
+                  [AppDates.dateTime(ctx, slot.startAt), if (minutes > 0) l10n.minutesShort(minutes)].join(' · '),
+                ),
+                if (slot.coaches.isNotEmpty) line(Icons.sports_outlined, AppDates.list(ctx, slot.coaches)),
+                if (slot.branch.name.isNotEmpty) line(Icons.location_on_outlined, slot.branch.name),
+                if (!booked)
+                  line(Icons.event_seat_outlined, slot.isFull ? l10n.classFull : l10n.seatsLeft(slot.seatsLeft)),
+                if (slot.bookable == 'package')
+                  line(Icons.card_membership_outlined, l10n.inYourPackage)
+                else if (slot.dropInPrice != null)
+                  line(Icons.payments_outlined, l10n.dropInPrice(formatAmount(slot.dropInPrice!))),
+                // Same rule as the row: a paid booking cannot be cancelled in the app.
+                if (config.modules.booking && !slot.isPaidBooking)
+                  line(Icons.info_outline, l10n.cancelUntil(config.cancelCutoffHours)),
+                const SizedBox(height: AppSpace.s8),
+                if (config.modules.booking)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: ClassSlotAction(
+                      slot: slot,
+                      onBook: () => run(() => _book(slot)),
+                      onCancel: () => run(() => _cancel(slot)),
+                      onJoinWaitlist: () => run(() => _joinWaitlist(slot)),
+                      onLeaveWaitlist: () => run(() => _leaveWaitlist(slot)),
+                    ),
+                  ),
+                if (booked) ...[
+                  const SizedBox(height: AppSpace.s8),
+                  OutlinedButton.icon(
+                    onPressed: () => _addToCalendar(slot),
+                    icon: const Icon(Icons.event_available_outlined),
+                    label: Text(l10n.addToCalendar),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSpace.targetMin)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _addToCalendar(ScheduleSlot slot) async {
+    final failed = context.l10n.calendarFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    var ok = false;
     try {
-      final schedule = await SessionScope.read(context).catalogSchedule(branchId: _branchId);
-      if (!mounted) return;
+      ok = await Add2Calendar.addEvent2Cal(
+        Event(
+          title: slot.name,
+          location: slot.branch.name.isEmpty ? SessionScope.read(context).gym?.name : slot.branch.name,
+          startDate: slot.startAt,
+          endDate: slot.endAt,
+        ),
+      );
+    } catch (_) {}
+    if (!ok) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  Future<void> _load() async {
+    final branchId = _branchId;
+    try {
+      final schedule = await SessionScope.read(context).catalogSchedule(branchId: branchId);
+      if (!mounted || branchId != _branchId) return; // Another branch was picked meanwhile.
       setState(() {
         _schedule = schedule;
+        _loadedBranchId = branchId;
         _failed = false;
       });
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted && branchId == _branchId) setState(() => _failed = true);
     }
   }
 
   void _pickBranch(String? id) {
-    setState(() => _branchId = id);
+    setState(() {
+      _branchId = id;
+      _failed = false;
+    });
     _load();
   }
 
@@ -78,12 +217,14 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
     ].join('\n\n');
     final held = slot.hasHeldSpot;
     // In the member's package: one tap books it. Only a class they pay for asks first.
-    final ok = !dropIn || await confirmAction(
-      context,
-      title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
-      body: body,
-      confirmLabel: card ? l10n.continueToPayment : l10n.confirmBooking,
-    );
+    final ok =
+        !dropIn ||
+        await confirmAction(
+          context,
+          title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
+          body: body,
+          confirmLabel: card ? l10n.continueToPayment : l10n.confirmBooking,
+        );
     if (!ok || !mounted) return;
     setState(() => _busySlotId = slot.id);
     try {
@@ -96,12 +237,14 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
         await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => CardPayScreen(order: order)));
         return;
       }
+      AppHaptics.success();
       if (mounted) showActionSnack(context, held ? l10n.spotClaimed : l10n.bookingDone);
     } catch (e) {
       if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     } finally {
-      if (mounted) setState(() => _busySlotId = null);
+      // The spinner stays until the new state is here, so the old button does not flash back.
       await _load();
+      if (mounted) setState(() => _busySlotId = null);
     }
   }
 
@@ -123,8 +266,9 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
     } catch (e) {
       if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     } finally {
-      if (mounted) setState(() => _busySlotId = null);
+      // The spinner stays until the new state is here, so the old button does not flash back.
       await _load();
+      if (mounted) setState(() => _busySlotId = null);
     }
   }
 
@@ -145,8 +289,9 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
     } catch (e) {
       if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     } finally {
-      if (mounted) setState(() => _busySlotId = null);
+      // The spinner stays until the new state is here, so the old button does not flash back.
       await _load();
+      if (mounted) setState(() => _busySlotId = null);
     }
   }
 
@@ -171,8 +316,9 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
     } catch (e) {
       if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
     } finally {
-      if (mounted) setState(() => _busySlotId = null);
+      // The spinner stays until the new state is here, so the old button does not flash back.
       await _load();
+      if (mounted) setState(() => _busySlotId = null);
     }
   }
 
@@ -188,6 +334,7 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
     final l10n = context.l10n;
     final schedule = _schedule;
     final canBook = SessionScope.of(context).appConfig.modules.booking;
+    final otherBranch = _branchId != _loadedBranchId;
 
     // Group by the phone's calendar day; slots arrive sorted by start time.
     final byDay = <DateTime, List<ScheduleSlot>>{};
@@ -237,66 +384,126 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
             ),
             const SizedBox(height: AppSpace.s12),
           ],
-          if (_failed && schedule == null)
+          if (_failed && (schedule == null || otherBranch))
             EmptyState(
               icon: Icons.cloud_off_outlined,
               message: l10n.scheduleLoadFailed,
               actionLabel: l10n.tryAgain,
-              onAction: _load,
+              onAction: () => _pickBranch(_branchId),
             )
           else if (schedule == null)
-            const SkeletonList()
-          else if (byDay.isEmpty)
-            EmptyState(
-              key: TourKeys.of('scheduleEmpty'),
-              icon: Icons.calendar_month_outlined,
-              message: l10n.noClassesNextDays(schedule.days),
-            )
-          else ...[
-            _DayStrip(
-              key: TourKeys.of('scheduleDays'),
-              days: days,
-              selected: selected,
-              hasClasses: byDay.containsKey,
-              onSelected: (d) => setState(() => _day = d),
-            ),
-            SectionHeader(AppDates.day(context, selected)),
-            if (slots.isEmpty)
-              EmptyState(key: TourKeys.of('scheduleDayEmpty'), icon: Icons.event_busy_outlined, message: l10n.noClassesThisDay)
-            else
-              for (final slot in slots)
-                Padding(
-                  // Tour targets: the day's first class, first full class and first drop-in.
-                  key: slot == slots.first ? TourKeys.of('scheduleSlot0') : null,
-                  padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
-                  child: KeyedSubtree(
-                    key: slot == firstFull ? TourKeys.of('scheduleFull0') : null,
-                    child: KeyedSubtree(
-                      key: slot == firstDropIn ? TourKeys.of('scheduleDropIn0') : null,
-                      child: ClassSlotRow(
-                        slot: slot,
-                        busy: _busySlotId == slot.id,
-                        onBook: () => _book(slot),
-                        onCancel: () => _cancel(slot),
-                        onJoinWaitlist: () => _joinWaitlist(slot),
-                        onLeaveWaitlist: () => _leaveWaitlist(slot),
-                        // The hold ran out: the server has moved the seat on.
-                        onHoldExpired: _load,
+            const _ScheduleSkeleton()
+          else
+            FadeIn(
+              child: StaleContent(
+                stale: otherBranch,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (byDay.isEmpty)
+                      EmptyState(
+                        key: TourKeys.of('scheduleEmpty'),
+                        icon: Icons.calendar_month_outlined,
+                        message: l10n.noClassesNextDays(schedule.days),
+                      )
+                    else ...[
+                      _DayStrip(
+                        key: TourKeys.of('scheduleDays'),
+                        days: days,
+                        selected: selected,
+                        hasClasses: byDay.containsKey,
+                        onSelected: (d) {
+                          if (d == selected) return;
+                          AppHaptics.tick();
+                          setState(() {
+                            _dayFrom = d.compareTo(selected).sign;
+                            _day = d;
+                          });
+                        },
                       ),
-                    ),
-                  ),
+                      // The old day leaves at once: both days use the same tour keys.
+                      FadeIn(
+                        key: ValueKey(selected),
+                        play: _dayFrom != 0,
+                        from: Offset(
+                          AppSpace.s24 * (Directionality.of(context) == TextDirection.rtl ? -_dayFrom : _dayFrom),
+                          0,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SectionHeader(AppDates.day(context, selected)),
+                            if (slots.isEmpty)
+                              EmptyState(
+                                key: TourKeys.of('scheduleDayEmpty'),
+                                icon: Icons.event_busy_outlined,
+                                message: l10n.noClassesThisDay,
+                              )
+                            else
+                              for (final slot in slots)
+                                Padding(
+                                  // Tour targets: the day's first class, first full class and first drop-in.
+                                  key: slot == slots.first ? TourKeys.of('scheduleSlot0') : null,
+                                  padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
+                                  child: KeyedSubtree(
+                                    key: slot == firstFull ? TourKeys.of('scheduleFull0') : null,
+                                    child: KeyedSubtree(
+                                      key: slot == firstDropIn ? TourKeys.of('scheduleDropIn0') : null,
+                                      child: ClassSlotRow(
+                                        slot: slot,
+                                        busy: _busySlotId == slot.id,
+                                        onTap: () => _showDetails(slot),
+                                        onBook: () => _book(slot),
+                                        onCancel: () => _cancel(slot),
+                                        onJoinWaitlist: () => _joinWaitlist(slot),
+                                        onLeaveWaitlist: () => _leaveWaitlist(slot),
+                                        // The hold ran out: the server has moved the seat on.
+                                        onHoldExpired: _load,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-          ],
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
+/// Stands in for the day strip and its classes.
+class _ScheduleSkeleton extends StatelessWidget {
+  const _ScheduleSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Skeleton.block(height: 72),
+      SizedBox(height: AppSpace.gapSection),
+      Skeleton.line(width: 140),
+      SizedBox(height: AppSpace.s12),
+      SkeletonList.cards(count: 4, height: 80, gap: AppSpace.s8),
+    ],
+  );
+}
+
 /// Horizontal day picker: weekday + big day number; the selected day is an ink
 /// block. Days without classes stay selectable but quiet.
 class _DayStrip extends StatelessWidget {
-  const _DayStrip({super.key, required this.days, required this.selected, required this.hasClasses, required this.onSelected});
+  const _DayStrip({
+    super.key,
+    required this.days,
+    required this.selected,
+    required this.hasClasses,
+    required this.onSelected,
+  });
 
   final List<DateTime> days;
   final DateTime selected;
@@ -326,28 +533,37 @@ class _DayStrip extends StatelessWidget {
             selected: on,
             label: AppDates.day(context, d),
             excludeSemantics: true,
-            child: Material(
-              color: on ? r.ink : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: InkWell(
+            child: AnimatedContainer(
+              duration: AppMotion.of(context, AppMotion.fast),
+              curve: AppMotion.ease,
+              decoration: BoxDecoration(
+                color: on ? r.ink : r.ink.withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
-                onTap: () => onSelected(d),
-                child: SizedBox(
-                  width: 56 * k,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        AppDates.weekdayShort(context, d),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelSmall?.copyWith(color: on ? r.onInk : r.muted, letterSpacing: 0),
-                      ),
-                      Text(
-                        '${d.day}',
-                        style: ScoreText.time.copyWith(color: fg),
-                      ),
-                    ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  onTap: () => onSelected(d),
+                  child: SizedBox(
+                    width: 56 * k,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedDefaultTextStyle(
+                          duration: AppMotion.of(context, AppMotion.fast),
+                          style: DefaultTextStyle.of(context).style
+                              .merge(text.labelSmall)
+                              .copyWith(color: on ? r.onInk : r.muted, letterSpacing: 0),
+                          child: Text(AppDates.weekdayShort(context, d), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ),
+                        AnimatedDefaultTextStyle(
+                          duration: AppMotion.of(context, AppMotion.fast),
+                          style: DefaultTextStyle.of(context).style.merge(ScoreText.time).copyWith(color: fg),
+                          child: Text('${d.day}'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -372,6 +588,7 @@ class ClassSlotRow extends StatelessWidget {
     this.onJoinWaitlist,
     this.onLeaveWaitlist,
     this.onHoldExpired,
+    this.onTap,
   });
   final ScheduleSlot slot;
   final bool busy;
@@ -380,6 +597,9 @@ class ClassSlotRow extends StatelessWidget {
   final VoidCallback? onJoinWaitlist;
   final VoidCallback? onLeaveWaitlist;
   final VoidCallback? onHoldExpired;
+
+  /// Opens the class details; the action buttons keep their own one tap.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +613,8 @@ class ClassSlotRow extends StatelessWidget {
     ].join(' · ');
     final terms = [
       if (!slot.isBooked && !slot.mine && !slot.isFull) l10n.seatsLeft(slot.seatsLeft),
-      if (slot.isFull && !slot.isBooked && !slot.mine && slot.waitlistCount > 0) l10n.waitlistWaiting(slot.waitlistCount),
+      if (slot.isFull && !slot.isBooked && !slot.mine && slot.waitlistCount > 0)
+        l10n.waitlistWaiting(slot.waitlistCount),
       if (slot.bookable == 'package')
         l10n.inYourPackage
       else if (slot.dropInPrice != null && !slot.isBooked)
@@ -401,18 +622,148 @@ class ClassSlotRow extends StatelessWidget {
     ].join(' · ');
     final onWaitlist = slot.isWaiting || slot.hasHeldSpot;
     final dimmed = slot.isFull && !slot.isBooked && !slot.mine && !onWaitlist && !slot.waitlistJoinable;
+    final trailing = ClassSlotAction(
+      slot: slot,
+      onBook: onBook,
+      onCancel: onCancel,
+      onJoinWaitlist: onJoinWaitlist,
+      onLeaveWaitlist: onLeaveWaitlist,
+    );
+
+    // Book, spinner, Booked: each fades in where the last one was.
+    final action = FadeOnChange(
+      value: (slot.isBooked, slot.mine, slot.hasHeldSpot, slot.isWaiting),
+      child: BusySwap(busy: busy, size: 24, child: trailing),
+    );
+
+    final clock = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: AppDates.clock(context, slot.startAt),
+            style: ScoreText.time.copyWith(color: r.ink),
+          ),
+          TextSpan(
+            text: ' ${AppDates.dayPeriod(context, slot.startAt)}',
+            style: text.labelSmall?.copyWith(color: r.muted, letterSpacing: 0, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+      maxLines: 1,
+    );
+    final length = minutes > 0
+        ? Text(
+            l10n.minutesShort(minutes),
+            style: text.labelSmall?.copyWith(color: r.muted, letterSpacing: 0, fontWeight: FontWeight.w600),
+          )
+        : null;
+    // Large text: time on its own line, then the class, then the action, so nothing is squeezed.
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final Widget time = big
+        ? Wrap(spacing: AppSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [clock, ?length])
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              clock,
+              if (length != null) ...[const SizedBox(height: AppSpace.s2), length],
+            ],
+          );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(slot.name, style: text.titleSmall),
+        if (who.isNotEmpty) Text(who, style: text.bodySmall?.copyWith(color: r.muted)),
+        if (terms.isNotEmpty) Text(terms, style: text.bodySmall?.copyWith(color: r.muted)),
+        // The member's waitlist state sits with the class details, where it has room to read.
+        if (slot.hasHeldSpot) ...[
+          const SizedBox(height: AppSpace.s4),
+          _HoldCountdown(until: slot.reservationExpiresAt!, onExpired: onHoldExpired),
+        ] else if (slot.isWaiting) ...[
+          const SizedBox(height: AppSpace.s4),
+          StatusChip(
+            label: l10n.waitlistPosition(slot.waitlistPosition ?? 1),
+            tone: Tone.warning,
+            icon: Icons.hourglass_top,
+          ),
+        ],
+      ],
+    );
+
+    return Opacity(
+      opacity: dimmed ? .6 : 1,
+      child: Material(
+        color: r.surface,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: r.border),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Semantics(
+            onTapHint: onTap == null ? null : l10n.classDetailsHint,
+            child: Padding(
+              // + the hairline: a decorated border used to inset the content by its width.
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16 + 1, vertical: AppSpace.s12 + 1),
+              child: big
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        time,
+                        const SizedBox(height: AppSpace.s8),
+                        details,
+                        const SizedBox(height: AppSpace.s8),
+                        action,
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        SizedBox(width: 72, child: time),
+                        const SizedBox(width: AppSpace.s12),
+                        Expanded(child: details),
+                        const SizedBox(width: AppSpace.s8),
+                        // A long label ("Cancel booking" in big fonts) wraps instead of pushing the row wide.
+                        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 136), child: action),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the member can do with a class (Book, Cancel, Join or leave the waitlist, Claim spot) or its state.
+/// The same widget sits in the row and in the class details sheet.
+class ClassSlotAction extends StatelessWidget {
+  const ClassSlotAction({
+    super.key,
+    required this.slot,
+    required this.onBook,
+    required this.onCancel,
+    this.onJoinWaitlist,
+    this.onLeaveWaitlist,
+  });
+  final ScheduleSlot slot;
+  final VoidCallback onBook;
+  final VoidCallback onCancel;
+  final VoidCallback? onJoinWaitlist;
+  final VoidCallback? onLeaveWaitlist;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final r = FormaRoles.of(context);
     final leaveButton = TextButton(
       onPressed: onLeaveWaitlist,
       style: TextButton.styleFrom(foregroundColor: r.muted, minimumSize: const Size(48, 48)),
       child: Text(l10n.leaveWaitlist, textAlign: TextAlign.end),
     );
 
-    final Widget trailing;
-    if (busy) {
-      trailing = const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2));
-    } else if (slot.isBooked) {
+    if (slot.isBooked) {
       final reserved = slot.bookingStatus == 'reserved';
-      trailing = Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -434,9 +785,9 @@ class ClassSlotRow extends StatelessWidget {
         ],
       );
     } else if (slot.mine) {
-      trailing = StatusChip(label: l10n.youreIn, tone: Tone.success, icon: Icons.check);
+      return StatusChip(label: l10n.youreIn, tone: Tone.success, icon: Icons.check);
     } else if (slot.hasHeldSpot) {
-      trailing = Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -449,101 +800,24 @@ class ClassSlotRow extends StatelessWidget {
         ],
       );
     } else if (slot.isWaiting) {
-      trailing = leaveButton;
+      return leaveButton;
     } else if (slot.isFull && slot.waitlistJoinable && onJoinWaitlist != null) {
-      trailing = OutlinedButton(
+      return OutlinedButton(
         onPressed: onJoinWaitlist,
         style: OutlinedButton.styleFrom(minimumSize: const Size(64, 48)),
         child: Text(l10n.joinWaitlist, textAlign: TextAlign.center),
       );
     } else if (slot.isFull) {
-      trailing = StatusChip(label: l10n.classFull);
+      return StatusChip(label: l10n.classFull);
     } else if (slot.bookable != null) {
-      trailing = FilledButton.tonal(
+      return FilledButton.tonal(
         onPressed: onBook,
         style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
         child: Text(l10n.bookClass),
       );
     } else {
-      trailing = const SizedBox.shrink();
+      return const SizedBox.shrink();
     }
-
-    final clock = Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: AppDates.clock(context, slot.startAt), style: ScoreText.time.copyWith(color: r.ink)),
-          TextSpan(
-            text: ' ${AppDates.dayPeriod(context, slot.startAt)}',
-            style: text.labelSmall?.copyWith(color: r.muted, letterSpacing: 0, fontWeight: FontWeight.w700),
-          ),
-        ],
-      ),
-      maxLines: 1,
-    );
-    final length = minutes > 0
-        ? Text(
-            l10n.minutesShort(minutes),
-            style: text.labelSmall?.copyWith(color: r.muted, letterSpacing: 0, fontWeight: FontWeight.w600),
-          )
-        : null;
-    // Large text: time on its own line, then the class, then the action, so nothing is squeezed.
-    final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final Widget time = big
-        ? Wrap(
-            spacing: AppSpace.s8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [clock, ?length],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              clock,
-              if (length != null) ...[const SizedBox(height: AppSpace.s2), length],
-            ],
-          );
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(slot.name, style: text.titleSmall),
-        if (who.isNotEmpty) Text(who, style: text.bodySmall?.copyWith(color: r.muted)),
-        if (terms.isNotEmpty) Text(terms, style: text.bodySmall?.copyWith(color: r.muted)),
-        // The member's waitlist state sits with the class details, where it has room to read.
-        if (slot.hasHeldSpot) ...[
-          const SizedBox(height: AppSpace.s4),
-          _HoldCountdown(until: slot.reservationExpiresAt!, onExpired: onHoldExpired),
-        ] else if (slot.isWaiting) ...[
-          const SizedBox(height: AppSpace.s4),
-          StatusChip(label: l10n.waitlistPosition(slot.waitlistPosition ?? 1), tone: Tone.warning, icon: Icons.hourglass_top),
-        ],
-      ],
-    );
-
-    return Opacity(
-      opacity: dimmed ? .6 : 1,
-      child: Container(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
-        decoration: BoxDecoration(
-          color: r.surface,
-          border: Border.all(color: r.border),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        child: big
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [time, const SizedBox(height: AppSpace.s8), details, const SizedBox(height: AppSpace.s8), trailing],
-              )
-            : Row(
-                children: [
-                  SizedBox(width: 72, child: time),
-                  const SizedBox(width: AppSpace.s12),
-                  Expanded(child: details),
-                  const SizedBox(width: AppSpace.s8),
-                  // A long label ("Cancel booking" in big fonts) wraps instead of pushing the row wide.
-                  ConstrainedBox(constraints: const BoxConstraints(maxWidth: 136), child: trailing),
-                ],
-              ),
-      ),
-    );
   }
 }
 
@@ -599,10 +873,6 @@ class _HoldCountdownState extends State<_HoldCountdown> {
   @override
   Widget build(BuildContext context) {
     final left = widget.until.difference(clock.now());
-    return StatusChip(
-      label: context.l10n.spotHeldFor(_format(left)),
-      tone: Tone.success,
-      icon: Icons.timer_outlined,
-    );
+    return StatusChip(label: context.l10n.spotHeldFor(_format(left)), tone: Tone.success, icon: Icons.timer_outlined);
   }
 }
