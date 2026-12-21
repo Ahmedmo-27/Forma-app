@@ -21,6 +21,10 @@ class AppConfig {
     this.holdHours = 48,
     this.instapay,
     this.onlineProvider,
+    this.gallery = false,
+    this.health = false,
+    this.progress = true,
+    this.classOffer = true,
   });
 
   /// Before the first answer from the server: a member with nothing extra.
@@ -55,6 +59,18 @@ class AppConfig {
 
   /// The gym's card payment provider ("paymob"); null unless card payments are on.
   final String? onlineProvider;
+
+  /// The gym shows branch photos (the Gallery) on Home.
+  final bool gallery;
+
+  /// The server has My health (watch data). Off on older servers.
+  final bool health;
+
+  /// The gym shows the "Your progress" card (streak, month ring, badges) on Home.
+  final bool progress;
+
+  /// Home offers the next class to book to a member with nothing booked.
+  final bool classOffer;
 
   bool get isGuest => viewer == Viewer.guest;
 
@@ -104,6 +120,11 @@ class AppConfig {
       holdHours: _int(atGym['holdHours']) ?? 48,
       instapay: json['instapay'] is Map<String, dynamic> ? InstapayDetails.fromJson(json['instapay']) : null,
       onlineProvider: json['online'] is Map<String, dynamic> ? _provider(json['online']['provider']) : null,
+      gallery: json['gallery'] == true,
+      health: json['health'] == true,
+      // Older servers send no flag: on.
+      progress: json['progress'] != false,
+      classOffer: json['classOffer'] != false,
     );
   }
 
@@ -127,6 +148,10 @@ class AppConfig {
         'atGym': {'holdHours': holdHours},
         'instapay': instapay?.toJson(),
         'online': onlineProvider == null ? null : {'provider': onlineProvider},
+        'gallery': gallery,
+        'health': health,
+        'progress': progress,
+        'classOffer': classOffer,
       };
 }
 

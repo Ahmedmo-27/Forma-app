@@ -233,6 +233,7 @@ class CoachingApi {
     required this.transport,
     required this.store,
     this.onApiError,
+    this.onToday,
     this.plansOn = true,
     this.trainingOn = false,
     this.uploadClip = putToStorage,
@@ -249,6 +250,9 @@ class CoachingApi {
 
   /// Lets the session react to a signed-out or switched-off answer (sign out, refresh tabs).
   final Future<void> Function(ApiException e)? onApiError;
+
+  /// Today's plan was loaded, or its ticks were saved: the phone's home-screen widget follows.
+  final void Function(CoachingToday today)? onToday;
 
   static const _base = '/member-portal/coaching';
   static const _training = '/member-portal/training';
@@ -268,6 +272,12 @@ class CoachingApi {
   /// Today's (or [date]'s) workout and meals. Sends queued ticks first; offline, falls back to the last answer
   /// saved on the phone with the queued ticks applied.
   Future<TodayResult> today({String? date, String? dayKey}) async {
+    final result = await _loadToday(date, dayKey);
+    if (result.today.date == result.today.today) onToday?.call(result.today);
+    return result;
+  }
+
+  Future<TodayResult> _loadToday(String? date, String? dayKey) async {
     await flush();
     try {
       final json = await _guard(() => transport.get('$_base/today', query: {'date': ?date, 'dayKey': ?dayKey}));

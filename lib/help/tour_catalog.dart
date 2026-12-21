@@ -387,6 +387,20 @@ final List<TourScenario> tourCatalog = [
         body: (l) => l.tourHomeBookBody,
       ),
       TourStep(
+        target: 'homeProgress',
+        tab: 'home',
+        optional: true,
+        title: (l) => l.progressTitle,
+        body: (l) => l.tourHomeProgressBody,
+      ),
+      TourStep(
+        target: 'homeGallery',
+        tab: 'home',
+        optional: true,
+        title: (l) => l.galleryTitle,
+        body: (l) => l.tourHomeGalleryBody,
+      ),
+      TourStep(
         target: 'homePt',
         tab: 'home',
         optional: true,
@@ -498,6 +512,13 @@ final List<TourScenario> tourCatalog = [
         tab: 'checkins',
         title: (l) => l.tourCheckInsTitle,
         body: (l) => l.tourCheckInsBody,
+      ),
+      TourStep(
+        target: 'checkinsCalendar',
+        tab: 'checkins',
+        optional: true,
+        title: (l) => l.tourCalendarTitle,
+        body: (l) => l.tourCalendarBody,
       ),
     ],
   ),
@@ -919,6 +940,23 @@ final List<TourScenario> tourCatalog = [
         optional: true,
         title: (l) => l.coachingMeasurements,
         body: (l) => l.tourMeasureListBody,
+      ),
+    ],
+  ),
+  TourScenario(
+    id: 'my-health',
+    section: TourSection.training,
+    title: (l) => l.healthTitle,
+    subtitle: (l) => l.tourHealthSub,
+    // Same rule as the row in Account.
+    available: (c, _) => !c.isGuest && c.health,
+    helpTab: 'health',
+    steps: [
+      TourStep(
+        target: 'accountHealth',
+        tab: 'account',
+        title: (l) => l.healthTitle,
+        body: (l) => l.tourHealthBody,
       ),
     ],
   ),

@@ -1574,7 +1574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountRemoves =>
-      'Removed now: your app login and password, and the phones registered for notifications.';
+      'Removed now: your app login and password, the phones registered for notifications, and any health data synced from your watch.';
 
   @override
   String get deleteAccountGymKeeps =>
@@ -3159,7 +3159,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourTrendBody =>
-      'How your weight moved over time, and the change since your first measurement.';
+      'How your weight moved over time, and the change since your first measurement. Tap the line to see the weight on a day.';
 
   @override
   String get tourMeasureListBody =>
@@ -3294,7 +3294,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomeBookBody =>
-      'No class booked yet? This opens Schedule, where you can book one.';
+      'No class booked yet? The next one you can book shows here when there is one. Tap the card to see its day in Schedule.';
 
   @override
   String get classDetailsHint => 'Show class details';
@@ -3319,4 +3319,324 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restOverBody => 'Time for your next set.';
+
+  @override
+  String get progressTitle => 'Your progress';
+
+  @override
+  String get progressWeekStreak => 'Weeks in a row';
+
+  @override
+  String get progressThisMonth => 'Visits this month';
+
+  @override
+  String get progressTotal => 'Total visits';
+
+  @override
+  String get progressStartStreak => 'Visit this week to start a streak.';
+
+  @override
+  String get progressKeepStreak =>
+      'Come at least once a week to keep it going.';
+
+  @override
+  String progressNextBadge(int count, int milestone) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more visits to your $milestone-visit badge',
+      one: '1 more visit to your $milestone-visit badge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressAllBadges => 'Every badge earned. Legend!';
+
+  @override
+  String progressBadges(int earned, int all) {
+    return 'Badges earned: $earned of $all';
+  }
+
+  @override
+  String get tourHomeProgressBody =>
+      'Your visit streak and badges. Come at least once a week to keep the streak, and every visit gets you closer to the next badge. Tap Share my month to send your month as a picture.';
+
+  @override
+  String get progressBadgeVisits => 'visits';
+
+  @override
+  String get progressBadgeWeeks => 'weeks';
+
+  @override
+  String progressMonthRing(int count, int goal) {
+    return '$count of $goal visits this month';
+  }
+
+  @override
+  String progressBadgeA11y(int count, String unit, String state) {
+    return '$count $unit badge, $state';
+  }
+
+  @override
+  String get progressEarned => 'earned';
+
+  @override
+  String get progressLocked => 'not earned yet';
+
+  @override
+  String get phoneWidgetOff => 'Not available at your gym.';
+
+  @override
+  String get phoneWidgetWorkout => 'Today\'s workout';
+
+  @override
+  String get phoneWidgetWorkoutStale => 'Open Forma to see today\'s workout.';
+
+  @override
+  String get phoneWidgetMyQr => 'My QR';
+
+  @override
+  String get phoneWidgetScan => 'Scan class';
+
+  @override
+  String get phoneWidgetRest => 'Nothing planned today. Enjoy the rest.';
+
+  @override
+  String get shareMonth => 'Share my month';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get shareSeeThrough => 'See-through';
+
+  @override
+  String get shareSave => 'Save to photos';
+
+  @override
+  String get shareSaved =>
+      'Saved to your photos. Add it on top of your story as a photo.';
+
+  @override
+  String get shareSaveFailed =>
+      'Could not save the picture. Allow access to photos in Settings and try again.';
+
+  @override
+  String get shareGymColours => 'Gym colours';
+
+  @override
+  String get shareFailed => 'Could not share the picture. Try again.';
+
+  @override
+  String calendarDaysTrained(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days trained',
+      one: '1 day trained',
+    );
+    return '$_temp0, $month';
+  }
+
+  @override
+  String get tourCalendarTitle => 'Your month at a glance';
+
+  @override
+  String get tourCalendarBody =>
+      'The filled days are the ones you came in. Use the arrows to see earlier months, and Share my month to send one as a picture with your gym\'s name. You can put your own photo behind it, or save a see-through one to place on your story.';
+
+  @override
+  String get classOnNow => 'On now';
+
+  @override
+  String classStartsIn(String time) {
+    return 'Starts in $time';
+  }
+
+  @override
+  String hoursLeft(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String hoursMinutesLeft(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String recordBefore(String set) {
+    return 'Before: $set';
+  }
+
+  @override
+  String get workoutLoggedCheer => 'Workout logged. Nice work!';
+
+  @override
+  String get galleryTitle => 'Gallery';
+
+  @override
+  String get gallerySeeAll => 'See all';
+
+  @override
+  String galleryPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryPhotoOf(int index, int count) {
+    return 'Photo $index of $count';
+  }
+
+  @override
+  String get galleryPhotoFailed => 'This photo did not load.';
+
+  @override
+  String get tourHomeGalleryBody =>
+      'Photos of the gym\'s branches. Tap one to see them all.';
+
+  @override
+  String get healthTitle => 'My health';
+
+  @override
+  String get healthConnectTitle => 'Connect your watch';
+
+  @override
+  String healthPointReads(String hub) {
+    return 'Forma reads your daily steps, calories, sleep, heart rate and workouts from $hub. It never changes them.';
+  }
+
+  @override
+  String healthPointWatchApp(String hub) {
+    return 'In your watch\'s app, such as Samsung Health or Garmin Connect, turn on sharing with $hub. An Apple Watch does this by itself.';
+  }
+
+  @override
+  String get healthPointPrivate =>
+      'Only you can see these numbers in the app. Your gym and your coach can\'t.';
+
+  @override
+  String get healthPointDelete =>
+      'Disconnect at any time and Forma deletes the numbers it saved.';
+
+  @override
+  String get healthConnectAction => 'Connect';
+
+  @override
+  String get healthInstall => 'Get Health Connect';
+
+  @override
+  String get healthNeedsApp =>
+      'Your phone needs the Health Connect app from Google Play, or its latest version.';
+
+  @override
+  String get healthUnavailable =>
+      'This phone can\'t share health data with apps.';
+
+  @override
+  String get healthNotAllowed =>
+      'Forma is not allowed to read your health data. If nothing opens, allow Forma in your phone\'s Health Connect settings.';
+
+  @override
+  String get healthAllow => 'Allow';
+
+  @override
+  String healthNoData(String hub) {
+    return 'No health data yet. Check that your watch\'s app shares with $hub, and that Forma is allowed to read it.';
+  }
+
+  @override
+  String get healthToday => 'Today';
+
+  @override
+  String get healthSteps => 'Steps';
+
+  @override
+  String get healthSleep => 'Sleep, hours';
+
+  @override
+  String get healthActiveKcal => 'Active kcal';
+
+  @override
+  String get healthHeartRate => 'Avg heart rate';
+
+  @override
+  String get healthRestingHeartRate => 'Resting heart rate';
+
+  @override
+  String get healthStepsWeek => 'Steps, last 7 days';
+
+  @override
+  String get healthNone => 'no data';
+
+  @override
+  String get healthWorkouts => 'Workouts from your watch';
+
+  @override
+  String healthMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String healthKcal(int count) {
+    return '$count kcal';
+  }
+
+  @override
+  String healthFrom(String sources) {
+    return 'From $sources';
+  }
+
+  @override
+  String healthSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get healthDisconnect => 'Disconnect and delete';
+
+  @override
+  String get healthDisconnectQuestion => 'Disconnect your watch?';
+
+  @override
+  String get healthDisconnectBody =>
+      'Forma deletes the health numbers it saved and stops reading new ones on this phone. Your watch and its own app keep theirs.';
+
+  @override
+  String get healthDisconnected =>
+      'Disconnected. Your health data was deleted from Forma.';
+
+  @override
+  String get healthRun => 'Run';
+
+  @override
+  String get healthWalk => 'Walk';
+
+  @override
+  String get healthRide => 'Bike ride';
+
+  @override
+  String get healthSwim => 'Swim';
+
+  @override
+  String get healthStrength => 'Strength training';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthWorkout => 'Workout';
+
+  @override
+  String get tourHealthSub => 'Steps, sleep and heart rate from your watch';
+
+  @override
+  String get tourHealthBody =>
+      'Connect your watch here to see your steps, sleep, heart rate and workouts in the app. Only you can see them.';
 }

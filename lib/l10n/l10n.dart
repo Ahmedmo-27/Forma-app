@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import '../models/coaching.dart' show PlanEmptyReason;
 import 'app_localizations.dart';
 
 export 'app_localizations.dart';
@@ -9,6 +10,13 @@ export 'app_localizations.dart';
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 }
+
+/// Why a plan is missing, in the member's words.
+String planReasonText(AppLocalizations l10n, PlanEmptyReason reason) => switch (reason) {
+  PlanEmptyReason.ptExpired => l10n.coachingPtExpired,
+  PlanEmptyReason.hidden => l10n.coachingPlanHidden,
+  PlanEmptyReason.none => l10n.coachingNoPlan,
+};
 
 /// Dates in the app's language. Arabic keeps Latin digits, as on the web portal.
 class AppDates {
@@ -25,15 +33,24 @@ class AppDates {
   static String _locale(BuildContext context) => Localizations.localeOf(context).languageCode;
 
   /// "7 Dec 2026" / "7 ديسمبر 2026"
-  static String date(BuildContext context, DateTime value) {
+  static String date(BuildContext context, DateTime value) => dateIn(_locale(context), value);
+
+  /// One letter for a day of the week: "M" / "ن".
+  static String weekdayLetterIn(String lang, DateTime value) => DateFormat('EEEEE', lang).format(value);
+
+  /// [date] outside the widget tree, in language [lang].
+  static String dateIn(String lang, DateTime value) {
     _latinDigits();
-    return DateFormat('d MMM yyyy', _locale(context)).format(value);
+    return DateFormat('d MMM yyyy', lang).format(value);
   }
 
   /// "Mon 7 Dec · 6:30 PM"
-  static String dateTime(BuildContext context, DateTime value) {
+  static String dateTime(BuildContext context, DateTime value) => dateTimeIn(_locale(context), value);
+
+  /// [dateTime] outside the widget tree, in language [lang].
+  static String dateTimeIn(String lang, DateTime value) {
     _latinDigits();
-    return DateFormat('EEE d MMM · h:mm a', _locale(context)).format(value);
+    return DateFormat('EEE d MMM · h:mm a', lang).format(value);
   }
 
   /// "Monday 7 December" / "الاثنين 7 ديسمبر"
@@ -70,6 +87,12 @@ class AppDates {
   static String weekdayShort(BuildContext context, DateTime value) {
     _latinDigits();
     return DateFormat('EEE', _locale(context)).format(value);
+  }
+
+  /// "M" / "ن", for a calendar's column heads.
+  static String weekdayNarrow(BuildContext context, DateTime value) {
+    _latinDigits();
+    return DateFormat('EEEEE', _locale(context)).format(value);
   }
 
   /// Joins names with the language's list comma ("Yoga, Spin" / "يوجا، سبين").

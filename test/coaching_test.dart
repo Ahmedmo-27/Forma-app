@@ -12,6 +12,7 @@ import 'package:forma_member/models/app_config.dart';
 import 'package:forma_member/models/coaching.dart';
 import 'package:forma_member/screens/coaching/add_measurement_screen.dart';
 import 'package:forma_member/screens/account_tab.dart';
+import 'package:forma_member/screens/coaching/coaching_charts.dart';
 import 'package:forma_member/screens/coaching/coaching_screen.dart';
 import 'package:forma_member/screens/coaching/progress_view.dart';
 import 'package:forma_member/screens/home_shell.dart';
@@ -357,6 +358,26 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a ticked set reaches the home-screen widget; another day does not', (tester) async {
+      final seen = <int>[];
+      final t = fullTransport();
+      final api = CoachingApi(
+        transport: t,
+        store: CoachingStore('m1'),
+        onToday: (d) => seen.add(d.workout.ticks.doneCount(d.workout.day!)),
+      );
+      await pump(tester, CoachingHome(api: api));
+      final before = seen.last;
+      await tester.tap(find.byType(Checkbox).first);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(seen.last, before + 1);
+
+      final count = seen.length;
+      t.routes['$base/today'] = todayJson(date: '2026-12-09');
+      await api.today(date: '2026-12-09');
+      expect(seen, hasLength(count));
+    });
+
     final formList = find.descendant(of: find.byType(AddMeasurementScreen), matching: find.byType(Scrollable)).first;
 
     testWidgets('today: tick a set and it saves after a moment', (tester) async {
@@ -375,9 +396,14 @@ void main() {
       // The rest timer started (90 s). Counting down redraws the rest bar, not the workout.
       final workout = tester.widget(find.text('Bench press'));
       final clock = find.textContaining(RegExp(r'\d:\d\d'));
-      final before = tester.widget<Text>(clock).textSpan!.toPlainText();
+      double ring() => tester.widgetList<CustomPaint>(find.ancestor(of: clock, matching: find.byType(CustomPaint)))
+          .map((p) => p.painter).whereType<RingPainter>().single.progress;
+      final before = tester.widget<Text>(clock).data;
+      final full = ring();
       await tester.pump(const Duration(seconds: 2));
-      expect(tester.widget<Text>(clock).textSpan!.toPlainText(), isNot(before));
+      expect(tester.widget<Text>(clock).data, isNot(before));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(ring(), lessThan(full));
       expect(tester.widget(find.text('Bench press')), same(workout));
       // Skip it.
       expect(find.text('Skip'), findsOneWidget);
@@ -550,6 +576,17 @@ void main() {
       expect(find.text('InBody'), findsOneWidget);
       expect(find.text('2'), findsWidgets); // streak
       expect(find.text('Weight trend'), findsOneWidget);
+      // The latest weight shows; tapping the start of the line shows the first one.
+      final chart = tester.widget<TrendChart>(find.byType(TrendChart));
+      final byDate = [...chart.points]..sort((a, b) => a.at.compareTo(b.at));
+      Finder shown(TrendPoint p) =>
+          find.descendant(of: find.byType(TrendChart), matching: find.text('${fmtNum(p.value)} kg'));
+      expect(shown(byDate.last), findsOneWidget);
+      final line = find.descendant(of: find.byType(TrendChart), matching: find.byType(GestureDetector));
+      await tester.ensureVisible(line);
+      await tester.tapAt(tester.getRect(line).centerLeft + const Offset(5, 0));
+      await tester.pump();
+      expect(shown(byDate.first), findsOneWidget);
       expect(find.byTooltip('Delete'), findsOneWidget); // only the member's own recent entry
     });
 

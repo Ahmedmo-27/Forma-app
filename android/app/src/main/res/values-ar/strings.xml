@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">الحصة القادمة</string>
+    <string name="widget_description">حصتك القادمة وأسابيعك ورا بعض.</string>
+    <string name="widget_signed_out">افتح Forma وسجّل الدخول لترى حصتك القادمة.</string>
+    <string name="widget_open">افتح Forma وسجّل الدخول عشان تظهر بياناتك هنا.</string>
+    <string name="widget_pass_name">كود الدخول</string>
+    <string name="widget_pass_description">كود الدخول بتاعك جاهز للاستقبال.</string>
+    <string name="widget_month_name">الشهر ده</string>
+    <string name="widget_month_description">زياراتك الشهر ده في دايرة.</string>
+    <string name="widget_package_name">باقتي</string>
+    <string name="widget_package_description">الحصص والأيام الباقية في باقتك.</string>
+    <string name="widget_workout_name">تمرين النهارده</string>
+    <string name="widget_workout_description">خطة الكوتش للنهارده والمجموعات اللي خلصتها.</string>
+    <string name="widget_actions_name">أزرار سريعة</string>
+    <string name="widget_actions_description">الكود بتاعك، مسح الحصة، الحجز وتمرين النهارده بلمسة واحدة.</string>
+    <!-- Sample content for the widget picker. -->
+    <string name="preview_class_label">الحصة القادمة</string>
+    <string name="preview_class">تمارين القوة</string>
+    <string name="preview_class_when">الأربعاء · 6:30 م</string>
+    <string name="preview_streak">4 أسابيع ورا بعض</string>
+    <string name="preview_code">⁦#1024⁩</string>
+    <string name="preview_month">زيارات الشهر ده</string>
+    <string name="preview_package">جيم + 12 حصة</string>
+    <string name="preview_sessions">8/12</string>
+    <string name="preview_sessions_label">حصص متبقية</string>
+    <string name="preview_days">21</string>
+    <string name="preview_days_label">أيام متبقية</string>
+    <string name="preview_package_end">تنتهي في 11 يناير</string>
+    <string name="preview_workout">يوم الصدر والكتف</string>
+    <string name="preview_workout_detail">5 تمارين</string>
+    <string name="preview_qr">الكود بتاعي</string>
+    <string name="preview_scan">مسح الحصة</string>
+    <string name="preview_book">احجز</string>
+    <string name="preview_workout_button">التمرين</string>
+</resources>

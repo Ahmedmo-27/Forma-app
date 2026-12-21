@@ -17,6 +17,7 @@ import '../../theme/app_type.dart';
 import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
 import '../../widgets/action_feedback.dart';
+import 'coaching_charts.dart';
 import 'coaching_screen.dart';
 import 'meal_card.dart';
 import 'exercise_detail_sheet.dart';
@@ -67,6 +68,9 @@ class _TodayViewState extends State<TodayView> {
 
   /// Its own notifier, so a tick redraws the rest bar and not the whole workout.
   final _restLeft = ValueNotifier(0);
+
+  /// The whole rest in seconds, for the ring.
+  int _restTotal = 0;
 
   @override
   void initState() {
@@ -167,7 +171,9 @@ class _TodayViewState extends State<TodayView> {
     final d = _data;
     final w = d?.workout;
     if (d == null || w == null || w.plan == null || w.day == null) return;
-    await _handle(widget.api.saveWorkout(plan: w.plan!, dayKey: w.day!.key, date: d.date, ticks: w.ticks));
+    final api = widget.api;
+    await _handle(api.saveWorkout(plan: w.plan!, dayKey: w.day!.key, date: d.date, ticks: w.ticks));
+    if (d.date == d.today) api.onToday?.call(d);
   }
 
   Future<void> _saveMeals() async {
@@ -210,6 +216,7 @@ class _TodayViewState extends State<TodayView> {
     if (secs <= 0) return;
     _restTicker?.cancel();
     _restEnd = clock.now().add(Duration(seconds: secs));
+    _restTotal = secs;
     _restLeft.value = secs;
     _restTicker = Timer.periodic(const Duration(seconds: 1), (_) => _tickRest());
     // The screen stays on while resting, and the lock screen counts down too.
@@ -300,7 +307,7 @@ class _TodayViewState extends State<TodayView> {
                 child: FadeTransition(opacity: shown, child: child),
               ),
               child: left > 0
-                  ? _RestBar(key: const ValueKey('rest'), secondsLeft: left, onSkip: _stopRest)
+                  ? _RestBar(key: const ValueKey('rest'), secondsLeft: left, total: _restTotal, onSkip: _stopRest)
                   : const SizedBox.shrink(key: ValueKey('none')),
             ),
           ),
@@ -317,7 +324,7 @@ class _TodayViewState extends State<TodayView> {
     return ListView(
       // Build it all so tours can spotlight the meals under a long workout.
       scrollCacheExtent: const ScrollCacheExtent.pixels(5000),
-      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s64 + AppSpace.s32),
+      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, AppSpace.s12, AppSpace.gutter, AppSpace.s64 * 2), // Clears the rest bar.
       children: [
         _DayStrip(
           key: TourKeys.of('${widget.tourPrefix}_days'),
@@ -476,10 +483,14 @@ class _DayStrip extends StatelessWidget {
   }
 }
 
+/// The rest between sets: a ring that empties a step each second, and beats for the last three.
 class _RestBar extends StatelessWidget {
-  const _RestBar({super.key, required this.secondsLeft, required this.onSkip});
+  const _RestBar({super.key, required this.secondsLeft, required this.total, required this.onSkip});
+
+  static const _ringSize = 80.0;
 
   final int secondsLeft;
+  final int total;
   final VoidCallback onSkip;
 
   @override
@@ -488,36 +499,66 @@ class _RestBar extends StatelessWidget {
     final r = FormaRoles.of(context);
     final m = secondsLeft ~/ 60;
     final s = (secondsLeft % 60).toString().padLeft(2, '0');
+    final ending = secondsLeft <= 3;
     return Material(
-      color: r.ink,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      // The nav bar's colours: a dark band with a readable gym colour, for every gym and mode.
+      color: r.bar,
+      elevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: BorderSide(color: r.borderStrong),
+      ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, AppSpace.s8, AppSpace.s8, AppSpace.s8),
+        padding: const EdgeInsetsDirectional.all(AppSpace.s8),
         child: Row(
           children: [
-            Icon(Icons.timer_outlined, color: r.onInk),
-            const SizedBox(width: AppSpace.s8),
             Expanded(
-              child: DefaultTextStyle.merge(
-                style: TextStyle(color: r.onInk),
-                child: Semantics(
-                  liveRegion: true,
-                  label: '${l10n.coachingRestTimer} $m:$s',
-                  excludeSemantics: true,
-                  child: Text.rich(
-                    // Equal-width digits, so the time does not shift as it counts.
-                    TextSpan(
-                      text: '${l10n.coachingRestTimer}  ',
-                      children: [TextSpan(text: '$m:$s', style: ScoreText.time)],
+              child: Semantics(
+                liveRegion: true,
+                label: '${l10n.coachingRestTimer} $m:$s',
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    // Moves for a moment on each tick, not all the time: still frames between ticks save battery.
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: total <= 0 ? 0 : (secondsLeft / total).clamp(0, 1).toDouble()),
+                      duration: AppMotion.of(context, AppMotion.base),
+                      curve: AppMotion.ease,
+                      builder: (_, value, child) => CustomPaint(
+                        painter: RingPainter(progress: value, track: r.onBar.withValues(alpha: .2), color: r.barSel),
+                        child: child,
+                      ),
+                      child: SizedBox.square(
+                        dimension: _ringSize,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.all(AppSpace.s16),
+                          child: TweenAnimationBuilder<double>(
+                            key: ValueKey(ending ? secondsLeft : 0),
+                            tween: Tween(begin: ending ? 1.4 : 1, end: 1),
+                            duration: AppMotion.of(context, AppMotion.slow),
+                            curve: AppMotion.ease,
+                            builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+                            child: FittedBox(
+                              child: Text('$m:$s', style: ScoreText.time.copyWith(color: r.onBar)),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(color: r.onInk, fontWeight: FontWeight.w800),
-                  ),
+                    const SizedBox(width: AppSpace.s16),
+                    Expanded(
+                      child: Text(
+                        l10n.coachingRestTimer,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: r.onBar, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
             TextButton(
               onPressed: onSkip,
-              style: TextButton.styleFrom(foregroundColor: r.onInk),
+              style: TextButton.styleFrom(foregroundColor: r.onBar),
               child: Text(l10n.coachingSkip),
             ),
           ],

@@ -224,6 +224,83 @@ void main() {
     expect(find.text('NEXT CLASS'), findsNothing);
   });
 
+  group('the next class', () {
+    MyBookings booked(Duration until, {String? image}) {
+      final start = DateTime.now().add(until);
+      return MyBookings.fromJson({
+        'upcoming': [
+          {
+            'id': 'b1', 'slotId': 's1', 'name': 'Functional strength & conditioning', 'status': 'reserved', 'coveredBy': 'drop_in',
+            'startAt': start.toIso8601String(), 'endAt': start.add(const Duration(minutes: 60)).toIso8601String(),
+            'image': image,
+          },
+        ],
+      });
+    }
+
+    _FakeSession session(MyBookings b) => _FakeSession(bookings: b)
+      ..status = SessionStatus.signedIn
+      ..appConfig = const AppConfig(modules: AppModules(booking: true))
+      ..profile = _profile();
+
+    // A little under the minute: some seconds pass before the card is drawn.
+    const slack = Duration(seconds: 20);
+    for (final (until, label) in [
+      (const Duration(minutes: 45), 'Starts in 45 min'),
+      (const Duration(hours: 2), 'Starts in 2h'),
+      (const Duration(hours: 2, minutes: 15), 'Starts in 2h 15m'),
+      (const Duration(minutes: -10), 'On now'),
+      (const Duration(days: 2), null),
+    ]) {
+      testWidgets('says "$label" $until before', (t) async {
+        await t.pumpWidget(_app(session(booked(until - slack))));
+        await t.pumpAndSettle();
+        expect(find.text('Functional strength & conditioning'), findsOneWidget);
+        expect(find.byType(AppImage), findsNothing);
+        expect(label == null ? find.textContaining('Starts in') : find.text(label), label == null ? findsNothing : findsOneWidget);
+      });
+    }
+
+    testWidgets('shows the class photo, and keeps the link while it is the same picture', (t) async {
+      final s = session(booked(const Duration(hours: 3), image: 'https://x/a.jpg?sig=1'));
+      final tab = ValueNotifier(0);
+      addTearDown(tab.dispose);
+      await t.pumpWidget(_app(
+        s,
+        home: ValueListenableBuilder(
+          valueListenable: tab,
+          builder: (_, i, _) => IndexedStack(index: i, children: const [HomeTab(), SizedBox()]),
+        ),
+      ));
+      await t.pumpAndSettle();
+      Future<String> urlAfter(String image) async {
+        s.bookings = booked(const Duration(hours: 3), image: image);
+        tab.value = 1;
+        await t.pumpAndSettle();
+        tab.value = 0;
+        await t.pumpAndSettle();
+        return t.widget<AppImage>(find.byType(AppImage)).url;
+      }
+
+      expect(await urlAfter('https://x/a.jpg?sig=2'), 'https://x/a.jpg?sig=1');
+      expect(await urlAfter('https://x/b.jpg?sig=3'), 'https://x/b.jpg?sig=3');
+    });
+
+    for (final lang in ['en', 'ar']) {
+      testWidgets('the photo card fits 200% text on a small phone ($lang)', (t) async {
+        t.view.physicalSize = const Size(360 * 3, 740 * 3);
+        t.view.devicePixelRatio = 3;
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await t.pumpWidget(_app(session(booked(const Duration(hours: 3), image: 'https://x/a.jpg')), lang: lang));
+        await t.pumpAndSettle();
+        await t.scrollUntilVisible(find.byType(AppImage), 300, scrollable: find.byType(Scrollable).first);
+        expect(t.takeException(), isNull);
+      });
+    }
+  });
+
   group('the button to the Shop', () {
     Map<String, dynamic> sub({int days = 30, int left = 12, String status = 'active'}) => {
       'id': 's1', 'packageName': 'Pro', 'status': status, 'sessionLimit': 20, 'sessionsLeft': left,

@@ -16,6 +16,7 @@ import '../../widgets/coach_note_card.dart';
 import '../coaching/coaching_screen.dart';
 import '../coaching/workout_card.dart';
 import 'exercise_picker_screen.dart';
+import 'record_dialog.dart';
 import 'training_screen.dart';
 
 /// The server's limits.
@@ -247,7 +248,8 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
     }
     setState(() => _busy = true);
     try {
-      final outcome = await widget.api.saveOwnWorkout(_current);
+      final saved = _current;
+      final outcome = await widget.api.saveOwnWorkout(saved);
       if (outcome != SaveOutcome.rejected) await _clearDraft();
       if (!mounted) return;
       if (outcome == SaveOutcome.rejected) {
@@ -256,8 +258,17 @@ class _LogWorkoutScreenState extends State<LogWorkoutScreen> {
         showActionSnack(context, l10n.trainingNotSaved, error: true);
         return;
       }
-      showActionSnack(context, outcome == SaveOutcome.queued ? l10n.coachingSavedOffline : l10n.trainingSaved);
-      Navigator.of(context).pop();
+      final isNew = widget.workout == null;
+      showActionSnack(
+        context,
+        outcome == SaveOutcome.queued ? l10n.coachingSavedOffline : (isNew ? l10n.workoutLoggedCheer : l10n.trainingSaved),
+      );
+      final records = isNew ? widget.overview.recordsIn(saved) : const <NewRecord>[];
+      final navigator = Navigator.of(context)..pop();
+      if (records.isEmpty) return;
+      AppHaptics.success();
+      showDialog<void>(context: navigator.context, builder: (_) => RecordDialog(records: records)).ignore();
+      showConfetti(context); // After the card, so it falls in front of it.
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);

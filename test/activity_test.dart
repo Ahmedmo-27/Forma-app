@@ -14,6 +14,7 @@ import 'package:forma_member/state/session_scope.dart';
 import 'package:forma_member/theme/forma_palette.dart';
 import 'package:forma_member/theme/tenant_theme.dart';
 import 'package:forma_member/ui/ui.dart';
+import 'package:forma_member/widgets/visit_calendar.dart';
 
 Map<String, dynamic> _order(String id, String status, String mode, {Map<String, dynamic>? online, String? rejection}) => {
       'id': id, 'orderNo': 'AO-$id', 'kind': 'package', 'status': status, 'paymentMode': mode, 'amount': 900,
@@ -107,8 +108,11 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.byType(ListGroup), findsNWidgets(2));
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    // The month counts; the calendar has a 1 and a 2 of its own.
+    Finder count(String n) => find.byElementPredicate((e) =>
+        e.widget is Text && (e.widget as Text).data == n && e.findAncestorWidgetOfExactType<VisitCalendar>() == null);
+    expect(count('2'), findsOneWidget);
+    expect(count('1'), findsOneWidget);
     expect(find.text('Spin'), findsOneWidget);
   });
 

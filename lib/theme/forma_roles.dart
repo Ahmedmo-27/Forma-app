@@ -86,6 +86,42 @@ class FormaRoles extends ThemeExtension<FormaRoles> {
 
   static FormaRoles of(BuildContext context) => Theme.of(context).extension<FormaRoles>()!;
 
+  /// Brand fill with depth: the seed sweeping into a deeper, slightly hue-turned
+  /// shade. The far end only moves away from [onPrimary], so text stays ≥ 4.5:1.
+  LinearGradient get brandGradient {
+    final s = ColorMath.toOklch(primary);
+    final lighten = ColorMath.luminance(onPrimary) < ColorMath.luminance(primary); // dark text → go lighter
+    final end = ColorMath.fit(
+      ColorMath.oklch((s[0] + (lighten ? .1 : -.12)).clamp(0.0, 1.0), s[1] * 1.1, s[2] + 18),
+      onPrimary,
+      4.5,
+      lighten ? 1 : -1,
+    );
+    return LinearGradient(
+      begin: AlignmentDirectional.topStart,
+      end: AlignmentDirectional.bottomEnd,
+      colors: [primary, end],
+    );
+  }
+
+  /// Stripe paint over [brandGradient]: shades away from [onPrimary], so it only adds contrast.
+  Color get brandStripe =>
+      (ColorMath.luminance(onPrimary) > ColorMath.luminance(primary) ? const Color(0xFF000000) : _white).withValues(
+        alpha: .09,
+      );
+
+  /// Soft lift under cards, tinted with the gym colour. None in dark mode, where the border carries it.
+  List<BoxShadow> get cardShadow => brightness == Brightness.dark
+      ? const []
+      : [
+          BoxShadow(
+            color: Color.lerp(ink, primary, .35)!.withValues(alpha: .10),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(color: ink.withValues(alpha: .05), blurRadius: 2, offset: const Offset(0, 1)),
+        ];
+
   static const _statusHues = {'success': 145.0, 'warning': 70.0, 'error': 27.0, 'info': 250.0};
   static const _white = Color(0xFFFFFFFF);
 

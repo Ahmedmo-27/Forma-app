@@ -124,7 +124,9 @@ class TenantTheme {
       cardTheme: CardThemeData(
         color: r.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        // Same soft gym-tinted lift as SurfaceCard; dark mode stays flat.
+        elevation: r.brightness == Brightness.light ? 2 : 0,
+        shadowColor: Color.lerp(r.ink, r.primary, .35)!.withValues(alpha: .25),
         margin: EdgeInsets.zero,
         shape: rr(AppRadius.lg, hairline),
       ),
@@ -207,15 +209,16 @@ class TenantTheme {
         errorStyle: TextStyle(color: r.error, fontSize: 12),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: r.surfaceSunken,
+        backgroundColor: r.primaryContainer,
         selectedColor: r.ink,
         disabledColor: r.surfaceSunken,
-        labelStyle: TextStyle(fontFamily: AppType.body, fontSize: 13, fontWeight: FontWeight.w700, color: r.ink),
+        labelStyle:
+            TextStyle(fontFamily: AppType.body, fontSize: 13, fontWeight: FontWeight.w700, color: r.onPrimaryContainer),
         secondaryLabelStyle: TextStyle(fontFamily: AppType.body, fontSize: 13, fontWeight: FontWeight.w700, color: r.onInk),
         side: BorderSide.none,
         shape: rr(AppRadius.sm),
         checkmarkColor: r.onInk,
-        iconTheme: IconThemeData(color: r.ink, size: 16),
+        iconTheme: IconThemeData(color: r.onPrimaryContainer, size: 16),
         padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s8),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(

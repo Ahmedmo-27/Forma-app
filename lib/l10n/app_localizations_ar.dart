@@ -1575,7 +1575,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountRemoves =>
-      'يُحذف الآن: اسم الدخول وكلمة المرور، والهواتف المسجّلة لاستقبال الإشعارات.';
+      'يُحذف الآن: اسم الدخول وكلمة المرور، والهواتف المسجّلة لاستقبال الإشعارات، وبيانات الصحة القادمة من ساعتك.';
 
   @override
   String get deleteAccountGymKeeps =>
@@ -3145,7 +3145,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'اكتب وزنك وأي أرقام تانية، أو امسح ورقة InBody بالكاميرا أو صورة أو PDF. التطبيق بيملا الأرقام؛ راجع كل رقم قبل ما تحفظ. غيّر يوم القياس لو ماكانش النهارده. الكوتش بيشوف قياساتك بس طول ما معاك تدريب شخصي.';
 
   @override
-  String get tourTrendBody => 'وزنك اتغير إزاي مع الوقت، والفرق من أول قياس.';
+  String get tourTrendBody =>
+      'وزنك اتغير إزاي مع الوقت، والفرق من أول قياس. دوس على الخط تشوف وزنك في يوم معيّن.';
 
   @override
   String get tourMeasureListBody =>
@@ -3279,7 +3280,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeBookClassHint => 'لم تحجز أي حصة بعد. شاهد الحصص المتاحة.';
 
   @override
-  String get tourHomeBookBody => 'لسه ما حجزتش كلاس؟ من هنا تفتح الجدول وتحجز.';
+  String get tourHomeBookBody =>
+      'لسه ما حجزتش كلاس؟ أقرب كلاس تقدر تحجزه بيظهر هنا لو فيه. دوس على الكارت تشوف يومه في الجدول.';
 
   @override
   String get classDetailsHint => 'عرض تفاصيل الحصة';
@@ -3305,4 +3307,337 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restOverBody => 'حان وقت المجموعة التالية.';
+
+  @override
+  String get progressTitle => 'تقدمك';
+
+  @override
+  String get progressWeekStreak => 'أسابيع ورا بعض';
+
+  @override
+  String get progressThisMonth => 'زيارات الشهر ده';
+
+  @override
+  String get progressTotal => 'إجمالي الزيارات';
+
+  @override
+  String get progressStartStreak => 'تعالى الجيم الأسبوع ده عشان تبدأ سلسلة.';
+
+  @override
+  String get progressKeepStreak => 'تعالى مرة على الأقل كل أسبوع عشان تكمّل.';
+
+  @override
+  String progressNextBadge(int count, int milestone) {
+    return 'فاضل $count لشارة $milestone زيارة';
+  }
+
+  @override
+  String get progressAllBadges => 'خدت كل الشارات. أسطورة!';
+
+  @override
+  String progressBadges(int earned, int all) {
+    return 'الشارات: $earned من $all';
+  }
+
+  @override
+  String get tourHomeProgressBody =>
+      'سلسلة زياراتك والشارات. تعالى مرة على الأقل كل أسبوع عشان السلسلة متقطعش، وكل زيارة بتقربك من الشارة الجاية. دوس «شارك شهرك» عشان تبعت شهرك كصورة.';
+
+  @override
+  String get progressBadgeVisits => 'زيارة';
+
+  @override
+  String get progressBadgeWeeks => 'أسابيع';
+
+  @override
+  String progressMonthRing(int count, int goal) {
+    return '$count من $goal زيارة الشهر ده';
+  }
+
+  @override
+  String progressBadgeA11y(int count, String unit, String state) {
+    return 'شارة $count $unit، $state';
+  }
+
+  @override
+  String get progressEarned => 'اتكسبت';
+
+  @override
+  String get progressLocked => 'لسه';
+
+  @override
+  String get phoneWidgetOff => 'مش متاح في الجيم بتاعك.';
+
+  @override
+  String get phoneWidgetWorkout => 'تمرين النهارده';
+
+  @override
+  String get phoneWidgetWorkoutStale => 'افتح Forma عشان تشوف تمرين النهارده.';
+
+  @override
+  String get phoneWidgetMyQr => 'الكود بتاعي';
+
+  @override
+  String get phoneWidgetScan => 'مسح الحصة';
+
+  @override
+  String get phoneWidgetRest => 'مفيش تمرين النهارده. ريّح جسمك.';
+
+  @override
+  String get shareMonth => 'شارك شهرك';
+
+  @override
+  String get shareAction => 'مشاركة';
+
+  @override
+  String get shareSeeThrough => 'شفافة';
+
+  @override
+  String get shareSave => 'حفظ في الصور';
+
+  @override
+  String get shareSaved => 'اتحفظت في صورك. ضيفها فوق الستوري بتاعتك كصورة.';
+
+  @override
+  String get shareSaveFailed =>
+      'الصورة متحفظتش. اسمح بالوصول للصور من الإعدادات وجرّب تاني.';
+
+  @override
+  String get shareGymColours => 'ألوان الجيم';
+
+  @override
+  String get shareFailed => 'الصورة متشاركتش. جرّب تاني.';
+
+  @override
+  String calendarDaysTrained(int count, String month) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم تمرين',
+      few: '$count أيام تمرين',
+      two: 'يومين تمرين',
+      one: 'يوم تمرين واحد',
+      zero: 'مفيش أيام تمرين',
+    );
+    return '$_temp0، $month';
+  }
+
+  @override
+  String get tourCalendarTitle => 'شهرك في نظرة';
+
+  @override
+  String get tourCalendarBody =>
+      'الأيام الملوّنة هي اللي جيت فيها. استخدم الأسهم تشوف شهور قديمة، و«شارك شهرك» عشان تبعت الشهر كصورة باسم الجيم، وتقدر تحط صورتك وراها، أو تحفظ واحدة شفافة تحطها على الستوري.';
+
+  @override
+  String get classOnNow => 'شغالة دلوقتي';
+
+  @override
+  String classStartsIn(String time) {
+    return 'هتبدأ بعد $time';
+  }
+
+  @override
+  String hoursLeft(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة',
+      few: '$hours ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursMinutesLeft(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة',
+      few: '$hours ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    return '$_temp0 و$minutes دقيقة';
+  }
+
+  @override
+  String recordBefore(String set) {
+    return 'قبل كده: $set';
+  }
+
+  @override
+  String get workoutLoggedCheer => 'اتسجل التمرين. عاش!';
+
+  @override
+  String get galleryTitle => 'المعرض';
+
+  @override
+  String get gallerySeeAll => 'عرض الكل';
+
+  @override
+  String galleryPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صورة',
+      few: '$count صور',
+      two: 'صورتين',
+      one: 'صورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryPhotoOf(int index, int count) {
+    return 'صورة $index من $count';
+  }
+
+  @override
+  String get galleryPhotoFailed => 'الصورة دي محملتش.';
+
+  @override
+  String get tourHomeGalleryBody =>
+      'صور فروع الجيم. دوس على أي واحدة عشان تشوفهم كلهم.';
+
+  @override
+  String get healthTitle => 'صحتي';
+
+  @override
+  String get healthConnectTitle => 'وصّل ساعتك';
+
+  @override
+  String healthPointReads(String hub) {
+    return 'فورما بتقرأ خطواتك والسعرات والنوم ونبض القلب والتمارين كل يوم من $hub، ومش بتغيّر فيها حاجة.';
+  }
+
+  @override
+  String healthPointWatchApp(String hub) {
+    return 'من تطبيق ساعتك، زي Samsung Health أو Garmin Connect، شغّل المشاركة مع $hub. ساعة Apple بتعمل ده لوحدها.';
+  }
+
+  @override
+  String get healthPointPrivate =>
+      'إنت بس اللي بتشوف الأرقام دي في التطبيق. الجيم والكوتش مش بيشوفوها.';
+
+  @override
+  String get healthPointDelete =>
+      'تقدر تلغي التوصيل في أي وقت، وفورما بتمسح الأرقام اللي حفظتها.';
+
+  @override
+  String get healthConnectAction => 'توصيل';
+
+  @override
+  String get healthInstall => 'تنزيل Health Connect';
+
+  @override
+  String get healthNeedsApp =>
+      'موبايلك محتاج تطبيق Health Connect من Google Play، أو آخر إصدار منه.';
+
+  @override
+  String get healthUnavailable =>
+      'الموبايل ده مش بيدعم مشاركة بيانات الصحة مع التطبيقات.';
+
+  @override
+  String get healthNotAllowed =>
+      'فورما مش مسموح لها تقرأ بيانات صحتك. لو مفيش حاجة فتحت، اسمح لفورما من إعدادات Health Connect على موبايلك.';
+
+  @override
+  String get healthAllow => 'سماح';
+
+  @override
+  String healthNoData(String hub) {
+    return 'مفيش بيانات صحة لسه. اتأكد إن تطبيق ساعتك بيشارك مع $hub، وإن فورما مسموح لها تقرأها.';
+  }
+
+  @override
+  String get healthToday => 'النهارده';
+
+  @override
+  String get healthSteps => 'خطوة';
+
+  @override
+  String get healthSleep => 'ساعات النوم';
+
+  @override
+  String get healthActiveKcal => 'سعرات النشاط';
+
+  @override
+  String get healthHeartRate => 'متوسط النبض';
+
+  @override
+  String get healthRestingHeartRate => 'النبض وقت الراحة';
+
+  @override
+  String get healthStepsWeek => 'الخطوات في آخر 7 أيام';
+
+  @override
+  String get healthNone => 'مفيش بيانات';
+
+  @override
+  String get healthWorkouts => 'تمارين من ساعتك';
+
+  @override
+  String healthMinutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String healthKcal(int count) {
+    return '$count سعرة';
+  }
+
+  @override
+  String healthFrom(String sources) {
+    return 'المصدر: $sources';
+  }
+
+  @override
+  String healthSynced(String time) {
+    return 'آخر مزامنة $time';
+  }
+
+  @override
+  String get healthDisconnect => 'إلغاء التوصيل والمسح';
+
+  @override
+  String get healthDisconnectQuestion => 'تلغي توصيل ساعتك؟';
+
+  @override
+  String get healthDisconnectBody =>
+      'فورما هتمسح أرقام الصحة اللي حفظتها ومش هتقرأ أرقام جديدة على الموبايل ده. ساعتك وتطبيقها هيحتفظوا ببياناتهم.';
+
+  @override
+  String get healthDisconnected =>
+      'تم إلغاء التوصيل ومسح بيانات صحتك من فورما.';
+
+  @override
+  String get healthRun => 'جري';
+
+  @override
+  String get healthWalk => 'مشي';
+
+  @override
+  String get healthRide => 'عجلة';
+
+  @override
+  String get healthSwim => 'سباحة';
+
+  @override
+  String get healthStrength => 'تمارين قوة';
+
+  @override
+  String get healthYoga => 'يوجا';
+
+  @override
+  String get healthWorkout => 'تمرين';
+
+  @override
+  String get tourHealthSub => 'الخطوات والنوم والنبض من ساعتك';
+
+  @override
+  String get tourHealthBody =>
+      'وصّل ساعتك من هنا عشان تشوف خطواتك ونومك ونبضك وتمارينك في التطبيق. إنت بس اللي بتشوفها.';
 }

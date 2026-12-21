@@ -191,6 +191,9 @@ class Subscription {
 
   bool get isSessionBased => sessionLimit != null;
 
+  /// No visit count to use up (no limit, or a limit of 0): unlimited check-ins.
+  bool get unlimitedVisits => (sessionLimit ?? 0) <= 0;
+
   int? get daysLeft {
     final end = endDate;
     if (end == null) return null;

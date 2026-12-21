@@ -296,6 +296,7 @@ class _CategoryTile extends StatelessWidget {
     final (bg, fg) = colors;
     final price = minPrice == null ? null : '${l10n.shopFrom} ${formatAmount(minPrice!)} ${l10n.currencyEgp}';
     return PressScale(
+      pressedScale: .98,
       builder: (context, states) => Material(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -584,6 +585,7 @@ class PackageOfferCard extends StatelessWidget {
           );
 
     return PressScale(
+      pressedScale: .98,
       builder: (context, states) => Material(
         color: r.surface,
         shape: RoundedRectangleBorder(
@@ -673,13 +675,13 @@ class _FeatureChip extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-      decoration: BoxDecoration(color: r.surfaceSunken, borderRadius: BorderRadius.circular(AppRadius.sm)),
+      decoration: BoxDecoration(color: r.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: r.muted), const SizedBox(width: AppSpace.s4)],
+          if (icon != null) ...[Icon(icon, size: 14, color: r.onPrimaryContainer), const SizedBox(width: AppSpace.s4)],
           Flexible(
-            child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: r.ink)),
+            child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: r.onPrimaryContainer)),
           ),
         ],
       ),

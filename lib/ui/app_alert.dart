@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
+import 'busy_swap.dart';
 import 'tone.dart';
 
 /// Inline status banner: tonal by default, [filled] for blocking errors.
@@ -21,7 +24,9 @@ class AppAlert extends StatelessWidget {
   final String message;
   final IconData? icon;
   final String? actionLabel;
-  final VoidCallback? onAction;
+
+  /// Return the reload's Future and the button shows a spinner until it ends.
+  final FutureOr<void> Function()? onAction;
   final bool filled;
 
   @override
@@ -45,16 +50,23 @@ class AppAlert extends StatelessWidget {
             Expanded(child: Text(message, style: text)),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(width: AppSpace.s8),
-              TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(
-                  foregroundColor: fg,
-                  minimumSize: const Size(48, 32),
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s8),
-                  tapTargetSize: MaterialTapTargetSize.padded,
-                  visualDensity: VisualDensity.compact,
+              BusyAction(
+                action: onAction!,
+                builder: (context, busy, run) => TextButton(
+                  onPressed: run,
+                  style: TextButton.styleFrom(
+                    foregroundColor: fg,
+                    minimumSize: const Size(48, 32),
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s8),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: BusySwap(
+                    busy: busy,
+                    color: fg,
+                    child: Text(actionLabel!, style: text.copyWith(fontWeight: FontWeight.w800)),
+                  ),
                 ),
-                child: Text(actionLabel!, style: text.copyWith(fontWeight: FontWeight.w800)),
               ),
             ],
           ],

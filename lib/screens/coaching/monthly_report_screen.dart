@@ -10,6 +10,7 @@ import '../../theme/forma_roles.dart';
 import '../../ui/ui.dart';
 import '../../widgets/action_feedback.dart';
 import '../../widgets/coach_note_card.dart';
+import '../../widgets/share_month.dart';
 
 /// My coach → Monthly report: a month of PT (sessions, visits, workouts, records, plan followed, weight, check-ins)
 /// with the coach's notes. Only months with PT can be picked.
@@ -137,6 +138,23 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
       if (report.records.isNotEmpty) ...[
         const SizedBox(height: AppSpace.s12),
         Text(l10n.reportNewRecords(report.records.join(' · ')), style: text.bodyMedium?.copyWith(color: r.muted)),
+      ],
+      if (report.visits > 0) ...[
+        const SizedBox(height: AppSpace.s12),
+        // The numbers to be proud of: never the weight or the coach's notes.
+        OutlinedButton.icon(
+          onPressed: () => showShareMonth(
+            context,
+            month: _monthDate(report.month),
+            stats: [
+              (report.visits, l10n.reportVisits),
+              if (report.workouts > 0) (report.workouts, l10n.reportWorkouts),
+              if (report.records.isNotEmpty) (report.records.length, l10n.reportRecords),
+            ],
+          ),
+          icon: const Icon(Icons.share_outlined),
+          label: Text(l10n.shareMonth),
+        ),
       ],
       if (report.notes.isNotEmpty) ...[
         SectionHeader(l10n.coachNotesTitle),

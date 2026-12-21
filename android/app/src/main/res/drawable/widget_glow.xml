@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fades in towards the far corner; WorkoutWidget tints it with the end of the gym's gradient. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="315"
+        android:endColor="#FFFFFFFF"
+        android:startColor="#00FFFFFF" />
+    <corners android:radius="20dp" />
+</shape>

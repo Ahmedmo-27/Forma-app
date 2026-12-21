@@ -15,6 +15,7 @@ import 'package:forma_member/screens/coaching/progress_view.dart';
 import 'package:forma_member/screens/home_shell.dart';
 import 'package:forma_member/screens/training/log_workout_screen.dart';
 import 'package:forma_member/screens/training/pt_preview_screen.dart';
+import 'package:forma_member/screens/training/record_dialog.dart';
 import 'package:forma_member/screens/training/training_screen.dart';
 import 'package:forma_member/ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -290,6 +291,75 @@ void main() {
     await t.pumpAndSettle();
     expect(tr.of('PUT').single.$2, '$base/workouts/$id');
     expect(await a.store.readDraft(), isNull);
+  });
+
+  group('new records', () {
+    TrainingOverview overview({Object? streak = 3}) => TrainingOverview.fromJson({...overviewJson(), 'streakWeeks': streak});
+    OwnWorkout sets(List<Map<String, num>> sets, {String id = 'new', String exercise = 'bench1'}) => OwnWorkout(
+      id: id,
+      date: today,
+      exercises: [LoggedExercise.fromJson({...bench, 'exerciseId': exercise, 'sets': sets})],
+    );
+
+    test('scores a set as the server does', () {
+      const w = TrackingType.repsWeight;
+      expect(const TrainingSet(reps: 10, weightKg: 60).score(w), closeTo(80, .001));
+      expect(const TrainingSet(reps: 20, weightKg: 60).score(w), const TrainingSet(reps: 12, weightKg: 60).score(w));
+      expect(const TrainingSet(reps: 10).score(w), 0);
+      expect(const TrainingSet(weightKg: 60).score(w), 0);
+      expect(const TrainingSet(durationSec: 90).score(TrackingType.distanceTime), 0);
+    });
+
+    test('only a set better than a known best counts', () {
+      final found = overview().recordsIn(sets([{'reps': 8, 'weightKg': 62.5}, {'reps': 8, 'weightKg': 65}])).single;
+      expect((found.before.weightKg, found.set.weightKg), (60, 65));
+      expect(overview().recordsIn(sets([{'reps': 9, 'weightKg': 60}])), hasLength(1)); // More reps count too.
+      expect(overview().recordsIn(sets([{'reps': 8, 'weightKg': 60}])), isEmpty);
+      expect(overview().recordsIn(sets([{'reps': 8, 'weightKg': 90}], exercise: 'first-time')), isEmpty);
+      expect(overview(streak: null).recordsIn(sets([{'reps': 8, 'weightKg': 90}])), isEmpty); // The gym has them off.
+    });
+
+    test('a workout waiting on the phone is a best too, but never against itself', () {
+      final waiting = overview().withWorkouts([sets([{'reps': 8, 'weightKg': 70}], id: 'waiting')]);
+      expect(waiting.recordsIn(sets([{'reps': 8, 'weightKg': 65}])), isEmpty);
+      expect(waiting.recordsIn(sets([{'reps': 8, 'weightKg': 70}], id: 'waiting')), hasLength(1));
+    });
+
+    for (final (kg, isRecord) in [('65', true), ('60', false)]) {
+      testWidgets('saving $kg kg ${isRecord ? 'shows the record' : 'just says it is saved'}', (t) async {
+        await t.pumpWidget(demoApp(session(), TrainingScreen(api: api(transport()))));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Log a workout'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Copy my last workout'));
+        await t.pumpAndSettle();
+        await t.enterText(find.widgetWithText(TextField, '60'), kg);
+        await t.tap(find.text('Save'));
+        await t.pumpAndSettle();
+        expect(find.byType(LogWorkoutScreen), findsNothing);
+        if (!isRecord) {
+          expect(find.byType(RecordDialog), findsNothing);
+          return;
+        }
+        expect(find.descendant(of: find.byType(RecordDialog), matching: find.text('8 reps × 65 kg')), findsOneWidget);
+        expect(find.text('Before: 8 reps × 60 kg'), findsOneWidget);
+        await t.tap(find.text('Done'));
+        await t.pumpAndSettle();
+        expect(find.byType(RecordDialog), findsNothing);
+      });
+    }
+
+    for (final lang in ['en', 'ar']) {
+      testWidgets('the card fits big text on a small phone ($lang)', (t) async {
+        t.view.physicalSize = const Size(360 * 3, 740 * 3);
+        t.view.devicePixelRatio = 3;
+        addTearDown(t.view.reset);
+        final rec = overview().recordsIn(sets([{'reps': 8, 'weightKg': 65}])).single;
+        await t.pumpWidget(demoApp(session(), RecordDialog(records: [rec, rec, rec]), lang: lang, textScale: 2));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('a draft goes away with Start over and with Leave', (t) async {

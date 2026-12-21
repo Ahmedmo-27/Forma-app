@@ -9,20 +9,27 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../core/screen_awake.dart';
 import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
+import '../models/catalog.dart';
 import '../models/member_actions.dart';
 import '../models/member_profile.dart';
 import '../models/occupancy.dart';
+import '../models/visit_progress.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 import '../widgets/action_feedback.dart';
+import '../widgets/catalog_widgets.dart' show formatAmount;
 import '../widgets/gym_busyness_card.dart';
+import '../widgets/gallery_section.dart';
+import '../widgets/progress_card.dart';
 import '../widgets/reload_on_show.dart';
+import '../widgets/share_month.dart';
 import 'class_scan_screen.dart';
 import 'coaching/coaching_screen.dart';
 import 'home_shell.dart';
+import 'schedule_tab.dart' show bookClass;
 import 'training/training_screen.dart';
 
 /// Home offers Renew from this many days or sessions left.
@@ -42,15 +49,25 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   String? _error;
   MyBooking? _nextClass;
 
+  /// With nothing booked: the class to offer, and whether several branches make its branch worth naming.
+  ScheduleSlot? _offer;
+  bool _offerBranch = false;
+  bool _booking = false;
+
+  /// The next class's photo link. Each load signs a new link; the old one stays while it is the same picture,
+  /// so the photo is not downloaded and faded in again.
+  String? _classPhoto;
+
   /// The bookings answered at least once, so "Book a class" never flashes while they load.
   bool _nextClassKnown = false;
   GymOccupancy? _occupancy;
   String? _occupancyBranch;
+  VisitProgress? _progress;
   Timer? _occupancyTimer;
   bool? _wasFailing;
 
   @override
-  Future<void> reload() => Future.wait([_loadNextClass(), _loadOccupancy()]);
+  Future<void> reload() => Future.wait([_loadNextClass(), _loadOccupancy(), _loadProgress(), _loadWorkout()]);
 
   @override
   void didChangeDependencies() {
@@ -65,7 +82,10 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
     _wasFailing = failing;
     // Busyness changes through the day; keep it fresh while Home is the tab on screen.
     if (Visibility.of(context)) {
-      _occupancyTimer ??= Timer.periodic(const Duration(minutes: 2), (_) => _loadOccupancy());
+      _occupancyTimer ??= Timer.periodic(const Duration(minutes: 2), (_) {
+        setState(() {}); // "Starts in" counts down too.
+        _loadOccupancy();
+      });
     } else {
       _occupancyTimer?.cancel();
       _occupancyTimer = null;
@@ -104,6 +124,29 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
     } catch (_) {}
   }
 
+  /// Streak, month ring and badges from the latest check-ins. A failed refresh keeps the last answer.
+  Future<void> _loadProgress() async {
+    final config = SessionScope.read(context).appConfig;
+    if (config.isGuest || !config.progress) {
+      if (_progress != null) setState(() => _progress = null);
+      return;
+    }
+    try {
+      final page = await SessionScope.read(context).attendance(limit: 100);
+      final visits = page.items.map((c) => c.at).whereType<DateTime>();
+      if (mounted) setState(() => _progress = VisitProgress.from(visits, total: page.total, now: clock.now()));
+    } catch (_) {}
+  }
+
+  /// Today's workout for the phone's home-screen widget; Home itself shows none of it.
+  Future<void> _loadWorkout() async {
+    final session = SessionScope.read(context);
+    if (session.appConfig.isGuest || !session.appConfig.modules.coaching) return;
+    try {
+      await coachingApiFor(session).today();
+    } catch (_) {}
+  }
+
   bool get _bookingOn {
     final config = SessionScope.read(context).appConfig;
     return config.modules.booking && !config.isGuest;
@@ -112,20 +155,39 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   /// The next class the member is booked into. A failed refresh keeps the last answer.
   Future<void> _loadNextClass() async {
     if (!_bookingOn) {
-      if (_nextClass != null) setState(() => _nextClass = null);
+      if (_nextClass != null || _offer != null) setState(() => _nextClass = _offer = null);
       return;
     }
+    final offerOn = SessionScope.read(context).appConfig.classOffer && (ShellNavigator.maybeOf(context)?.has('schedule') ?? false);
     try {
       final bookings = await SessionScope.read(context).myBookings();
       final upcoming = bookings.upcoming.where((b) => b.isActive && b.endAt.isAfter(clock.now())).toList()
         ..sort((a, b) => a.startAt.compareTo(b.startAt));
+      Schedule? schedule;
+      if (upcoming.isEmpty && offerOn && mounted) {
+        try {
+          schedule = await SessionScope.read(context).catalogSchedule();
+        } catch (_) {} // The plain "Book a class" row stands in.
+      }
       if (mounted) {
         setState(() {
           _nextClass = upcoming.isEmpty ? null : upcoming.first;
+          // Sorted by time. One in the member's package comes before one they pay for.
+          final open = (schedule?.slots ?? const <ScheduleSlot>[]).where((s) => s.bookable != null);
+          _offer = open.where((s) => s.bookable == 'package').firstOrNull ?? open.firstOrNull;
+          _offerBranch = (schedule?.branches.length ?? 0) > 1;
+          final photo = _nextClass?.image ?? (_offer?.look == 'icons' ? null : _offer?.image);
+          if (photo?.split('?').first != _classPhoto?.split('?').first) _classPhoto = photo;
           _nextClassKnown = true;
         });
       }
     } catch (_) {}
+  }
+
+  Future<void> _book(ScheduleSlot slot) async {
+    if (!await bookClass(context, slot, onStart: () => setState(() => _booking = true)) || !mounted) return;
+    await _loadNextClass();
+    if (mounted) setState(() => _booking = false);
   }
 
   Future<void> _scan() async {
@@ -209,19 +271,39 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
               ),
               if (!session.appConfig.isGuest) ...[
                 const SizedBox(height: AppSpace.s12),
-                OutlinedButton.icon(
+                PressScale(
                   key: TourKeys.of('homeScan'),
-                  onPressed: _scan,
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(l10n.classScanButton),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  builder: (context, states) => OutlinedButton.icon(
+                    statesController: states,
+                    onPressed: _scan,
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: Text(l10n.classScanButton),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  ),
                 ),
               ],
               LateContent(
                 children: [
                   if (_nextClass != null) ...[
                     SectionHeader(l10n.nextClass),
-                    _NextClassRow(key: TourKeys.of('homeNextClass'), booking: _nextClass!),
+                    _NextClassRow(key: TourKeys.of('homeNextClass'), booking: _nextClass!, photo: _classPhoto),
+                  ] else if (_offer case final slot?) ...[
+                    SectionHeader(l10n.homeBookClass),
+                    _ClassCard(
+                      key: TourKeys.of('homeBookClass'),
+                      name: slot.name,
+                      startAt: slot.startAt,
+                      endAt: slot.endAt,
+                      place: _offerBranch ? slot.branch.name : '',
+                      photo: _classPhoto,
+                      chip: slot.bookable == 'package'
+                          ? StatusChip(label: l10n.inYourPackage, tone: Tone.success)
+                          : slot.dropInPrice == null
+                          ? null
+                          : StatusChip(label: l10n.dropInPrice(formatAmount(slot.dropInPrice!)), tone: Tone.info),
+                      onBook: _booking ? null : () => _book(slot),
+                      booking: _booking,
+                    ),
                   ] else if (_nextClassKnown &&
                       _bookingOn &&
                       (ShellNavigator.maybeOf(context)?.has('schedule') ?? false)) ...[
@@ -247,6 +329,29 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
                       ),
                     ),
                   ],
+                ],
+              ),
+              LateContent(
+                children: [
+                  if (_progress != null && !session.appConfig.isGuest && session.appConfig.progress) ...[
+                    SectionHeader(l10n.progressTitle),
+                    ProgressCard(
+                      key: TourKeys.of('homeProgress'),
+                      progress: _progress!,
+                      // No session limit: unlimited check-ins, so no visit goal to count against.
+                      unlimited: profile.currentSubscription?.unlimitedVisits ?? false,
+                      onShare: _progress!.thisMonth == 0
+                          ? null
+                          : () => shareVisitMonth(
+                              context,
+                              month: clock.now(),
+                              visits: _progress!.thisMonth,
+                              days: _progress!.monthDays,
+                              streak: _progress!.weekStreak,
+                            ),
+                    ),
+                  ],
+                  const GallerySection(),
                 ],
               ),
               // Only with an active PT package: the backend sends `pt` only while sessions are left and it has not expired.
@@ -322,9 +427,7 @@ class _BrandBlock extends StatelessWidget {
     final upcoming = sub?.status == SubscriptionStatus.upcoming;
     final showDays = sub?.endDate != null && !upcoming;
 
-    return Container(
-      padding: const EdgeInsetsDirectional.all(AppSpace.s20),
-      decoration: BoxDecoration(color: r.primary, borderRadius: BorderRadius.circular(AppRadius.lg)),
+    return BrandBlock(
       child: DefaultTextStyle.merge(
         style: TextStyle(color: r.onPrimary),
         child: Column(
@@ -385,14 +488,17 @@ class _BrandBlock extends StatelessWidget {
             ],
             if (shopLabel != null) ...[
               const SizedBox(height: AppSpace.s16),
-              FilledButton(
-                onPressed: () => ShellNavigator.maybeOf(context)?.select('shop'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: r.onPrimary,
-                  foregroundColor: r.primary,
-                  minimumSize: const Size.fromHeight(AppSpace.targetMin),
+              PressScale(
+                builder: (context, states) => FilledButton(
+                  statesController: states,
+                  onPressed: () => ShellNavigator.maybeOf(context)?.select('shop'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: r.onPrimary,
+                    foregroundColor: r.primary,
+                    minimumSize: const Size.fromHeight(AppSpace.targetMin),
+                  ),
+                  child: Text(shopLabel!, textAlign: TextAlign.center),
                 ),
-                child: Text(shopLabel!, textAlign: TextAlign.center),
               ),
             ],
             Padding(
@@ -426,8 +532,8 @@ class _PassRow extends StatelessWidget {
             button: true,
             label: l10n.qrFullScreen,
             child: GestureDetector(
-              onTap: () => _openFullScreenQr(context, member),
-              child: _QrTile(code: code, color: r.bar, size: 112),
+              onTap: () => openFullScreenQr(context, member),
+              child: Pulse(color: r.onPrimary, child: _QrTile(code: code, color: r.bar, size: 112)),
             ),
           ),
         if (code != null) const SizedBox(width: AppSpace.s16),
@@ -500,7 +606,7 @@ class _QrTile extends StatelessWidget {
 }
 
 /// A large QR on plain white, for scanners at the front desk.
-void _openFullScreenQr(BuildContext context, Member member) =>
+void openFullScreenQr(BuildContext context, Member member) =>
     Navigator.of(context)
         .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => _FullScreenQr(member: member)));
 
@@ -590,50 +696,180 @@ class _FullScreenQrState extends State<_FullScreenQr> {
 }
 
 class _NextClassRow extends StatelessWidget {
-  const _NextClassRow({super.key, required this.booking});
+  const _NextClassRow({super.key, required this.booking, this.photo});
   final MyBooking booking;
+  final String? photo;
 
   @override
   Widget build(BuildContext context) {
-    final r = FormaRoles.of(context);
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final minutes = booking.endAt.difference(booking.startAt).inMinutes;
     final awaitingCard = booking.order?.awaitingCard ?? false;
     final (String label, Tone tone) = switch (booking.status) {
       'reserved' when awaitingCard => (l10n.bookingPayByCard, Tone.warning),
       'reserved' => (l10n.bookedPayAtGym, Tone.warning),
       _ => (l10n.bookedLabel, Tone.success),
     };
+    return _ClassCard(
+      name: booking.name,
+      startAt: booking.startAt,
+      endAt: booking.endAt,
+      photo: photo,
+      chip: StatusChip(label: label, tone: tone),
+    );
+  }
+}
+
+/// A class on Home, over its photo when the gym has one. A tap opens its day in the Schedule.
+class _ClassCard extends StatelessWidget {
+  const _ClassCard({
+    super.key,
+    required this.name,
+    required this.startAt,
+    required this.endAt,
+    this.place = '',
+    this.photo,
+    this.chip,
+    this.onBook,
+    this.booking,
+  });
+
+  final String name;
+  final DateTime startAt;
+  final DateTime endAt;
+
+  /// The branch, when it is worth naming.
+  final String place;
+  final Widget? chip;
+
+  /// [booking] is null for a class already booked: no Book button.
+  final VoidCallback? onBook;
+  final bool? booking;
+
+  /// The class photo, when the gym has one; the plain card otherwise.
+  final String? photo;
+
+  /// "Starts in 2h 15m" on the last day before the class, "On now" during it, null earlier.
+  String? _startsIn(AppLocalizations l10n) {
+    final now = clock.now();
+    if (!startAt.isAfter(now)) return l10n.classOnNow;
+    // Rounded up, so it never says 0 minutes.
+    final left = (startAt.difference(now).inSeconds / 60).ceil();
+    if (left >= 24 * 60) return null;
+    final (h, m) = (left ~/ 60, left % 60);
+    return l10n.classStartsIn(h == 0 ? l10n.minutesShort(m) : (m == 0 ? l10n.hoursLeft(h) : l10n.hoursMinutesLeft(h, m)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = FormaRoles.of(context);
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final minutes = endAt.difference(startAt).inMinutes;
     final nav = ShellNavigator.maybeOf(context);
+    final onTap = nav?.has('schedule') ?? false ? () => nav!.showScheduleDay(startAt) : null;
+    final startsIn = _startsIn(l10n);
+    final day = [AppDates.day(context, startAt), if (place.isNotEmpty) place].join(' · ');
+    final book = booking == null
+        ? null
+        : FilledButton(
+            onPressed: onBook,
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSpace.targetMin)),
+            child: BusySwap(busy: booking!, child: Text(l10n.bookClass)),
+          );
+    if (photo case final photo?) {
+      // Large text fills more of the card, so the whole photo goes dark behind it.
+      final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+      final small = text.bodyMedium?.copyWith(color: Colors.white);
+      return SurfaceCard(
+        padding: EdgeInsetsDirectional.zero,
+        onTap: onTap,
+        child: Stack(
+          children: [
+            // Dark while the photo loads, or if it can't: the white text reads either way.
+            Positioned.fill(child: ColoredBox(color: r.bar)),
+            Positioned.fill(
+              child: AppImage(photo, excludeFromSemantics: true, fallback: const SizedBox.shrink()),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, .55, 1],
+                    colors: [for (final a in [big ? .65 : .1, .65, .85]) Colors.black.withValues(alpha: a)],
+                  ),
+                ),
+              ),
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 180, minWidth: double.infinity),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(AppSpace.s16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (chip != null) Align(alignment: AlignmentDirectional.topEnd, child: chip),
+                    const SizedBox(height: AppSpace.s16),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (startsIn != null) Text(startsIn, style: small?.copyWith(fontWeight: FontWeight.w700)),
+                        Text(name, style: text.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                        Wrap(
+                          spacing: AppSpace.s8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(AppDates.time(context, startAt), style: ScoreText.time.copyWith(color: Colors.white)),
+                            if (minutes > 0) Text(l10n.minutesShort(minutes), style: small),
+                            Text(day, style: small),
+                          ],
+                        ),
+                        if (book != null) ...[const SizedBox(height: AppSpace.s12), book],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return SurfaceCard(
-      onTap: nav?.has('schedule') ?? false ? () => nav!.showScheduleDay(booking.startAt) : null,
-      child: Row(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: 64,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AppDates.time(context, booking.startAt), style: ScoreText.num.copyWith(color: r.ink)),
-                if (minutes > 0) Text(l10n.minutesShort(minutes), style: text.bodySmall?.copyWith(color: r.muted)),
-              ],
-            ),
+          Row(
+            children: [
+              SizedBox(
+                width: 64,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(AppDates.time(context, startAt), style: ScoreText.num.copyWith(color: r.ink)),
+                    if (minutes > 0) Text(l10n.minutesShort(minutes), style: text.bodySmall?.copyWith(color: r.muted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: text.titleSmall),
+                    Text(day, style: text.bodySmall?.copyWith(color: r.muted)),
+                    if (startsIn != null)
+                      Text(startsIn, style: text.bodySmall?.copyWith(color: r.primaryInk, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+              if (chip != null) ...[const SizedBox(width: AppSpace.s8), Flexible(child: chip!)],
+            ],
           ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(booking.name, style: text.titleSmall),
-                Text(AppDates.day(context, booking.startAt), style: text.bodySmall?.copyWith(color: r.muted)),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpace.s8),
-          Flexible(
-            child: StatusChip(label: label, tone: tone),
-          ),
+          if (book != null) ...[const SizedBox(height: AppSpace.s12), book],
         ],
       ),
     );

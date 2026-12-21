@@ -4,17 +4,21 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 
 import '../core/api_client.dart';
+import '../core/health_sync.dart';
+import '../core/phone_widget.dart';
 import '../core/push_service.dart';
 import '../core/session_store.dart';
 import '../models/app_config.dart';
 import '../models/attendance.dart';
 import '../models/card_checkin.dart';
 import '../models/catalog.dart';
+import '../models/coaching.dart';
 import '../models/member_actions.dart';
 import '../models/gym_branding.dart';
 import '../models/member_profile.dart';
 import '../models/news.dart';
 import '../models/occupancy.dart';
+import '../models/gallery.dart';
 import '../theme/forma_palette.dart';
 
 enum SessionStatus { restoring, signedOut, signedIn }
@@ -44,6 +48,42 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// FCM push; [PushService.init] runs at launch, registration follows sign-in.
   late final PushService push = PushService(api)..onNewsChanged = refreshBadges;
+
+  /// My health: watch data, once the member connects it.
+  HealthSync get health => _health;
+  late final _health = HealthSync(api);
+
+  /// Best effort, and only for a member who connected it on this phone.
+  void _syncHealth() {
+    final id = profile?.member.id;
+    if (id != null && appConfig.health && !appConfig.isGuest) unawaited(health.syncIfDue(id));
+  }
+
+  final _phoneWidget = PhoneWidget();
+
+  /// Hands the phone's home-screen widget what it shows; [bookings] and [visits] when just loaded.
+  void _updatePhoneWidget({List<MyBooking>? bookings, List<DateTime>? visits, CoachingToday? workout}) {
+    if (status != SessionStatus.signedIn || api.token == null) return;
+    // The gym's settings are not known yet: keep the last answer rather than "Not available at your gym".
+    if (identical(appConfig, AppConfig.fallback)) return;
+    unawaited(
+      _phoneWidget.save(
+        gym: gym?.name ?? '',
+        config: appConfig,
+        palette: palette,
+        locale: locale,
+        profile: profile,
+        bookings: bookings,
+        visits: visits,
+        workout: workout,
+      ),
+    );
+  }
+
+  void showWorkoutOnPhone(CoachingToday today) => _updatePhoneWidget(workout: today);
+
+  /// A home-screen widget that leads to one screen opened the app: go there, as a notification tap does.
+  Future<void> _openFromPhoneWidget() async => push.open(await _phoneWidget.takeOpened());
 
   /// Unread News, shown on the Account tab and its News row.
   final newsUnread = ValueNotifier<int>(0);
@@ -96,6 +136,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     };
     final token = await _store.readToken();
     if (token == null) {
+      unawaited(_phoneWidget.clear());
       status = SessionStatus.signedOut;
       notifyListeners();
       return;
@@ -113,6 +154,8 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     status = SessionStatus.signedIn;
     _observeLifecycle();
     notifyListeners();
+    _updatePhoneWidget();
+    unawaited(_openFromPhoneWidget());
     _registerPush();
     push.sendPendingRead();
     unawaited(refreshBadges());
@@ -125,6 +168,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     locale = code == null ? null : Locale(code);
     await _store.writeLocale(code);
     notifyListeners();
+    _updatePhoneWidget();
     unawaited(push.updateLocale());
   }
 
@@ -164,6 +208,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     status = SessionStatus.signedIn;
     _observeLifecycle();
     notifyListeners();
+    unawaited(_openFromPhoneWidget());
     _registerPush();
     push.sendPendingRead();
     unawaited(refreshBadges());
@@ -196,6 +241,8 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
       await _adoptConfig(data['appConfig']);
       mustChangePassword = data['mustChangePassword'] == true;
       notifyListeners();
+      _updatePhoneWidget();
+      _syncHealth();
       return profile!;
     } on ApiException catch (e) {
       await handleApiError(e);
@@ -241,6 +288,8 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || status != SessionStatus.signedIn) return;
     unawaited(refreshBadges());
+    unawaited(_openFromPhoneWidget());
+    _syncHealth();
     if (!profileRefreshFailed) return;
     _retryTimer?.cancel();
     _retryTimer = null;
@@ -260,6 +309,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
       final data = await api.get('/member-portal/config');
       await _adoptConfig(data['appConfig']);
       notifyListeners();
+      _updatePhoneWidget();
     } on ApiException catch (e) {
       await handleApiError(e);
       rethrow;
@@ -305,9 +355,14 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<AttendancePage> attendance({int page = 1, int limit = 20}) async {
+    final token = api.token;
     try {
       final data = await api.get('/member-portal/attendance', query: {'page': page, 'limit': limit});
-      return AttendancePage.fromJson(data);
+      final result = AttendancePage.fromJson(data);
+      if (page == 1 && api.token == token) {
+        _updatePhoneWidget(visits: result.items.map((c) => c.at).whereType<DateTime>().toList());
+      }
+      return result;
     } on ApiException catch (e) {
       await handleApiError(e);
       rethrow;
@@ -375,7 +430,15 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   Future<GymOccupancy> occupancy() =>
       _guarded(() async => GymOccupancy.fromJson(await api.get('/member-portal/occupancy')));
 
-  Future<MyBookings> myBookings() => _guarded(() async => MyBookings.fromJson(await api.get('/member-portal/bookings')));
+  /// The gym's branch photos; empty when the gym has the Gallery off.
+  Future<GymGallery> gallery() => _guarded(() async => GymGallery.fromJson(await api.get('/member-portal/gallery')));
+
+  Future<MyBookings> myBookings() => _guarded(() async {
+    final token = api.token;
+    final result = MyBookings.fromJson(await api.get('/member-portal/bookings'));
+    if (api.token == token) _updatePhoneWidget(bookings: result.upcoming);
+    return result;
+  });
 
   /// Book a class. The server decides: included in the package, or a drop-in,
   /// paid at the gym or by card ([paymentMode] "at_gym" / "online").
@@ -384,11 +447,17 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
           'slotId': slotId,
           'paymentMode': ?paymentMode,
         });
-        return MyBooking.fromJson(data['booking'] as Map<String, dynamic>);
+        final booking = MyBooking.fromJson(data['booking'] as Map<String, dynamic>);
+        _phoneWidget.booked(booking);
+        _updatePhoneWidget();
+        return booking;
       });
 
-  Future<void> cancelBooking(String bookingId) =>
-      _guarded(() => api.post('/member-portal/bookings/$bookingId/cancel'));
+  Future<void> cancelBooking(String bookingId) => _guarded(() async {
+    await api.post('/member-portal/bookings/$bookingId/cancel');
+    _phoneWidget.cancelled(bookingId);
+    _updatePhoneWidget();
+  });
 
   /// Join the waitlist of a full class.
   Future<void> joinWaitlist(String slotId) => _guarded(() => api.post('/member-portal/waitlist/$slotId'));
@@ -494,6 +563,9 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
       await handleApiError(e);
       rethrow;
     }
+    // A new login later must not start sending watch data again on its own.
+    final id = profile?.member.id;
+    if (id != null) await health.forget(id);
     await logout(notice: notice);
   }
 
@@ -529,6 +601,7 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
     _retryAttempt = 0;
     profileRefreshFailed = false;
     offline = false;
+    unawaited(_phoneWidget.clear());
     await _store.clear();
     gym = null;
     profile = null;

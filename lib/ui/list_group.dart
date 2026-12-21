@@ -18,6 +18,12 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: AppSpace.s4, end: AppSpace.s4, top: AppSpace.s16, bottom: AppSpace.s8),
       child: Row(
         children: [
+          Container(
+            width: 3,
+            height: 12,
+            margin: const EdgeInsetsDirectional.only(end: AppSpace.s8),
+            decoration: BoxDecoration(color: r.primaryInk, borderRadius: BorderRadius.circular(AppRadius.xs)),
+          ),
           Expanded(
             child: Semantics(
               header: true,
@@ -58,6 +64,7 @@ class ListGroup extends StatelessWidget {
             color: r.surface,
             border: Border.all(color: r.border),
             borderRadius: BorderRadius.circular(AppRadius.lg),
+            boxShadow: r.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.lg - 1),
@@ -121,8 +128,11 @@ class ListRow extends StatelessWidget {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: r.surfaceSunken, borderRadius: BorderRadius.circular(AppRadius.md)),
-                  child: Icon(icon, size: 22, color: iconColor ?? r.ink),
+                  decoration: BoxDecoration(
+                    color: iconColor == null ? r.primaryContainer : r.surfaceSunken,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(icon, size: 22, color: iconColor ?? r.onPrimaryContainer),
                 ),
                 const SizedBox(width: AppSpace.s12),
               ],

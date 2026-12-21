@@ -18,6 +18,7 @@ import '../widgets/privacy_link.dart';
 import 'change_password_screen.dart';
 import 'coaching/progress_view.dart';
 import 'delete_account_screen.dart';
+import 'health_screen.dart';
 import 'home_shell.dart' show badgeCount;
 import 'news_screen.dart';
 import 'photo_screens.dart';
@@ -51,6 +52,10 @@ class AccountTab extends StatelessWidget {
       (Icons.location_on_outlined, l10n.branch, m?.branch, false),
       (Icons.sports_outlined, l10n.coach, m?.coach, false),
     ].where((d) => d.$3 != null && d.$3!.isNotEmpty).toList();
+
+    final config = session.appConfig;
+    final hasProgress = !guest && (config.modules.coaching || (config.modules.training && config.training.measurements));
+    final hasHealth = !guest && config.health;
 
     Widget value(String v) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -101,18 +106,24 @@ class AccountTab extends StatelessWidget {
             ),
           ],
         ),
-        if (!guest &&
-            (session.appConfig.modules.coaching ||
-                (session.appConfig.modules.training && session.appConfig.training.measurements))) ...[
+        if (hasProgress || hasHealth) ...[
           const SizedBox(height: AppSpace.gapSection),
           ListGroup(
             children: [
-              ListRow(
-                key: TourKeys.of('accountProgress'),
-                icon: Icons.monitor_weight_outlined,
-                title: l10n.myProgress,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProgressScreen())),
-              ),
+              if (hasProgress)
+                ListRow(
+                  key: TourKeys.of('accountProgress'),
+                  icon: Icons.monitor_weight_outlined,
+                  title: l10n.myProgress,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProgressScreen())),
+                ),
+              if (hasHealth)
+                ListRow(
+                  key: TourKeys.of('accountHealth'),
+                  icon: Icons.watch_outlined,
+                  title: l10n.healthTitle,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HealthScreen())),
+                ),
             ],
           ),
         ],
@@ -400,7 +411,7 @@ class _ProfileHeader extends StatelessWidget {
       width: 64,
       height: 64,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: r.primary, borderRadius: radius),
+      decoration: BoxDecoration(gradient: r.brandGradient, borderRadius: radius),
       child: initials.isEmpty
           ? Icon(Icons.person_outline, color: r.onPrimary, size: 32)
           : Text(

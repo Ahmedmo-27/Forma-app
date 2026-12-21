@@ -3,12 +3,16 @@ import 'package:flutter/scheduler.dart';
 
 import '../theme/app_tokens.dart';
 
-/// Shrinks a card or a big button slightly while it is held. Hand [builder]'s controller to the
-/// InkWell or button inside: it knows when a touch became a scroll or went to a button on the card.
+/// Shrinks a card or a button while it is held and springs back with a small bounce.
+/// Hand [builder]'s controller to the InkWell or button inside: it knows when a touch
+/// became a scroll or went to a button on the card.
 class PressScale extends StatefulWidget {
-  const PressScale({super.key, required this.builder});
+  const PressScale({super.key, required this.builder, this.pressedScale = .95});
 
   final Widget Function(BuildContext context, WidgetStatesController states) builder;
+
+  /// How small it gets while held; big cards use a gentler .98.
+  final double pressedScale;
 
   @override
   State<PressScale> createState() => _PressScaleState();
@@ -40,9 +44,10 @@ class _PressScaleState extends State<PressScale> {
 
   @override
   Widget build(BuildContext context) => AnimatedScale(
-    scale: _pressed ? .98 : 1,
-    duration: AppMotion.of(context, AppMotion.fast),
-    curve: AppMotion.ease,
+    scale: _pressed ? widget.pressedScale : 1,
+    // Quick in, springy out.
+    duration: AppMotion.of(context, _pressed ? AppMotion.fast : AppMotion.slow),
+    curve: _pressed ? AppMotion.ease : AppMotion.spring,
     child: widget.builder(context, _states),
   );
 }

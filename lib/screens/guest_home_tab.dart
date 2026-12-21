@@ -8,6 +8,7 @@ import '../theme/app_tokens.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 import '../widgets/action_feedback.dart';
+import '../widgets/gallery_section.dart';
 import 'home_shell.dart';
 
 /// First tab for guests: they are in the gym's system but not subscribed yet,
@@ -63,6 +64,7 @@ class GuestHomeTab extends StatelessWidget {
                 ),
             ],
           ),
+          const GallerySection(),
         ],
       ),
     );
@@ -96,9 +98,7 @@ class _WelcomeBlock extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final soft = r.onPrimary.withValues(alpha: .8);
-    return Container(
-      padding: const EdgeInsetsDirectional.all(AppSpace.s20),
-      decoration: BoxDecoration(color: r.primary, borderRadius: BorderRadius.circular(AppRadius.lg)),
+    return BrandBlock(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

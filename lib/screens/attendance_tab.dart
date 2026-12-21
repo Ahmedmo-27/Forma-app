@@ -1,15 +1,20 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/attendance.dart';
+import '../models/visit_progress.dart';
 import '../state/session_scope.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
+import '../widgets/share_month.dart';
+import '../widgets/visit_calendar.dart';
 
-/// Check-in history, paged 20 at a time.
+/// Check-in history: a month at a time as a calendar, then the whole list. Paged 100 at a time (the server's most),
+/// so one answer nearly always fills the month on screen.
 class AttendanceTab extends StatefulWidget {
   const AttendanceTab({super.key});
 
@@ -23,6 +28,25 @@ class _AttendanceTabState extends State<AttendanceTab> {
   bool _hasMore = true;
   bool _loading = false;
   bool _failed = false;
+
+  /// The month in the calendar.
+  late DateTime _month = _monthOf(clock.now());
+
+  static DateTime _monthOf(DateTime d) => DateTime(d.year, d.month);
+
+  /// Every visit of [_month] is here: an earlier one follows, or there are no more.
+  bool get _monthComplete => !_hasMore || _items.any((c) => c.at?.isBefore(_month) ?? false);
+
+  void _showMonth(int step) {
+    AppHaptics.tick();
+    setState(() => _month = DateTime(_month.year, _month.month + step));
+    _fillMonth();
+  }
+
+  /// Loads older pages until the calendar's month is whole. Each page that arrives asks again.
+  void _fillMonth() {
+    if (_page > 0 && !_monthComplete) _loadMore();
+  }
 
   /// The page last asked for, so Try again asks for the same one.
   int _asked = 1;
@@ -48,7 +72,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
       _failed = false;
     });
     try {
-      final page = await SessionScope.read(context).attendance(page: number);
+      final page = await SessionScope.read(context).attendance(page: number, limit: 100);
       if (!mounted) return;
       setState(() {
         if (number == 1) _items.clear();
@@ -61,6 +85,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+    if (mounted && !_failed) _fillMonth();
   }
 
   @override
@@ -77,7 +102,34 @@ class _AttendanceTabState extends State<AttendanceTab> {
     }
     final keys = months.keys.toList();
 
-    final children = <Widget>[];
+    final now = clock.now();
+    final visits = [for (final c in _items) ?c.at];
+    final inMonth = visits.where((at) => _monthOf(at) == _month);
+    final isThisMonth = _month == _monthOf(now);
+    final showStreak = isThisMonth && SessionScope.of(context).appConfig.progress;
+    final children = <Widget>[
+      if (_items.isNotEmpty)
+        Padding(
+          key: TourKeys.of('checkinsCalendar'),
+          padding: const EdgeInsetsDirectional.only(top: AppSpace.s16),
+          child: VisitCalendar(
+            month: _month,
+            today: now,
+            days: {for (final at in inMonth) at.day},
+            onPrevious: _hasMore || visits.any((at) => at.isBefore(_month)) ? () => _showMonth(-1) : null,
+            onNext: isThisMonth ? null : () => _showMonth(1),
+            onShare: inMonth.isEmpty || !_monthComplete
+                ? null
+                : () => shareVisitMonth(
+                    context,
+                    month: _month,
+                    visits: inMonth.length,
+                    days: {for (final at in inMonth) at.day},
+                    streak: showStreak ? VisitProgress.from(visits, total: visits.length, now: now).weekStreak : null,
+                  ),
+          ),
+        ),
+    ];
     for (var i = 0; i < keys.length; i++) {
       final key = keys[i];
       final list = months[key]!;

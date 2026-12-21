@@ -18,6 +18,58 @@ import '../widgets/reload_on_show.dart';
 import 'card_pay_screen.dart';
 import 'home_shell.dart' show ShellNavigator;
 
+/// Books [slot], asking first how to pay when it is not in the member's package. [onStart] runs once the member has
+/// agreed. False when they backed out before that; otherwise the slot may have changed, booked or not.
+Future<bool> bookClass(BuildContext context, ScheduleSlot slot, {required VoidCallback onStart}) async {
+  final l10n = context.l10n;
+  final session = SessionScope.read(context);
+  final config = session.appConfig;
+  final dropIn = slot.bookable == 'drop_in';
+  String? mode;
+  if (dropIn) {
+    mode = await showPayOptionSheet(context, modes: config.dropInPaymentModes, holdHours: config.holdHours);
+    if (mode == null || !context.mounted) return false;
+  }
+  final card = mode == 'online';
+  final body = [
+    if (card && slot.dropInPrice != null)
+      l10n.bookingDropInCardBody(formatAmount(slot.dropInPrice!))
+    else if (slot.dropInPrice != null)
+      l10n.bookingDropInBody(formatAmount(slot.dropInPrice!))
+    else
+      l10n.bookingDropInBodyNoPrice,
+    if (!card) l10n.cancelUntil(config.cancelCutoffHours),
+  ].join('\n\n');
+  final held = slot.hasHeldSpot;
+  // In the member's package: one tap books it. Only a class they pay for asks first.
+  final ok =
+      !dropIn ||
+      await confirmAction(
+        context,
+        title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
+        body: body,
+        confirmLabel: card ? l10n.continueToPayment : l10n.confirmBooking,
+      );
+  if (!ok || !context.mounted) return false;
+  onStart();
+  try {
+    final booking = await session.bookSlot(slot.id, paymentMode: mode);
+    final orderRef = booking.order;
+    if (card && orderRef != null) {
+      // The seat is held while the member pays; an unpaid card booking lapses by itself.
+      final order = await session.order(orderRef.id);
+      if (!context.mounted) return true;
+      await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => CardPayScreen(order: order)));
+      return true;
+    }
+    AppHaptics.success();
+    if (context.mounted) showActionSnack(context, held ? l10n.spotClaimed : l10n.bookingDone);
+  } catch (e) {
+    if (context.mounted) showActionSnack(context, actionErrorText(context, e), error: true);
+  }
+  return true;
+}
+
 /// Upcoming classes for the next days: a day strip, then that day's classes. With the
 /// booking module on, each class has a Book (or Cancel booking) button; the
 /// server says whether it is included in the package or a drop-in, paid at the
@@ -196,56 +248,10 @@ class _ScheduleTabState extends State<ScheduleTab> with ReloadOnShow {
   }
 
   Future<void> _book(ScheduleSlot slot) async {
-    final l10n = context.l10n;
-    final session = SessionScope.read(context);
-    final config = session.appConfig;
-    final dropIn = slot.bookable == 'drop_in';
-    String? mode;
-    if (dropIn) {
-      mode = await showPayOptionSheet(context, modes: config.dropInPaymentModes, holdHours: config.holdHours);
-      if (mode == null || !mounted) return;
-    }
-    final card = mode == 'online';
-    final body = [
-      if (card && slot.dropInPrice != null)
-        l10n.bookingDropInCardBody(formatAmount(slot.dropInPrice!))
-      else if (slot.dropInPrice != null)
-        l10n.bookingDropInBody(formatAmount(slot.dropInPrice!))
-      else
-        l10n.bookingDropInBodyNoPrice,
-      if (!card) l10n.cancelUntil(config.cancelCutoffHours),
-    ].join('\n\n');
-    final held = slot.hasHeldSpot;
-    // In the member's package: one tap books it. Only a class they pay for asks first.
-    final ok =
-        !dropIn ||
-        await confirmAction(
-          context,
-          title: '${l10n.bookingConfirmTitle}\n${slot.name} · ${AppDates.time(context, slot.startAt)}',
-          body: body,
-          confirmLabel: card ? l10n.continueToPayment : l10n.confirmBooking,
-        );
-    if (!ok || !mounted) return;
-    setState(() => _busySlotId = slot.id);
-    try {
-      final booking = await session.bookSlot(slot.id, paymentMode: mode);
-      final orderRef = booking.order;
-      if (card && orderRef != null) {
-        // The seat is held while the member pays; an unpaid card booking lapses by itself.
-        final order = await session.order(orderRef.id);
-        if (!mounted) return;
-        await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => CardPayScreen(order: order)));
-        return;
-      }
-      AppHaptics.success();
-      if (mounted) showActionSnack(context, held ? l10n.spotClaimed : l10n.bookingDone);
-    } catch (e) {
-      if (mounted) showActionSnack(context, actionErrorText(context, e), error: true);
-    } finally {
-      // The spinner stays until the new state is here, so the old button does not flash back.
-      await _load();
-      if (mounted) setState(() => _busySlotId = null);
-    }
+    if (!await bookClass(context, slot, onStart: () => setState(() => _busySlotId = slot.id)) || !mounted) return;
+    // The spinner stays until the new state is here, so the old button does not flash back.
+    await _load();
+    if (mounted) setState(() => _busySlotId = null);
   }
 
   Future<void> _cancel(ScheduleSlot slot) async {
@@ -659,6 +665,19 @@ class ClassSlotRow extends StatelessWidget {
         : null;
     // Large text: time on its own line, then the class, then the action, so nothing is squeezed.
     final big = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    // The class photo, or its icon; null when the gym shows the plain schedule.
+    Widget? picture(double photoWidth, double photoHeight) {
+      if (slot.look == 'plain') return null;
+      final icon = Icon(classIconFor(slot), size: 20, color: r.primaryInk);
+      if (slot.look == 'icons' || slot.image == null) return icon;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: AppImage(slot.image!, width: photoWidth, height: photoHeight, excludeFromSemantics: true, fallback: icon),
+      );
+    }
+
+    // Normal layout: the picture sits under the time, so a long class name keeps its whole width.
+    final timePicture = big ? null : picture(72, 44);
     final Widget time = big
         ? Wrap(spacing: AppSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [clock, ?length])
         : Column(
@@ -666,13 +685,39 @@ class ClassSlotRow extends StatelessWidget {
             children: [
               clock,
               if (length != null) ...[const SizedBox(height: AppSpace.s2), length],
+              if (timePicture != null) ...[const SizedBox(height: AppSpace.s8), timePicture],
             ],
           );
+    final namePicture = big ? picture(32, 32) : null;
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(slot.name, style: text.titleSmall),
-        if (who.isNotEmpty) Text(who, style: text.bodySmall?.copyWith(color: r.muted)),
+        Row(
+          children: [
+            if (namePicture != null) ...[namePicture, const SizedBox(width: AppSpace.s8)],
+            Flexible(child: Text(slot.name, style: text.titleSmall)),
+          ],
+        ),
+        if (who.isNotEmpty)
+          Row(
+            children: [
+              if (slot.look == 'pictures' && slot.coachPhoto != null) ...[
+                ClipOval(
+                  child: AppImage(
+                    slot.coachPhoto!,
+                    width: 20,
+                    height: 20,
+                    excludeFromSemantics: true,
+                    fallback: const SizedBox.square(dimension: 20),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s4),
+              ],
+              Flexible(
+                child: Text(who, style: text.bodySmall?.copyWith(color: r.muted)),
+              ),
+            ],
+          ),
         if (terms.isNotEmpty) Text(terms, style: text.bodySmall?.copyWith(color: r.muted)),
         // The member's waitlist state sits with the class details, where it has room to read.
         if (slot.hasHeldSpot) ...[
@@ -732,6 +777,44 @@ class ClassSlotRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A picture for a class from words in its name or category; a dumbbell when none match.
+/// Icons the gym can choose for a class. Keys match Backend/src/utils/classIcons.js.
+const classIcons = <String, IconData>{
+  'strength': Icons.fitness_center_rounded,
+  'cycling': Icons.directions_bike_rounded,
+  'yoga': Icons.self_improvement_rounded,
+  'boxing': Icons.sports_mma_rounded,
+  'swimming': Icons.pool_rounded,
+  'dance': Icons.music_note_rounded,
+  'running': Icons.directions_run_rounded,
+  'pilates': Icons.accessibility_new_rounded,
+  'kids': Icons.child_care_rounded,
+  'cardio': Icons.favorite_rounded,
+  'hiit': Icons.bolt_rounded,
+  'sports': Icons.sports_soccer_rounded,
+};
+
+/// The gym's chosen icon, else one picked from the class name.
+IconData classIconFor(ScheduleSlot slot) => classIcons[slot.icon] ?? classIcon(slot.name, slot.category);
+
+/// Picks an icon from the class name. The dashboard previews "Automatic" with the same words
+/// (Frontend/src/lib/classIcons.js): change both together.
+IconData classIcon(String name, String? category) {
+  final t = '$name ${category ?? ''}'.toLowerCase();
+  bool has(List<String> words) => words.any(t.contains);
+  if (has(['spin', 'cycl', 'bike', 'سبين', 'دراج'])) return Icons.directions_bike_rounded;
+  if (has(['yoga', 'stretch', 'mobility', 'يوجا', 'يوغا', 'إطالة', 'اطالة'])) return Icons.self_improvement_rounded;
+  if (has(['box', 'kick', 'mma', 'muay', 'fight', 'karate', 'بوكس', 'ملاكمة', 'كيك', 'كاراتيه'])) {
+    return Icons.sports_mma_rounded;
+  }
+  if (has(['swim', 'aqua', 'pool', 'سباحة', 'أكوا'])) return Icons.pool_rounded;
+  if (has(['zumba', 'dance', 'زومبا', 'رقص'])) return Icons.music_note_rounded;
+  if (has(['run', 'cardio', 'hiit', 'tabata', 'جري', 'كارديو'])) return Icons.directions_run_rounded;
+  if (has(['pilates', 'core', 'بيلاتس', 'بيلاتيس'])) return Icons.accessibility_new_rounded;
+  if (has(['kid', 'junior', 'أطفال', 'اطفال'])) return Icons.child_care_rounded;
+  return Icons.fitness_center_rounded;
 }
 
 /// What the member can do with a class (Book, Cancel, Join or leave the waitlist, Claim spot) or its state.
@@ -810,10 +893,13 @@ class ClassSlotAction extends StatelessWidget {
     } else if (slot.isFull) {
       return StatusChip(label: l10n.classFull);
     } else if (slot.bookable != null) {
-      return FilledButton.tonal(
-        onPressed: onBook,
-        style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
-        child: Text(l10n.bookClass),
+      return PressScale(
+        builder: (context, states) => FilledButton.tonal(
+          statesController: states,
+          onPressed: onBook,
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+          child: Text(l10n.bookClass),
+        ),
       );
     } else {
       return const SizedBox.shrink();

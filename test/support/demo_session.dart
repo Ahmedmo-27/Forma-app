@@ -25,6 +25,7 @@ class DemoSession extends SessionController {
       modules: const AppModules(catalog: true, booking: true, purchases: true, requests: true),
       paymentModes: const ['online', 'instapay', 'at_gym'],
       onlineProvider: 'paymob',
+      health: true,
       instapay: const InstapayDetails(ipa: 'gym@instapay', mobile: '01000000000', accountName: 'Mind Gym'),
       contactWhatsapp: '+20 101 234 5678',
     );

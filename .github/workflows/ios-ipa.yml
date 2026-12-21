@@ -25,6 +25,13 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
+          # xtool reads the permissions to ask Apple for from the signature, and an unsigned build has none.
+          # Sign ad hoc with the storage the app shares with its home-screen widget; xtool signs again.
+          codesign --force --sign - --entitlements ios/FormaWidget/FormaWidget.entitlements Payload/Runner.app/PlugIns/FormaWidget.appex
+          # The app also reads Apple Health (My health).
+          cp ios/FormaWidget/FormaWidget.entitlements app.entitlements
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.healthkit bool true" app.entitlements
+          codesign --force --sign - --entitlements app.entitlements Payload/Runner.app
           zip -qry Forma.ipa Payload
       - uses: actions/upload-artifact@v4
         with:

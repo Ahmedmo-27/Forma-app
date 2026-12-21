@@ -4,7 +4,6 @@ import '../../core/coaching_api.dart';
 import '../../help/help_page.dart';
 import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
-import '../../models/coaching.dart';
 import '../../state/session_controller.dart';
 import '../../state/session_scope.dart';
 import '../../theme/app_tokens.dart';
@@ -25,17 +24,14 @@ CoachingApi coachingApiFor(SessionController session) {
     transport: ApiCoachingTransport(session.api),
     store: CoachingStore(memberKey),
     onApiError: session.handleApiError,
+    onToday: (today) {
+      // Not an answer for someone who has signed out since.
+      if (memberKey == (session.lastUsername ?? session.profile?.member.id ?? 'anon')) session.showWorkoutOnPhone(today);
+    },
     plansOn: modules.coaching,
     trainingOn: modules.training,
   );
 }
-
-/// Why a plan is missing, in the member's words.
-String planReasonText(AppLocalizations l10n, PlanEmptyReason reason) => switch (reason) {
-  PlanEmptyReason.ptExpired => l10n.coachingPtExpired,
-  PlanEmptyReason.hidden => l10n.coachingPlanHidden,
-  PlanEmptyReason.none => l10n.coachingNoPlan,
-};
 
 /// "60", "62.5": numbers without a pointless ".0".
 String fmtNum(num? v, {int places = 1}) {

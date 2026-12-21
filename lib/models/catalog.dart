@@ -221,6 +221,11 @@ class ScheduleSlot {
     this.category,
     required this.branch,
     this.coaches = const [],
+    this.coachPhoto,
+    this.pictures = true,
+    this.look = 'pictures',
+    this.icon,
+    this.image,
     required this.startAt,
     required this.endAt,
     required this.capacity,
@@ -244,6 +249,21 @@ class ScheduleSlot {
   final String? category;
   final Branch branch;
   final List<String> coaches;
+
+  /// Signed link to the first coach's app photo; null when no coach has one.
+  final String? coachPhoto;
+
+  /// The gym shows pictures for this class (class photo, icon, coach photo); false is the plain schedule.
+  final bool pictures;
+
+  /// 'pictures' (photo, else icon, + coach photo), 'icons' (icon only) or 'plain'.
+  final String look;
+
+  /// The icon the gym chose for this class (see classIconFor); null picks one from the name.
+  final String? icon;
+
+  /// Signed link to the class photo the gym uploaded; null shows the class icon.
+  final String? image;
   final DateTime startAt;
   final DateTime endAt;
   final int capacity;
@@ -293,6 +313,13 @@ class ScheduleSlot {
       category: _str(j['category']),
       branch: Branch(id: '${loc['id'] ?? ''}', name: '${loc['name'] ?? ''}'),
       coaches: _strings(j['coaches']),
+      coachPhoto: _str(j['coachPhoto']),
+      // Older servers send no flag: pictures on.
+      pictures: j['pictures'] != false,
+      // Older servers send only `pictures`.
+      look: _str(j['look']) ?? (j['pictures'] == false ? 'plain' : 'pictures'),
+      icon: _str(j['icon']),
+      image: _str(j['image']),
       startAt: DateTime.parse('${j['startAt']}').toLocal(),
       endAt: DateTime.parse('${j['endAt']}').toLocal(),
       capacity: _int(j['capacity']),

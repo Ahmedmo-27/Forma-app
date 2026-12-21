@@ -166,7 +166,7 @@ class _ProgressViewState extends State<ProgressView> {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: FormaRoles.of(context).muted),
                     ),
                   const SizedBox(height: AppSpace.s12),
-                  TrendChart(points: weights, semanticLabel: l10n.coachingWeightTrend),
+                  TrendChart(points: weights, semanticLabel: l10n.coachingWeightTrend, unit: l10n.coachingKg),
                 ],
               ),
             ),

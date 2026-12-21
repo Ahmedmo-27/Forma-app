@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -64,6 +66,36 @@ void main() {
         final box = t.widget<Container>(find.descendant(of: find.byType(StatusChip), matching: find.byType(Container)));
         expect((box.decoration! as BoxDecoration).color, roles.successContainer);
       });
+
+      for (final alert in [true, false]) {
+        testWidgets('${alert ? 'AppAlert' : 'EmptyState'} shows a spinner until the retry ends', (t) async {
+          final reload = Completer<void>();
+          var calls = 0;
+          Future<void> retry() {
+            calls++;
+            return reload.future;
+          }
+
+          await pump(
+            t,
+            alert
+                ? AppAlert(tone: Tone.error, message: 'Could not load', actionLabel: 'Retry', onAction: retry)
+                : EmptyState(message: 'Could not load', actionLabel: 'Retry', onAction: retry),
+          );
+          final button = find.byWidgetPredicate((w) => w is ButtonStyleButton);
+          await t.tap(button);
+          await t.pump(const Duration(seconds: 1));
+          expect(find.byType(CircularProgressIndicator), findsOneWidget);
+          await t.tap(button);
+          expect(calls, 1);
+
+          reload.complete();
+          await t.pump();
+          await t.pump();
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          expect(find.text('Retry'), findsOneWidget);
+        });
+      }
 
       testWidgets('EmptyState shows message and one action', (t) async {
         var tapped = 0;

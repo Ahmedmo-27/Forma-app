@@ -956,7 +956,7 @@
   "privacyPolicy": "Privacy policy",
   "deleteAccount": "Delete account",
   "deleteAccountIntro": "This deletes your account in the app. You will be signed out on every phone.",
-  "deleteAccountRemoves": "Removed now: your app login and password, and the phones registered for notifications.",
+  "deleteAccountRemoves": "Removed now: your app login and password, the phones registered for notifications, and any health data synced from your watch.",
   "deleteAccountGymKeeps": "Your gym keeps its own records of your membership, subscriptions, payments and attendance. To have those erased, ask your gym.",
   "deleteAccountComeBack": "To use the app again later, ask your gym for a new login.",
   "deleteAccountPasswordHelper": "Enter your password to confirm it is you.",
@@ -1742,7 +1742,7 @@
   "tourWorkoutsBody": "Every workout you logged, with a mark when your coach left a note. Tap one from the last 30 days to change or delete it.",
   "tourHistoryBody": "Your streak and active days. A stronger colour means you did more of that day's plan.",
   "tourAddMeasureBody": "Type your weight and any other numbers, or scan your InBody printout with the camera, a photo or a PDF. The app fills in the numbers; check each one before you save. Set the day you were measured if it wasn't today. Your coach sees your measurements only while you have personal training.",
-  "tourTrendBody": "How your weight moved over time, and the change since your first measurement.",
+  "tourTrendBody": "How your weight moved over time, and the change since your first measurement. Tap the line to see the weight on a day.",
   "tourMeasureListBody": "All your measurements, with the change from the one before and any comment from your coach. You can delete the ones you added.",
   "tourDetailsTitle": "Your details",
   "tourDetailsSub": "Your ID, phone, branch and coach",
@@ -1791,7 +1791,7 @@
   "tourNotifyNewsBody": "Missed one? Every notification is also kept in News, here in Account.",
   "homeBookClass": "Book a class",
   "homeBookClassHint": "No class booked yet. See what's on.",
-  "tourHomeBookBody": "No class booked yet? This opens Schedule, where you can book one.",
+  "tourHomeBookBody": "No class booked yet? The next one you can book shows here when there is one. Tap the card to see its day in Schedule.",
   "classDetailsHint": "Show class details",
   "addToCalendar": "Add to calendar",
   "calendarFailed": "Couldn't open your calendar.",
@@ -1799,5 +1799,197 @@
   "restNotifTitle": "Resting",
   "restNotifBody": "Your next set starts when this reaches zero.",
   "restOverTitle": "Rest is over",
-  "restOverBody": "Time for your next set."
+  "restOverBody": "Time for your next set.",
+  "progressTitle": "Your progress",
+  "progressWeekStreak": "Weeks in a row",
+  "progressThisMonth": "Visits this month",
+  "progressTotal": "Total visits",
+  "progressStartStreak": "Visit this week to start a streak.",
+  "progressKeepStreak": "Come at least once a week to keep it going.",
+  "progressNextBadge": "{count, plural, =1{1 more visit to your {milestone}-visit badge} other{{count} more visits to your {milestone}-visit badge}}",
+  "@progressNextBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "milestone": {
+        "type": "int"
+      }
+    }
+  },
+  "progressAllBadges": "Every badge earned. Legend!",
+  "progressBadges": "Badges earned: {earned} of {all}",
+  "@progressBadges": {
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "tourHomeProgressBody": "Your visit streak and badges. Come at least once a week to keep the streak, and every visit gets you closer to the next badge. Tap Share my month to send your month as a picture.",
+  "progressBadgeVisits": "visits",
+  "progressBadgeWeeks": "weeks",
+  "progressMonthRing": "{count} of {goal} visits this month",
+  "@progressMonthRing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "progressBadgeA11y": "{count} {unit} badge, {state}",
+  "@progressBadgeA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "progressEarned": "earned",
+  "progressLocked": "not earned yet",
+  "phoneWidgetOff": "Not available at your gym.",
+  "phoneWidgetWorkout": "Today's workout",
+  "phoneWidgetWorkoutStale": "Open Forma to see today's workout.",
+  "phoneWidgetMyQr": "My QR",
+  "phoneWidgetScan": "Scan class",
+  "phoneWidgetRest": "Nothing planned today. Enjoy the rest.",
+  "shareMonth": "Share my month",
+  "shareAction": "Share",
+  "shareSeeThrough": "See-through",
+  "shareSave": "Save to photos",
+  "shareSaved": "Saved to your photos. Add it on top of your story as a photo.",
+  "shareSaveFailed": "Could not save the picture. Allow access to photos in Settings and try again.",
+  "shareGymColours": "Gym colours",
+  "shareFailed": "Could not share the picture. Try again.",
+  "calendarDaysTrained": "{count, plural, =1{1 day trained} other{{count} days trained}}, {month}",
+  "@calendarDaysTrained": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tourCalendarTitle": "Your month at a glance",
+  "tourCalendarBody": "The filled days are the ones you came in. Use the arrows to see earlier months, and Share my month to send one as a picture with your gym's name. You can put your own photo behind it, or save a see-through one to place on your story.",
+  "classOnNow": "On now",
+  "classStartsIn": "Starts in {time}",
+  "@classStartsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursLeft": "{hours}h",
+  "@hoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutesLeft": "{hours}h {minutes}m",
+  "@hoursMinutesLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "recordBefore": "Before: {set}",
+  "@recordBefore": {
+    "placeholders": {
+      "set": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutLoggedCheer": "Workout logged. Nice work!",
+  "galleryTitle": "Gallery",
+  "gallerySeeAll": "See all",
+  "galleryPhotoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@galleryPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryPhotoOf": "Photo {index} of {count}",
+  "@galleryPhotoOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryPhotoFailed": "This photo did not load.",
+  "tourHomeGalleryBody": "Photos of the gym's branches. Tap one to see them all.",
+  "healthTitle": "My health",
+  "healthConnectTitle": "Connect your watch",
+  "healthPointReads": "Forma reads your daily steps, calories, sleep, heart rate and workouts from {hub}. It never changes them.",
+  "@healthPointReads": {"placeholders": {"hub": {"type": "String"}}},
+  "healthPointWatchApp": "In your watch's app, such as Samsung Health or Garmin Connect, turn on sharing with {hub}. An Apple Watch does this by itself.",
+  "@healthPointWatchApp": {"placeholders": {"hub": {"type": "String"}}},
+  "healthPointPrivate": "Only you can see these numbers in the app. Your gym and your coach can't.",
+  "healthPointDelete": "Disconnect at any time and Forma deletes the numbers it saved.",
+  "healthConnectAction": "Connect",
+  "healthInstall": "Get Health Connect",
+  "healthNeedsApp": "Your phone needs the Health Connect app from Google Play, or its latest version.",
+  "healthUnavailable": "This phone can't share health data with apps.",
+  "healthNotAllowed": "Forma is not allowed to read your health data. If nothing opens, allow Forma in your phone's Health Connect settings.",
+  "healthAllow": "Allow",
+  "healthNoData": "No health data yet. Check that your watch's app shares with {hub}, and that Forma is allowed to read it.",
+  "@healthNoData": {"placeholders": {"hub": {"type": "String"}}},
+  "healthToday": "Today",
+  "healthSteps": "Steps",
+  "healthSleep": "Sleep, hours",
+  "healthActiveKcal": "Active kcal",
+  "healthHeartRate": "Avg heart rate",
+  "healthRestingHeartRate": "Resting heart rate",
+  "healthStepsWeek": "Steps, last 7 days",
+  "healthNone": "no data",
+  "healthWorkouts": "Workouts from your watch",
+  "healthMinutes": "{count} min",
+  "@healthMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "healthKcal": "{count} kcal",
+  "@healthKcal": {"placeholders": {"count": {"type": "int"}}},
+  "healthFrom": "From {sources}",
+  "@healthFrom": {"placeholders": {"sources": {"type": "String"}}},
+  "healthSynced": "Last synced {time}",
+  "@healthSynced": {"placeholders": {"time": {"type": "String"}}},
+  "healthDisconnect": "Disconnect and delete",
+  "healthDisconnectQuestion": "Disconnect your watch?",
+  "healthDisconnectBody": "Forma deletes the health numbers it saved and stops reading new ones on this phone. Your watch and its own app keep theirs.",
+  "healthDisconnected": "Disconnected. Your health data was deleted from Forma.",
+  "healthRun": "Run",
+  "healthWalk": "Walk",
+  "healthRide": "Bike ride",
+  "healthSwim": "Swim",
+  "healthStrength": "Strength training",
+  "healthYoga": "Yoga",
+  "healthWorkout": "Workout",
+  "tourHealthSub": "Steps, sleep and heart rate from your watch",
+  "tourHealthBody": "Connect your watch here to see your steps, sleep, heart rate and workouts in the app. Only you can see them."
 }

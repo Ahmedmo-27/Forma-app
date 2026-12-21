@@ -4,6 +4,8 @@
 <dict>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a photo to send to your gym, like your InstaPay transfer screenshot or your InBody printout.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the picture of your month at the gym to your photos.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan your class check-in code, take a photo of your InBody printout, or film a form clip for your coach.</string>
 	<key>NSMicrophoneUsageDescription</key>
@@ -12,6 +14,11 @@
 	<string>Add a class you booked to your calendar.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>Add a class you booked to your calendar.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Show your steps, sleep, heart rate, calories and workouts from your watch or phone in My health.</string>
+	<!-- The health plugin contains write code, so Apple asks for this text too. The app never asks to write. -->
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Forma does not add anything to Apple Health.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Pick a place for a class you add to your calendar.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -38,6 +45,9 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- The widget's link is read in SceneDelegate; Flutter must not take it for a route. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

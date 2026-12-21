@@ -3,6 +3,8 @@
 /// Parsed from /member-portal/training/*. Lenient like models/coaching.dart: a missing field gets a safe default.
 library;
 
+import 'dart:math' as math;
+
 import 'coaching.dart';
 
 int? _int(dynamic v) => v == null ? null : (v is num ? v.toInt() : int.tryParse('$v'));
@@ -56,6 +58,15 @@ class TrainingSet {
     TrackingType.time => (durationSec ?? 0) > 0,
     TrackingType.distanceTime => (distanceM ?? 0) > 0 || (durationSec ?? 0) > 0,
     _ => (reps ?? 0) > 0,
+  };
+
+  /// How good the set is, to compare within one exercise; 0 when there is nothing to compare.
+  /// Same rule as the server's setScore (services/coaching/trainingInsights.js): keep them in step.
+  double score(TrackingType type) => switch (type) {
+    TrackingType.reps => (reps ?? 0).toDouble(),
+    TrackingType.time => (durationSec ?? 0).toDouble(),
+    TrackingType.distanceTime => distanceM ?? 0,
+    TrackingType.repsWeight => (reps ?? 0) > 0 ? (weightKg ?? 0) * (1 + math.min(reps!, 12) / 30) : 0,
   };
 }
 
@@ -150,20 +161,29 @@ class OwnWorkout {
 }
 
 class TrainingRecord {
-  const TrainingRecord({required this.name, required this.trackingType, required this.set, required this.date});
+  const TrainingRecord({this.exerciseId = '', this.beatsEarlier = false, required this.name, required this.trackingType, required this.set, required this.date});
 
+  final String exerciseId;
+
+  /// Better than an earlier time, not just the first one. False from older servers.
+  final bool beatsEarlier;
   final LocalName name;
   final TrackingType trackingType;
   final TrainingSet set;
   final String date;
 
   factory TrainingRecord.fromJson(Map<String, dynamic> json) => TrainingRecord(
+    exerciseId: '${json['exerciseId'] ?? ''}',
+    beatsEarlier: json['beatsEarlier'] == true,
     name: LocalName.fromJson(json['name']),
     trackingType: TrackingType.parse(json['trackingType']),
     set: TrainingSet.fromJson(_map(json['set'])),
     date: _str(json['date']) ?? '',
   );
 }
+
+/// A set that beat the member's best so far.
+typedef NewRecord = ({LibraryExercise exercise, TrainingSet before, TrainingSet set});
 
 enum InsightType {
   record('record'),
@@ -253,6 +273,38 @@ class TrainingOverview {
       visits: _int(milestone['visits']),
       nextMilestone: _int(milestone['next']),
     );
+  }
+
+  /// What [workout] beats. Empty when the gym has records off. An exercise with no known best is not a record:
+  /// it is its first time, or its best is past the server's list.
+  List<NewRecord> recordsIn(OwnWorkout workout) {
+    if (streakWeeks == null) return const [];
+    TrainingSet? best(TrackingType type, Iterable<TrainingSet> sets) {
+      TrainingSet? top;
+      for (final s in sets) {
+        if (s.score(type) > (top?.score(type) ?? 0)) top = s;
+      }
+      return top;
+    }
+
+    Iterable<TrainingSet> setsOf(OwnWorkout w, String id) => w.exercises.where((e) => e.exercise.id == id).expand((e) => e.sets);
+
+    final found = <NewRecord>[];
+    for (final MapEntry(key: id, value: exercise) in {for (final e in workout.exercises) e.exercise.id: e.exercise}.entries) {
+      final type = exercise.trackingType;
+      final before = best(type, [
+        for (final r in records)
+          if (r.exerciseId == id) r.set,
+        // Workouts still waiting on the phone are not in the server's records yet.
+        for (final w in workouts)
+          if (w.id != workout.id) ...setsOf(w, id),
+      ]);
+      final now = best(type, setsOf(workout, id));
+      if (before != null && now != null && now.score(type) > before.score(type)) {
+        found.add((exercise: exercise, before: before, set: now));
+      }
+    }
+    return found;
   }
 
   TrainingOverview withWorkouts(List<OwnWorkout> list) => TrainingOverview(

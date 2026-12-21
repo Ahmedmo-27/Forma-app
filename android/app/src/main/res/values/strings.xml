@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Next class</string>
+    <string name="widget_description">Your next class and your weeks in a row.</string>
+    <string name="widget_signed_out">Open Forma and sign in to see your next class.</string>
+    <string name="widget_open">Open Forma and sign in to fill this in.</string>
+    <string name="widget_pass_name">Check-in QR</string>
+    <string name="widget_pass_description">Your check-in code, ready for reception.</string>
+    <string name="widget_month_name">This month</string>
+    <string name="widget_month_description">Your visits this month in a ring.</string>
+    <string name="widget_package_name">My package</string>
+    <string name="widget_package_description">Sessions and days left in your package.</string>
+    <string name="widget_workout_name">Today\'s workout</string>
+    <string name="widget_workout_description">Your coach\'s plan for today and the sets you\'ve done.</string>
+    <string name="widget_actions_name">Quick buttons</string>
+    <string name="widget_actions_description">Your QR, scan a class, book and today\'s workout, one tap away.</string>
+    <!-- Sample content for the widget picker. -->
+    <string name="preview_class_label">Next class</string>
+    <string name="preview_class">Strength</string>
+    <string name="preview_class_when">Wed · 6:30 PM</string>
+    <string name="preview_streak">4 Weeks in a row</string>
+    <string name="preview_code">#1024</string>
+    <string name="preview_month">Visits this month</string>
+    <string name="preview_package">Gym + 12 classes</string>
+    <string name="preview_sessions">8/12</string>
+    <string name="preview_sessions_label">Sessions left</string>
+    <string name="preview_days">21</string>
+    <string name="preview_days_label">Days left</string>
+    <string name="preview_package_end">Ends 11 Jan</string>
+    <string name="preview_workout">Push day</string>
+    <string name="preview_workout_detail">5 exercises</string>
+    <string name="preview_qr">My QR</string>
+    <string name="preview_scan">Scan class</string>
+    <string name="preview_book">Book</string>
+    <string name="preview_workout_button">Workout</string>
+</resources>

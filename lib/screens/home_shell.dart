@@ -12,6 +12,7 @@ import '../ui/ui.dart';
 import '../widgets/card_choice_sheet.dart';
 import 'account_tab.dart';
 import 'attendance_tab.dart';
+import 'class_scan_screen.dart';
 import 'coaching/coaching_screen.dart';
 import 'coaching/progress_view.dart';
 import 'guest_home_tab.dart';
@@ -162,9 +163,9 @@ List<String> activitySectionsFor(AppConfig config) {
 bool canOpenSection(AppConfig config, String section) {
   final m = config.modules;
   switch (section) {
-    case PushService.cardChoiceSection:
+    case PushService.cardChoiceSection || 'qr' || 'scan':
       return !config.isGuest;
-    case 'coaching' || 'coach':
+    case 'coaching' || 'coach' || 'workout':
       return m.coaching && !config.isGuest;
     case 'training':
       return m.training && !config.isGuest;
@@ -424,6 +425,24 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       Navigator.of(context)
         ..popUntil((route) => route.isFirst)
         ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen(initialTab: 1)));
+      return;
+    }
+    // The quick buttons on the phone's home screen, and the QR button on the iPhone's Lock Screen.
+    if (section == 'qr' || section == 'scan') {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      final member = SessionScope.read(context).profile?.member;
+      if (section == 'scan') {
+        scanClassQr(context);
+      } else if (member?.checkInCode != null) {
+        openFullScreenQr(context, member!);
+      }
+      return;
+    }
+    // The Today's workout widget on the phone's home screen.
+    if (section == 'workout') {
+      Navigator.of(context)
+        ..popUntil((route) => route.isFirst)
+        ..push(MaterialPageRoute<void>(builder: (_) => const CoachingScreen()));
       return;
     }
     // The coach left a note on a plan workout: open My coach.

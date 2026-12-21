@@ -2693,7 +2693,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountRemoves.
   ///
   /// In en, this message translates to:
-  /// **'Removed now: your app login and password, and the phones registered for notifications.'**
+  /// **'Removed now: your app login and password, the phones registered for notifications, and any health data synced from your watch.'**
   String get deleteAccountRemoves;
 
   /// No description provided for @deleteAccountGymKeeps.
@@ -5273,7 +5273,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourTrendBody.
   ///
   /// In en, this message translates to:
-  /// **'How your weight moved over time, and the change since your first measurement.'**
+  /// **'How your weight moved over time, and the change since your first measurement. Tap the line to see the weight on a day.'**
   String get tourTrendBody;
 
   /// No description provided for @tourMeasureListBody.
@@ -5483,7 +5483,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeBookBody.
   ///
   /// In en, this message translates to:
-  /// **'No class booked yet? This opens Schedule, where you can book one.'**
+  /// **'No class booked yet? The next one you can book shows here when there is one. Tap the card to see its day in Schedule.'**
   String get tourHomeBookBody;
 
   /// No description provided for @classDetailsHint.
@@ -5533,6 +5533,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time for your next set.'**
   String get restOverBody;
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressWeekStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks in a row'**
+  String get progressWeekStreak;
+
+  /// No description provided for @progressThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits this month'**
+  String get progressThisMonth;
+
+  /// No description provided for @progressTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total visits'**
+  String get progressTotal;
+
+  /// No description provided for @progressStartStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit this week to start a streak.'**
+  String get progressStartStreak;
+
+  /// No description provided for @progressKeepStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Come at least once a week to keep it going.'**
+  String get progressKeepStreak;
+
+  /// No description provided for @progressNextBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more visit to your {milestone}-visit badge} other{{count} more visits to your {milestone}-visit badge}}'**
+  String progressNextBadge(int count, int milestone);
+
+  /// No description provided for @progressAllBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Every badge earned. Legend!'**
+  String get progressAllBadges;
+
+  /// No description provided for @progressBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges earned: {earned} of {all}'**
+  String progressBadges(int earned, int all);
+
+  /// No description provided for @tourHomeProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your visit streak and badges. Come at least once a week to keep the streak, and every visit gets you closer to the next badge. Tap Share my month to send your month as a picture.'**
+  String get tourHomeProgressBody;
+
+  /// No description provided for @progressBadgeVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'visits'**
+  String get progressBadgeVisits;
+
+  /// No description provided for @progressBadgeWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'weeks'**
+  String get progressBadgeWeeks;
+
+  /// No description provided for @progressMonthRing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {goal} visits this month'**
+  String progressMonthRing(int count, int goal);
+
+  /// No description provided for @progressBadgeA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {unit} badge, {state}'**
+  String progressBadgeA11y(int count, String unit, String state);
+
+  /// No description provided for @progressEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'earned'**
+  String get progressEarned;
+
+  /// No description provided for @progressLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'not earned yet'**
+  String get progressLocked;
+
+  /// No description provided for @phoneWidgetOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available at your gym.'**
+  String get phoneWidgetOff;
+
+  /// No description provided for @phoneWidgetWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout'**
+  String get phoneWidgetWorkout;
+
+  /// No description provided for @phoneWidgetWorkoutStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Forma to see today\'s workout.'**
+  String get phoneWidgetWorkoutStale;
+
+  /// No description provided for @phoneWidgetMyQr.
+  ///
+  /// In en, this message translates to:
+  /// **'My QR'**
+  String get phoneWidgetMyQr;
+
+  /// No description provided for @phoneWidgetScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan class'**
+  String get phoneWidgetScan;
+
+  /// No description provided for @phoneWidgetRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned today. Enjoy the rest.'**
+  String get phoneWidgetRest;
+
+  /// No description provided for @shareMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my month'**
+  String get shareMonth;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareAction;
+
+  /// No description provided for @shareSeeThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'See-through'**
+  String get shareSeeThrough;
+
+  /// No description provided for @shareSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to photos'**
+  String get shareSave;
+
+  /// No description provided for @shareSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your photos. Add it on top of your story as a photo.'**
+  String get shareSaved;
+
+  /// No description provided for @shareSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the picture. Allow access to photos in Settings and try again.'**
+  String get shareSaveFailed;
+
+  /// No description provided for @shareGymColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Gym colours'**
+  String get shareGymColours;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the picture. Try again.'**
+  String get shareFailed;
+
+  /// No description provided for @calendarDaysTrained.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day trained} other{{count} days trained}}, {month}'**
+  String calendarDaysTrained(int count, String month);
+
+  /// No description provided for @tourCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month at a glance'**
+  String get tourCalendarTitle;
+
+  /// No description provided for @tourCalendarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The filled days are the ones you came in. Use the arrows to see earlier months, and Share my month to send one as a picture with your gym\'s name. You can put your own photo behind it, or save a see-through one to place on your story.'**
+  String get tourCalendarBody;
+
+  /// No description provided for @classOnNow.
+  ///
+  /// In en, this message translates to:
+  /// **'On now'**
+  String get classOnNow;
+
+  /// No description provided for @classStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {time}'**
+  String classStartsIn(String time);
+
+  /// No description provided for @hoursLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String hoursLeft(int hours);
+
+  /// No description provided for @hoursMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String hoursMinutesLeft(int hours, int minutes);
+
+  /// No description provided for @recordBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {set}'**
+  String recordBefore(String set);
+
+  /// No description provided for @workoutLoggedCheer.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout logged. Nice work!'**
+  String get workoutLoggedCheer;
+
+  /// No description provided for @galleryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get galleryTitle;
+
+  /// No description provided for @gallerySeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get gallerySeeAll;
+
+  /// No description provided for @galleryPhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
+  String galleryPhotoCount(int count);
+
+  /// No description provided for @galleryPhotoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {count}'**
+  String galleryPhotoOf(int index, int count);
+
+  /// No description provided for @galleryPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo did not load.'**
+  String get galleryPhotoFailed;
+
+  /// No description provided for @tourHomeGalleryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of the gym\'s branches. Tap one to see them all.'**
+  String get tourHomeGalleryBody;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My health'**
+  String get healthTitle;
+
+  /// No description provided for @healthConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your watch'**
+  String get healthConnectTitle;
+
+  /// No description provided for @healthPointReads.
+  ///
+  /// In en, this message translates to:
+  /// **'Forma reads your daily steps, calories, sleep, heart rate and workouts from {hub}. It never changes them.'**
+  String healthPointReads(String hub);
+
+  /// No description provided for @healthPointWatchApp.
+  ///
+  /// In en, this message translates to:
+  /// **'In your watch\'s app, such as Samsung Health or Garmin Connect, turn on sharing with {hub}. An Apple Watch does this by itself.'**
+  String healthPointWatchApp(String hub);
+
+  /// No description provided for @healthPointPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see these numbers in the app. Your gym and your coach can\'t.'**
+  String get healthPointPrivate;
+
+  /// No description provided for @healthPointDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect at any time and Forma deletes the numbers it saved.'**
+  String get healthPointDelete;
+
+  /// No description provided for @healthConnectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get healthConnectAction;
+
+  /// No description provided for @healthInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Health Connect'**
+  String get healthInstall;
+
+  /// No description provided for @healthNeedsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone needs the Health Connect app from Google Play, or its latest version.'**
+  String get healthNeedsApp;
+
+  /// No description provided for @healthUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t share health data with apps.'**
+  String get healthUnavailable;
+
+  /// No description provided for @healthNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Forma is not allowed to read your health data. If nothing opens, allow Forma in your phone\'s Health Connect settings.'**
+  String get healthNotAllowed;
+
+  /// No description provided for @healthAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get healthAllow;
+
+  /// No description provided for @healthNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No health data yet. Check that your watch\'s app shares with {hub}, and that Forma is allowed to read it.'**
+  String healthNoData(String hub);
+
+  /// No description provided for @healthToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get healthToday;
+
+  /// No description provided for @healthSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthSteps;
+
+  /// No description provided for @healthSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep, hours'**
+  String get healthSleep;
+
+  /// No description provided for @healthActiveKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Active kcal'**
+  String get healthActiveKcal;
+
+  /// No description provided for @healthHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg heart rate'**
+  String get healthHeartRate;
+
+  /// No description provided for @healthRestingHeartRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting heart rate'**
+  String get healthRestingHeartRate;
+
+  /// No description provided for @healthStepsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, last 7 days'**
+  String get healthStepsWeek;
+
+  /// No description provided for @healthNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no data'**
+  String get healthNone;
+
+  /// No description provided for @healthWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts from your watch'**
+  String get healthWorkouts;
+
+  /// No description provided for @healthMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String healthMinutes(int count);
+
+  /// No description provided for @healthKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} kcal'**
+  String healthKcal(int count);
+
+  /// No description provided for @healthFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {sources}'**
+  String healthFrom(String sources);
+
+  /// No description provided for @healthSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String healthSynced(String time);
+
+  /// No description provided for @healthDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect and delete'**
+  String get healthDisconnect;
+
+  /// No description provided for @healthDisconnectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect your watch?'**
+  String get healthDisconnectQuestion;
+
+  /// No description provided for @healthDisconnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Forma deletes the health numbers it saved and stops reading new ones on this phone. Your watch and its own app keep theirs.'**
+  String get healthDisconnectBody;
+
+  /// No description provided for @healthDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected. Your health data was deleted from Forma.'**
+  String get healthDisconnected;
+
+  /// No description provided for @healthRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get healthRun;
+
+  /// No description provided for @healthWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get healthWalk;
+
+  /// No description provided for @healthRide.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike ride'**
+  String get healthRide;
+
+  /// No description provided for @healthSwim.
+  ///
+  /// In en, this message translates to:
+  /// **'Swim'**
+  String get healthSwim;
+
+  /// No description provided for @healthStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength training'**
+  String get healthStrength;
+
+  /// No description provided for @healthYoga.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga'**
+  String get healthYoga;
+
+  /// No description provided for @healthWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get healthWorkout;
+
+  /// No description provided for @tourHealthSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps, sleep and heart rate from your watch'**
+  String get tourHealthSub;
+
+  /// No description provided for @tourHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your watch here to see your steps, sleep, heart rate and workouts in the app. Only you can see them.'**
+  String get tourHealthBody;
 }
 
 class _AppLocalizationsDelegate

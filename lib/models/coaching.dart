@@ -232,18 +232,20 @@ class WorkoutDay {
 
 /// A day in the plan's list, for picking one on a rest day.
 class WorkoutDaySummary {
-  const WorkoutDaySummary({required this.key, required this.name, this.weekdays = const [], this.exerciseCount = 0});
+  const WorkoutDaySummary({required this.key, required this.name, this.weekdays = const [], this.exerciseCount = 0, this.setCount = 0});
 
   final String key;
   final String name;
   final List<int> weekdays;
   final int exerciseCount;
+  final int setCount;
 
   factory WorkoutDaySummary.fromJson(Map<String, dynamic> json) => WorkoutDaySummary(
     key: '${json['key'] ?? ''}',
     name: _str(json['name']) ?? '',
     weekdays: _ints(json['weekdays']),
     exerciseCount: _int(json['exerciseCount']) ?? 0,
+    setCount: _int(json['setCount']) ?? 0,
   );
 }
 

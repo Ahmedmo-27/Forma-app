@@ -201,6 +201,41 @@ News starts empty: earlier notifications were never saved per member, so they ca
 
 **Order:** F1 → F2 → F3 → F4 → F5 → F6. F1 can go out on its own.
 
+### Workout set · size S–M (built 2026-12-21, real-phone check open)
+
+1. Rest ring (`_RestBar` in `today_view.dart`): an 80 px ring in the nav bar's colours. It moves a step per tick and rests in between, so `pumpAndSettle` still settles; the number beats for the last 3 seconds.
+2. New record (`training/record_dialog.dart`): shown after saving a new own workout that beats a known best, with the confetti. A workout without a record shows only the message. `TrainingSet.score` copies the server's `setScore`; keep them in step. Not on coach-plan workouts (Today), which have no records to compare with on the phone.
+3. `TrendChart`: fill under the line, the latest value and date above it; a tap shows the nearest day.
+
+### Next class photo · size S (built 2026-12-21, server not deployed)
+
+Home's next class is a photo card when `GET /member-portal/bookings` sends `image` (same rule as the schedule: class photo set and pictures on); the plain card otherwise. Both say "Starts in 2h 15m" in the last 24 hours. Home keeps the first signed link while the picture is the same, so it is not downloaded again on every visit.
+
+### Visit calendar, package passes, share my month (built 2026-12-21, real-phone check open)
+
+1. `widgets/visit_calendar.dart` on top of Check-ins: weeks start on Saturday, days with a visit are filled. The tab loads 100 at a time and keeps loading until the month shown is whole; sharing waits for that.
+2. My packages: the active package is a `BrandBlock` pass, one that is over is flat and grey, the rest are plain cards.
+3. `widgets/share_month.dart`: a 1080x1920 story (Strava style) with the gym's name and logo, the days trained as a dot calendar, visits, week streak and new records, on the gym's colours or the member's own photo (never uploaded), or see-through (saved to photos, since many apps turn a shared transparent PNG black); never the member's name, number, QR or weight. Opened from Check-ins, Home's progress card and the PT monthly report. Records need My training on and the server's `beatsEarlier` (not deployed).
+
+New packages: `share_plus` and `gal` (saves the see-through picture), both needed by 3. iOS has `NSPhotoLibraryAddUsageDescription` for Save Image; iOS not built yet.
+
+### Next class to book, movable share photo (built 2026-12-21, real-phone check open)
+
+- Home, nothing booked: the first class the server marks `bookable`, one in the package before a paid drop-in, with its photo and a Book button. `bookClass` in `schedule_tab.dart` is the one booking flow for both screens. Nothing to offer, no answer, or the gym turned it off (dashboard > Member app > Home screen, `classOffer`): the plain "Book a class" row.
+- Share picture: `_MovablePhoto` lets the member drag and pinch their photo. It reacts to a shorter drag than the sheet, or an up-and-down drag would close the sheet.
+
+### Phone home-screen widget (built 2026-12-21; Android checked on an emulator, iPhone never compiled)
+
+- Next class and week streak in the gym's colour; a tap opens the app. `lib/core/phone_widget.dart` sends finished words plus the time each stops being true, so the widget drops an ended class or a broken streak by itself (Android within 30 minutes). `SessionController` updates it with every bookings, check-ins, profile, language or booking change and clears it on sign-out.
+- Android: `FormaWidget.kt`. Every update must set every field: Android applies it over the views on screen, so a skipped field keeps the last member's text.
+- iPhone: `ios/FormaWidget` (own target, App Group `group.com.forma.formaMember`). xtool renames the group, so `PhoneWidgetStore` reads the name from the embedded profile; `ios-ipa.yml` signs ad hoc so that xtool sees the App Group. App Store builds need the App Group switched on for both app IDs in the Apple Developer account.
+- Three more, each with its own look (`home_screen_widgets.png`): check-in QR (white in every gym, for scanners), visits this month (light, ring), package (dark bar colour, sessions + days left). Android: `PhoneWidgets.kt`; iPhone: `FormaWidget.swift`. Each reads one saved part (`pass`, `month`, `package`) that carries its colours, or an `empty` text. The QR is drawn from rows of 0/1 made in Dart. Days left are counted on the phone, the same way as `Subscription.daysLeft`.
+- Today's workout (`home_screen_widget_workout.png`): the plan day's name, exercises, sets done in a ring and the days ahead (filled = training day), on the gym's brand gradient; the ring shows a check when done and a moon on a rest day; a tap opens Coaching > Today. The saved `workout` part holds seven days, so it moves to the next day by itself (Android within 30 minutes of midnight). Loaded with Home, updated on every tick (`CoachingApi.onToday`). The tap: Android passes the section in the intent, iPhone uses `forma-widget://workout` (`SceneDelegate`), and `PhoneWidget.takeOpened` hands it to `PushService.open`, as a notification tap does.
+- Quick buttons (same picture): My QR (full screen), Scan class, Book, Workout; only those the gym and member have (`PhoneWidget._actions`, sections of `home_shell.dart`).
+- iPhone Lock Screen (iOS 16+, `ByPlace` in `FormaWidget.swift`): next class (lines, inline), workout (lines, circle), month (circle), and a QR button that opens the full-screen code, because the Lock Screen's faint single colour can't be scanned.
+- Widget picker (`home_screen_widget_picker.png`): sample content, never the sign-in text. Android: the widget layouts' own texts and pictures are the sample (`preview_*`), so every update must set every field, and `widget_loading` stands in until the first one. iPhone: `samplePart` / `FormaEntry(sampleAt:)` when the gallery asks and there is nothing real to show.
+- Limits: changes made elsewhere (the gym cancels a class) show after the app is next opened. No booking from the widget itself.
+
 ## Suggested order and checkpoints
 A → B → C1–C2 (ship as one update: the biggest visible win) → C3–C4 → C5–C6 → C7–C8 → D, with golden tests added per phase. Each phase lands separately. `forma_member` isn't under git yet, so set that up (or snapshot) before Phase A, because Phase A touches every screen through the theme.
 

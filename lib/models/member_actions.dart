@@ -53,6 +53,7 @@ class MyBooking {
     required this.coveredBy,
     this.order,
     this.cancelledBy,
+    this.image,
   });
 
   final String id;
@@ -68,6 +69,9 @@ class MyBooking {
   final String coveredBy;
   final OrderRef? order;
   final String? cancelledBy;
+
+  /// Signed link to the class photo, on upcoming classes the gym shows pictures for. Older servers send none.
+  final String? image;
 
   bool get isActive => status == 'reserved' || status == 'confirmed';
   bool get isDropIn => coveredBy == 'drop_in';
@@ -85,6 +89,7 @@ class MyBooking {
         coveredBy: '${j['coveredBy'] ?? 'package'}',
         order: OrderRef.fromJson(j['order']),
         cancelledBy: _str(j['cancelledBy']),
+        image: _str(j['image']),
       );
 }
 

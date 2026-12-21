@@ -42,6 +42,7 @@ class PackagesTab extends StatelessWidget {
   }
 }
 
+/// The package in use is a pass in the gym's colours, one that is over lies flat and grey, and any other is a plain card.
 class _PackageCard extends StatelessWidget {
   const _PackageCard({super.key, required this.sub});
   final Subscription sub;
@@ -53,6 +54,14 @@ class _PackageCard extends StatelessWidget {
     final l10n = context.l10n;
     final limit = sub.sessionLimit ?? 0;
     final hasSessions = sub.isSessionBased && limit > 0;
+    final pass = sub.status == SubscriptionStatus.active;
+    final over = switch (sub.status) {
+      SubscriptionStatus.active || SubscriptionStatus.upcoming || SubscriptionStatus.usedUp || SubscriptionStatus.unknown => false,
+      _ => true,
+    };
+    final daysLeft = pass ? sub.daysLeft : null;
+    final ink = pass ? r.onPrimary : (over ? r.muted : r.ink);
+    final soft = pass ? r.onPrimary : r.muted;
     final details = <(String, String)>[
       if (sub.startDate != null) (l10n.start, AppDates.date(context, sub.startDate!)),
       if (sub.endDate != null) (l10n.end, AppDates.date(context, sub.endDate!)),
@@ -65,50 +74,65 @@ class _PackageCard extends StatelessWidget {
       if (sub.invitationLimit > 0) (l10n.invitations, '${sub.invitationLimit}'),
     ];
 
-    return SurfaceCard(
+    final content = DefaultTextStyle.merge(
+      style: TextStyle(color: ink),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(sub.packageName, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                child: Text(sub.packageName, style: text.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w800)),
               ),
               const SizedBox(width: AppSpace.s8),
               SubscriptionStatusChip(status: sub.status),
             ],
           ),
-          if (hasSessions) ...[
+          if (hasSessions || daysLeft != null) ...[
             const SizedBox(height: AppSpace.s12),
-            DefaultTextStyle.merge(
-              style: TextStyle(color: r.ink),
-              child: Stat(
-                value: '${sub.sessionsLeft ?? 0}',
-                total: '$limit',
-                label: l10n.statSessionsLeft,
-                size: StatSize.sm,
-              ),
+            Wrap(
+              spacing: AppSpace.s24,
+              runSpacing: AppSpace.s12,
+              children: [
+                if (hasSessions)
+                  Stat(value: '${sub.sessionsLeft ?? 0}', total: '$limit', label: l10n.statSessionsLeft, size: StatSize.sm),
+                if (daysLeft != null) Stat(value: '$daysLeft', label: l10n.statDaysLeft, size: StatSize.sm),
+              ],
             ),
+          ],
+          if (hasSessions) ...[
             const SizedBox(height: AppSpace.s8),
-            SegmentedBar(total: limit, filled: sub.sessionsLeft ?? 0, semanticLabel: l10n.statSessionsLeft),
+            SegmentedBar(total: limit, filled: sub.sessionsLeft ?? 0, onBrand: pass, semanticLabel: l10n.statSessionsLeft),
           ],
           if (details.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s12),
+            if (pass)
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s12),
+                child: Divider(height: 1, thickness: 1, color: r.onPrimary.withValues(alpha: .22)),
+              )
+            else
+              const SizedBox(height: AppSpace.s12),
             for (final (label, value) in details)
               Padding(
                 padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s2),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(label, style: text.bodyMedium?.copyWith(color: r.muted)),
+                      child: Text(label, style: text.bodyMedium?.copyWith(color: soft)),
                     ),
-                    Text(value, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(value, style: text.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
           ],
         ],
       ),
+    );
+    if (pass) return BrandBlock(child: content);
+    if (!over) return SurfaceCard(child: content);
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border.all(color: r.border), borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: Padding(padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: content),
     );
   }
 }
