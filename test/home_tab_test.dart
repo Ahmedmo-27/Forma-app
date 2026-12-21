@@ -15,6 +15,7 @@ import 'package:forma_member/theme/forma_palette.dart';
 import 'package:forma_member/theme/forma_roles.dart';
 import 'package:forma_member/theme/tenant_theme.dart';
 import 'package:forma_member/ui/ui.dart';
+import 'package:forma_member/widgets/gym_busyness_card.dart';
 
 class _FakeSession extends SessionController {
   _FakeSession({this.failProfile = false, this.bookings, this.busyness});
@@ -349,7 +350,7 @@ void main() {
       ..profile = _profile();
     await t.pumpWidget(_app(session));
     await t.pumpAndSettle();
-    expect(find.text('HOW BUSY IS THE GYM'), findsNothing);
+    expect(find.byType(GymBusynessCard), findsNothing);
   });
 
   for (final lang in ['en', 'ar']) {
@@ -375,12 +376,13 @@ void main() {
       final l10n = AppLocalizations.of(t.element(find.byType(HomeTab)));
       expect(find.text(l10n.gymBusynessTitle.toUpperCase()), findsOneWidget);
       expect(find.text(l10n.busyBusy), findsOneWidget);
+      // The circle, without a tap.
+      expect(find.text('70%'), findsOneWidget);
       expect(find.text(l10n.busyNowWithCount(42)), findsOneWidget);
-      expect(find.text(l10n.capacityNow(70)), findsOneWidget);
-      expect(find.text(l10n.peakNowChip), findsOneWidget);
+      expect(find.textContaining('9:00'), findsOneWidget); // Peak hours until.
       expect(find.text('Nasr City'), findsWidgets);
 
-      // Switching branch shows that branch's level; it has no headcount. The card is last on Home.
+      // Switching branch shows that branch's level; it has no headcount.
       await t.ensureVisible(find.byIcon(Icons.expand_more));
       await t.pumpAndSettle();
       await t.tap(find.byIcon(Icons.expand_more));

@@ -94,6 +94,10 @@ void main() {
   });
 
   testWidgets('check-ins are grouped by month with a count once the month is complete', (t) async {
+    // Tall enough for both months, below the calendar and the badges.
+    t.view.physicalSize = const Size(800, 1600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final now = DateTime.now();
     final thisMonth = DateTime(now.year, now.month, 2, 9);
     final lastMonth = DateTime(now.year, now.month - 1, 20, 9);

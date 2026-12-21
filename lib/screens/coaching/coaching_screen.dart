@@ -4,6 +4,7 @@ import '../../core/coaching_api.dart';
 import '../../help/help_page.dart';
 import '../../help/tour_controller.dart';
 import '../../l10n/l10n.dart';
+import '../../models/member_profile.dart';
 import '../../state/session_controller.dart';
 import '../../state/session_scope.dart';
 import '../../theme/app_tokens.dart';
@@ -142,7 +143,10 @@ class CoachingScreen extends StatelessWidget {
 
 /// Home's way in: goes to the Coaching tab when the shell has one, otherwise opens [CoachingScreen].
 class CoachingEntryCard extends StatelessWidget {
-  const CoachingEntryCard({super.key});
+  const CoachingEntryCard({super.key, this.pt});
+
+  /// The personal-training balance, shown under the plan.
+  final PtSummary? pt;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +179,18 @@ class CoachingEntryCard extends StatelessWidget {
               children: [
                 Text(l10n.coachingHomeCardTitle, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                 Text(l10n.coachingHomeCardBody, style: text.bodySmall?.copyWith(color: r.muted)),
+                if (pt case final pt?) ...[
+                  const SizedBox(height: AppSpace.s4),
+                  Text(
+                    key: TourKeys.of('homePt'),
+                    [
+                      l10n.personalTraining,
+                      l10n.sessionsLeftOf(pt.left, pt.total),
+                      if (pt.expiresAt != null) l10n.expiresOn(AppDates.date(context, pt.expiresAt!)),
+                    ].join(' · '),
+                    style: text.bodySmall?.copyWith(color: r.ink, fontWeight: FontWeight.w600),
+                  ),
+                ],
               ],
             ),
           ),

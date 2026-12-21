@@ -9,18 +9,17 @@ import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 
-/// Home's "Your progress": the month ring, the week streak with its flame, a strip of
-/// badges (streak + visit milestones) and how far the next visit badge is.
+/// Home's "Your progress": the month ring and the week streak with its flame. The badges are on Check-ins.
 class ProgressCard extends StatelessWidget {
-  const ProgressCard({super.key, required this.progress, this.unlimited = false, this.onShare});
+  const ProgressCard({super.key, required this.progress, this.unlimited = false, this.onTap});
 
   final VisitProgress progress;
 
   /// The member's package has unlimited check-ins: the ring shows no "of 12" goal.
   final bool unlimited;
 
-  /// Null hides the button.
-  final VoidCallback? onShare;
+  /// Opens Check-ins; null hides the arrow.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,42 +27,58 @@ class ProgressCard extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final p = progress;
+    return SurfaceCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          MonthRing(value: unlimited ? 1 : p.monthRing, count: p.thisMonth, showGoal: !unlimited),
+          const SizedBox(width: AppSpace.s16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _Flame(lit: p.weekStreak > 0),
+                    const SizedBox(width: AppSpace.s12),
+                    Flexible(
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(color: r.ink),
+                        child: Stat(value: '${p.weekStreak}', label: l10n.progressWeekStreak, size: StatSize.sm),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.s8),
+                Text(
+                  p.weekStreak > 0 ? l10n.progressKeepStreak : l10n.progressStartStreak,
+                  style: text.bodySmall?.copyWith(color: r.muted),
+                ),
+              ],
+            ),
+          ),
+          if (onTap != null) Icon(Icons.chevron_right, color: r.muted),
+        ],
+      ),
+    );
+  }
+}
+
+/// The badges (streak + visit milestones) and how far the next visit badge is.
+class BadgesCard extends StatelessWidget {
+  const BadgesCard({super.key, required this.progress});
+
+  final VisitProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = progress;
     final next = p.nextMilestone;
     return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              MonthRing(value: unlimited ? 1 : p.monthRing, count: p.thisMonth, showGoal: !unlimited),
-              const SizedBox(width: AppSpace.s16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        _Flame(lit: p.weekStreak > 0),
-                        const SizedBox(width: AppSpace.s12),
-                        Flexible(
-                          child: DefaultTextStyle.merge(
-                            style: TextStyle(color: r.ink),
-                            child: Stat(value: '${p.weekStreak}', label: l10n.progressWeekStreak, size: StatSize.sm),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpace.s8),
-                    Text(
-                      p.weekStreak > 0 ? l10n.progressKeepStreak : l10n.progressStartStreak,
-                      style: text.bodySmall?.copyWith(color: r.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.s16),
           Semantics(
             label: l10n.progressBadges(
               p.earned + VisitProgress.streakMilestones.where((w) => p.weekStreak >= w).length,
@@ -86,7 +101,7 @@ class ProgressCard extends StatelessWidget {
           const SizedBox(height: AppSpace.s12),
           Text(
             next == null ? l10n.progressAllBadges : l10n.progressNextBadge(next - p.total, next),
-            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: AppSpace.s8),
           TweenAnimationBuilder<double>(
@@ -95,10 +110,6 @@ class ProgressCard extends StatelessWidget {
             curve: AppMotion.ease,
             builder: (_, v, _) => LinearProgressIndicator(value: v),
           ),
-          if (onShare != null) ...[
-            const SizedBox(height: AppSpace.s8),
-            TextButton.icon(onPressed: onShare, icon: const Icon(Icons.share_outlined), label: Text(l10n.shareMonth)),
-          ],
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../help/tour_controller.dart';
 import '../l10n/l10n.dart';
@@ -10,10 +11,12 @@ import '../theme/app_tokens.dart';
 import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
+import '../widgets/progress_card.dart';
+import '../widgets/reload_on_show.dart';
 import '../widgets/share_month.dart';
 import '../widgets/visit_calendar.dart';
 
-/// Check-in history: a month at a time as a calendar, then the whole list. Paged 100 at a time (the server's most),
+/// Check-in history: a month at a time as a calendar, the badges, then the whole list. Paged 100 at a time (the server's most),
 /// so one answer nearly always fills the month on screen.
 class AttendanceTab extends StatefulWidget {
   const AttendanceTab({super.key});
@@ -22,9 +25,12 @@ class AttendanceTab extends StatefulWidget {
   State<AttendanceTab> createState() => _AttendanceTabState();
 }
 
-class _AttendanceTabState extends State<AttendanceTab> {
+class _AttendanceTabState extends State<AttendanceTab> with ReloadOnShow {
   final _items = <CheckIn>[];
   int _page = 0;
+
+  /// Lifetime visits, from the server; [_items] holds only the loaded pages.
+  int _total = 0;
   bool _hasMore = true;
   bool _loading = false;
   bool _failed = false;
@@ -51,14 +57,9 @@ class _AttendanceTabState extends State<AttendanceTab> {
   /// The page last asked for, so Try again asks for the same one.
   int _asked = 1;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMore());
-  }
-
   /// Back to the first page; the list on screen stays until it arrives.
-  Future<void> _reload() => _load(1);
+  @override
+  Future<void> reload() => _load(1);
 
   Future<void> _loadMore() async {
     if (_hasMore) await _load(_page + 1);
@@ -78,6 +79,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
         if (number == 1) _items.clear();
         _items.addAll(page.items);
         _page = page.page;
+        _total = page.total;
         _hasMore = page.hasMore;
       });
     } catch (_) {
@@ -106,7 +108,8 @@ class _AttendanceTabState extends State<AttendanceTab> {
     final visits = [for (final c in _items) ?c.at];
     final inMonth = visits.where((at) => _monthOf(at) == _month);
     final isThisMonth = _month == _monthOf(now);
-    final showStreak = isThisMonth && SessionScope.of(context).appConfig.progress;
+    final progressOn = SessionScope.of(context).appConfig.progress;
+    final progress = VisitProgress.from(visits, total: _total, now: now);
     final children = <Widget>[
       if (_items.isNotEmpty)
         Padding(
@@ -125,10 +128,14 @@ class _AttendanceTabState extends State<AttendanceTab> {
                     month: _month,
                     visits: inMonth.length,
                     days: {for (final at in inMonth) at.day},
-                    streak: showStreak ? VisitProgress.from(visits, total: visits.length, now: now).weekStreak : null,
+                    streak: isThisMonth && progressOn ? progress.weekStreak : null,
                   ),
           ),
         ),
+      if (_items.isNotEmpty && progressOn) ...[
+        SectionHeader(l10n.badgesTitle),
+        BadgesCard(key: TourKeys.of('checkinsBadges'), progress: progress),
+      ],
     ];
     for (var i = 0; i < keys.length; i++) {
       final key = keys[i];
@@ -163,7 +170,7 @@ class _AttendanceTabState extends State<AttendanceTab> {
     }
 
     return RefreshIndicator(
-      onRefresh: _reload,
+      onRefresh: reload,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
           if (n.metrics.pixels > n.metrics.maxScrollExtent - 200) _loadMore();
@@ -172,6 +179,8 @@ class _AttendanceTabState extends State<AttendanceTab> {
         child: FadeIn(
           key: ValueKey(_page > 0),
           child: ListView(
+            // The tour points at the first month, below the calendar and the badges.
+            scrollCacheExtent: const ScrollCacheExtent.pixels(1000),
             padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.gutter, 0, AppSpace.gutter, AppSpace.s24),
             children: children,
           ),

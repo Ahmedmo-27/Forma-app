@@ -1669,9 +1669,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get peakNowChip => 'ذروة';
-
-  @override
   String peakUntil(String time) {
     return 'وقت الذروة حتى $time';
   }
@@ -2676,7 +2673,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHomeBusyBody =>
-      'الجيم زحمة قد إيه دلوقتي، وأوقات الذروة المعتادة. لو الجيم له أكتر من فرع، اختار الفرع اللي بتروحه.';
+      'الجيم مليان قد إيه دلوقتي، وكام عضو موجود، وأوقات الذروة المعتادة. لو الجيم له أكتر من فرع، اختار الفرع اللي بتروحه.';
 
   @override
   String get tourHomeNextClassBody =>
@@ -3341,7 +3338,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourHomeProgressBody =>
-      'سلسلة زياراتك والشارات. تعالى مرة على الأقل كل أسبوع عشان السلسلة متقطعش، وكل زيارة بتقربك من الشارة الجاية. دوس «شارك شهرك» عشان تبعت شهرك كصورة.';
+      'زياراتك الشهر ده وسلسلة أسابيعك. تعالى مرة على الأقل كل أسبوع عشان السلسلة متقطعش. دوس عشان تشوف كل زياراتك وشاراتك.';
+
+  @override
+  String get badgesTitle => 'شاراتك';
+
+  @override
+  String get tourBadgesBody =>
+      'شارات للأسابيع ورا بعض ولعدد زياراتك. كل زيارة بتقربك من الشارة الجاية.';
 
   @override
   String get progressBadgeVisits => 'زيارة';

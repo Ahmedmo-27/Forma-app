@@ -19,9 +19,17 @@ import 'package:forma_member/theme/forma_palette.dart';
 import 'package:forma_member/theme/tenant_theme.dart';
 import 'package:forma_member/ui/ui.dart';
 import 'package:forma_member/widgets/gym_busyness_card.dart';
+import 'package:forma_member/widgets/progress_card.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'support/demo_session.dart';
+
+final _quiet = GymOccupancy.fromJson({
+  'defaultLocationId': 'a',
+  'branches': [
+    {'locationId': 'a', 'name': 'Maadi', 'level': 'quiet', 'percent': 20},
+  ],
+});
 
 /// Answers when the test says so.
 class _SlowSession extends DemoSession {
@@ -173,21 +181,25 @@ void main() {
     expect(opacity(), 1);
   });
 
-  testWidgets('Home: the busy card opens in steps instead of pushing the page at once', (t) async {
+  testWidgets('Home: the pass shows at once; the cards below wait for each other, up to a limit', (t) async {
     final session = _SlowSession();
     await t.pumpWidget(demoApp(session, const Scaffold(body: HomeTab())));
+    await t.pump(const Duration(milliseconds: 500));
+    // The class has answered, busyness has not: nothing pops in yet, and the QR is ready.
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('NEXT CLASS', skipOffstage: false), findsNothing);
+    expect(find.byType(Skeleton, skipOffstage: false), findsWidgets);
+
+    // Busyness is too slow: the rest shows without it.
+    await t.pump(const Duration(seconds: 4));
     await t.pumpAndSettle();
-    // Busyness is last on Home, below the fold of the test window.
-    double height() => t.getSize(find.byType(LateContent, skipOffstage: false).last).height;
+    expect(find.byType(Skeleton, skipOffstage: false), findsNothing);
+    expect(find.text('NEXT CLASS', skipOffstage: false), findsOneWidget);
+
+    // When it does answer, it opens in steps instead of pushing the page at once.
+    double height() => t.getSize(find.byType(LateContent, skipOffstage: false).at(1)).height;
     expect(height(), 0);
-    session.occupancyGate.complete(
-      GymOccupancy.fromJson({
-        'defaultLocationId': 'a',
-        'branches': [
-          {'locationId': 'a', 'name': 'Maadi', 'level': 'quiet', 'percent': 20},
-        ],
-      }),
-    );
+    session.occupancyGate.complete(_quiet);
     await t.pump(); // The answer arrives,
     await t.pump(); // then the card is laid out.
     await t.pump(const Duration(milliseconds: 80));
@@ -196,6 +208,21 @@ void main() {
     expect(find.byType(GymBusynessCard, skipOffstage: false), findsOneWidget);
     expect(midway, greaterThan(0));
     expect(midway, lessThan(height()));
+  });
+
+  testWidgets('Home: the cards show together as soon as all have answered, busyness second', (t) async {
+    final session = _SlowSession();
+    await t.pumpWidget(demoApp(session, const Scaffold(body: HomeTab())));
+    await t.pump(const Duration(milliseconds: 300));
+    session.occupancyGate.complete(_quiet);
+    await t.pump();
+    await t.pump();
+    double top(Finder f) => t.getTopLeft(f).dy;
+    final busy = top(find.byType(GymBusynessCard, skipOffstage: false));
+    expect(busy, greaterThan(top(find.text('NEXT CLASS', skipOffstage: false))));
+    expect(busy, lessThan(top(find.byType(ProgressCard, skipOffstage: false))));
+    expect(find.byType(Skeleton, skipOffstage: false), findsNothing);
+    await t.pumpAndSettle();
   });
 
   testWidgets('Schedule: the old branch stays, locked, and the last branch picked wins', (t) async {
@@ -231,13 +258,17 @@ void main() {
   });
 
   testWidgets('Check-ins: a failed refresh keeps the list, and Try again works', (t) async {
+    // Tall enough for the list, below the calendar and the badges.
+    t.view.physicalSize = const Size(800, 1600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final session = _SlowSession();
     await t.pumpWidget(demoApp(session, const Scaffold(body: AttendanceTab())));
     await t.pumpAndSettle();
     expect(find.textContaining('Spinning'), findsOneWidget);
 
     session.failAttendance = true;
-    await t.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await t.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
     await t.pumpAndSettle();
     expect(find.textContaining('Spinning'), findsOneWidget);
     session.failAttendance = false;

@@ -386,6 +386,14 @@ final List<TourScenario> tourCatalog = [
         title: (l) => l.homeBookClass,
         body: (l) => l.tourHomeBookBody,
       ),
+      // Shown only when the gym turned busyness on, the member has a class booked, or has PT.
+      TourStep(
+        target: 'homeBusy',
+        tab: 'home',
+        optional: true,
+        title: (l) => l.gymBusynessTitle,
+        body: (l) => l.tourHomeBusyBody,
+      ),
       TourStep(
         target: 'homeProgress',
         tab: 'home',
@@ -394,26 +402,18 @@ final List<TourScenario> tourCatalog = [
         body: (l) => l.tourHomeProgressBody,
       ),
       TourStep(
-        target: 'homeGallery',
-        tab: 'home',
-        optional: true,
-        title: (l) => l.galleryTitle,
-        body: (l) => l.tourHomeGalleryBody,
-      ),
-      TourStep(
         target: 'homePt',
         tab: 'home',
         optional: true,
         title: (l) => l.personalTraining,
         body: (l) => l.tourHomePtBody,
       ),
-      // Shown only when the gym turned busyness on, the member has a class booked, or has PT.
       TourStep(
-        target: 'homeBusy',
+        target: 'homeGallery',
         tab: 'home',
         optional: true,
-        title: (l) => l.gymBusynessTitle,
-        body: (l) => l.tourHomeBusyBody,
+        title: (l) => l.galleryTitle,
+        body: (l) => l.tourHomeGalleryBody,
       ),
     ],
   ),
@@ -519,6 +519,13 @@ final List<TourScenario> tourCatalog = [
         optional: true,
         title: (l) => l.tourCalendarTitle,
         body: (l) => l.tourCalendarBody,
+      ),
+      TourStep(
+        target: 'checkinsBadges',
+        tab: 'checkins',
+        optional: true,
+        title: (l) => l.badgesTitle,
+        body: (l) => l.tourBadgesBody,
       ),
     ],
   ),

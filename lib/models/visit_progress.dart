@@ -4,7 +4,7 @@
 /// (weeks start on Saturday, as in Egypt). This week still counts as open: the streak
 /// only breaks once a whole week passes with no visit.
 class VisitProgress {
-  const VisitProgress({required this.weekStreak, required this.monthDays, required this.thisMonth, required this.total});
+  const VisitProgress({required this.weekStreak, required this.thisMonth, required this.total});
 
   /// Lifetime visit counts that earn a badge (same list as the server's training milestones).
   static const milestones = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000];
@@ -18,8 +18,6 @@ class VisitProgress {
   final int weekStreak;
   final int thisMonth;
 
-  /// Days of this month with a visit.
-  final Set<int> monthDays;
   final int total;
 
   /// [visits] newest or oldest first, any order; [total] is the lifetime count from the server.
@@ -34,11 +32,9 @@ class VisitProgress {
       streak++;
       week = DateTime(week.year, week.month, week.day - 7);
     }
-    final thisMonth = visits.where((v) => v.year == now.year && v.month == now.month);
     return VisitProgress(
       weekStreak: streak,
-      thisMonth: thisMonth.length,
-      monthDays: {for (final v in thisMonth) v.day},
+      thisMonth: visits.where((v) => v.year == now.year && v.month == now.month).length,
       total: total,
     );
   }

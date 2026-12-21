@@ -215,7 +215,7 @@ Home's next class is a photo card when `GET /member-portal/bookings` sends `imag
 
 1. `widgets/visit_calendar.dart` on top of Check-ins: weeks start on Saturday, days with a visit are filled. The tab loads 100 at a time and keeps loading until the month shown is whole; sharing waits for that.
 2. My packages: the active package is a `BrandBlock` pass, one that is over is flat and grey, the rest are plain cards.
-3. `widgets/share_month.dart`: a 1080x1920 story (Strava style) with the gym's name and logo, the days trained as a dot calendar, visits, week streak and new records, on the gym's colours or the member's own photo (never uploaded), or see-through (saved to photos, since many apps turn a shared transparent PNG black); never the member's name, number, QR or weight. Opened from Check-ins, Home's progress card and the PT monthly report. Records need My training on and the server's `beatsEarlier` (not deployed).
+3. `widgets/share_month.dart`: a 1080x1920 story (Strava style) with the gym's name and logo, the days trained as a dot calendar, visits, week streak and new records, on the gym's colours or the member's own photo (never uploaded), or see-through (saved to photos, since many apps turn a shared transparent PNG black); never the member's name, number, QR or weight. Opened from Check-ins and the PT monthly report. Records need My training on and the server's `beatsEarlier` (not deployed).
 
 New packages: `share_plus` and `gal` (saves the see-through picture), both needed by 3. iOS has `NSPhotoLibraryAddUsageDescription` for Save Image; iOS not built yet.
 
@@ -235,6 +235,13 @@ New packages: `share_plus` and `gal` (saves the see-through picture), both neede
 - iPhone Lock Screen (iOS 16+, `ByPlace` in `FormaWidget.swift`): next class (lines, inline), workout (lines, circle), month (circle), and a QR button that opens the full-screen code, because the Lock Screen's faint single colour can't be scanned.
 - Widget picker (`home_screen_widget_picker.png`): sample content, never the sign-in text. Android: the widget layouts' own texts and pictures are the sample (`preview_*`), so every update must set every field, and `widget_loading` stands in until the first one. iPhone: `samplePart` / `FormaEntry(sampleAt:)` when the gallery asks and there is nothing real to show.
 - Limits: changes made elsewhere (the gym cancels a class) show after the app is next opened. No booking from the widget itself.
+
+### Shorter Home (built 2026-12-21, real-phone check open)
+- Order: greeting, alerts, package + QR, scan button, class, busyness, progress, coaching, training, gallery.
+- First load: the package and QR show at once; placeholders stand below until class, busyness and progress have all answered (4 seconds at most), then they fade in together. Later answers open in place.
+- The progress card is the ring and the streak; a tap opens Check-ins, where the badges and Share my month are (`BadgesCard`, `ShellNavigator.select('checkins')`, also when Check-ins sits inside My activity).
+- The PT balance is a line in the coaching card; its own row only when coaching is off.
+- Busyness shows the capacity circle with its percent, always visible (most gyms want it); level, headcount, peak hours and branch picker sit beside it.
 
 ## Suggested order and checkpoints
 A → B → C1–C2 (ship as one update: the biggest visible win) → C3–C4 → C5–C6 → C7–C8 → D, with golden tests added per phase. Each phase lands separately. `forma_member` isn't under git yet, so set that up (or snapshot) before Phase A, because Phase A touches every screen through the theme.

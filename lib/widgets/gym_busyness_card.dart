@@ -7,8 +7,8 @@ import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../ui/ui.dart';
 
-/// Home-screen card: how busy the member's branch is now, as a percent of capacity,
-/// and today's peak hours. A branch switcher shows when the gym has several.
+/// Home-screen card: how busy the member's branch is now, as a circle filled to the percent of capacity,
+/// with the headcount and today's peak hours beside it. A branch switcher shows when the gym has several.
 class GymBusynessCard extends StatelessWidget {
   const GymBusynessCard({super.key, required this.occupancy, required this.branchId, required this.onBranchChanged});
 
@@ -36,54 +36,43 @@ class GymBusynessCard extends StatelessWidget {
     final peakLine = _peakLine(context, b);
 
     return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: level == null
-                    ? Text(l10n.peakHoursTitle, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800))
-                    : Text(
-                        _levelLabel(context, level),
-                        style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: toneOf(level).filled(r).$1),
-                      ),
-              ),
-              if (occupancy.branches.length > 1) _BranchPicker(occupancy: occupancy, selected: b, onChanged: onBranchChanged),
-            ],
-          ),
           if (level != null) ...[
-            const SizedBox(height: AppSpace.s12),
-            Row(
+            _CapacityRing(level: level, percent: percent),
+            const SizedBox(width: AppSpace.s16),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _CapacityRing(level: level, percent: percent),
-                const SizedBox(width: AppSpace.s16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.capacityNow(percent), style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      Text(
-                        b.count != null ? l10n.busyNowWithCount(b.count!) : l10n.busyNowHint,
-                        style: text.bodySmall?.copyWith(color: r.muted),
-                      ),
-                    ],
+                Text(
+                  level == null ? l10n.peakHoursTitle : _levelLabel(context, level),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: level == null ? null : toneOf(level).filled(r).$1,
                   ),
                 ),
+                if (level != null)
+                  Text(
+                    b.count != null ? l10n.busyNowWithCount(b.count!) : l10n.busyNowHint,
+                    style: text.bodySmall?.copyWith(color: r.muted),
+                  ),
+                if (peakLine != null) ...[
+                  const SizedBox(height: AppSpace.s4),
+                  Text(
+                    peakLine,
+                    style: text.bodySmall?.copyWith(
+                      color: b.isPeakNow ? Tone.warning.filled(r).$1 : r.muted,
+                      fontWeight: b.isPeakNow ? FontWeight.w700 : null,
+                    ),
+                  ),
+                ],
+                if (occupancy.branches.length > 1)
+                  _BranchPicker(occupancy: occupancy, selected: b, onChanged: onBranchChanged),
               ],
             ),
-          ],
-          if (peakLine != null) ...[
-            const SizedBox(height: AppSpace.s12),
-            Row(
-              children: [
-                Icon(Icons.schedule_outlined, size: 16, color: b.isPeakNow ? Tone.warning.filled(r).$1 : r.muted),
-                const SizedBox(width: AppSpace.s8),
-                Expanded(child: Text(peakLine, style: text.bodyMedium)),
-                if (b.isPeakNow) StatusChip(label: l10n.peakNowChip, tone: Tone.warning),
-              ],
-            ),
-          ],
+          ),
         ],
       ),
     );

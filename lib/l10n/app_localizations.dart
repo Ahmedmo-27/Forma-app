@@ -2840,12 +2840,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 member in now} other{{count} members in now}}'**
   String busyNowWithCount(int count);
 
-  /// No description provided for @peakNowChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Peak'**
-  String get peakNowChip;
-
   /// No description provided for @peakUntil.
   ///
   /// In en, this message translates to:
@@ -4469,7 +4463,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeBusyBody.
   ///
   /// In en, this message translates to:
-  /// **'How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.'**
+  /// **'How full the gym is right now, how many members are in, and its usual peak hours. If the gym has more than one branch, pick the one you go to.'**
   String get tourHomeBusyBody;
 
   /// No description provided for @tourHomeNextClassBody.
@@ -5591,8 +5585,20 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeProgressBody.
   ///
   /// In en, this message translates to:
-  /// **'Your visit streak and badges. Come at least once a week to keep the streak, and every visit gets you closer to the next badge. Tap Share my month to send your month as a picture.'**
+  /// **'Your visits this month and your week streak. Come at least once a week to keep it going. Tap to see every visit and your badges.'**
   String get tourHomeProgressBody;
+
+  /// No description provided for @badgesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your badges'**
+  String get badgesTitle;
+
+  /// No description provided for @tourBadgesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges for weeks in a row and for total visits. Every visit gets you closer to the next one.'**
+  String get tourBadgesBody;
 
   /// No description provided for @progressBadgeVisits.
   ///

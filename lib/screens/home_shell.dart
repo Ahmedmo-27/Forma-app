@@ -281,7 +281,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     super.didChangeDependencies();
     TourController.instance
       ..attach(SessionScope.of(context))
-      ..selectTab = _selectForTour
+      ..selectTab = _openTab
       ..currentTab = _currentTabId
       ..bind('accountProgress', _tourOpenProgress)
       ..bind('accountNews', _tourOpenNews);
@@ -322,7 +322,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     return ids.contains(_current) ? _current : ids.first;
   }
 
-  void _selectForTour(String tab, String? section) {
+  /// Opens [tab], on the inner tab [section] of My activity when given.
+  void _openTab(String tab, String? section) {
     if (!mounted) return;
     setState(() => _current = tab);
     if (section != null) _focusActivity(section);
@@ -397,7 +398,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     for (final MapEntry(:key, :value) in _navActions.entries) {
       tours.unbind('nav_$key', value);
     }
-    if (tours.selectTab == _selectForTour) {
+    if (tours.selectTab == _openTab) {
       tours
         ..stop()
         ..selectTab = null
@@ -498,7 +499,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         _navActions.putIfAbsent(
           tab.id,
           () =>
-              () => _selectForTour(tab.id, null),
+              () => _openTab(tab.id, null),
         ),
       );
     }
@@ -531,7 +532,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         tabIds: [for (final t in tabs) t.id],
         activityFocus: _activityFocus,
         scheduleDay: _scheduleDay,
-        select: (id) => setState(() => _current = id),
+        // An inner tab of My activity (check-ins) opens through it.
+        select: (id) => tabs.any((t) => t.id == id) ? setState(() => _current = id) : _openTab('activity', id),
         child: FadeOnChange(
           value: tabs[index].id,
           child: IndexedStack(

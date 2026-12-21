@@ -1002,7 +1002,6 @@
       }
     }
   },
-  "peakNowChip": "Peak",
   "peakUntil": "Peak hours until {time}",
   "@peakUntil": {
     "placeholders": {
@@ -1584,7 +1583,7 @@
   "tourHomeSub": "Your package, gym busyness and what's next",
   "tourHomePackageTitle": "Your package at a glance",
   "tourHomePackageBody": "Your current package: sessions left, days left and when it ends. Your check-in pass is right below it. If your membership is frozen or on hold, a notice shows above. When it is about to end, a button to renew shows here. Pull down to refresh.",
-  "tourHomeBusyBody": "How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.",
+  "tourHomeBusyBody": "How full the gym is right now, how many members are in, and its usual peak hours. If the gym has more than one branch, pick the one you go to.",
   "tourHomeNextClassBody": "The next class you booked, with its time and whether it's paid.",
   "tourHomePtBody": "Your personal training sessions left, and when they expire.",
   "tourShopTitle": "Browse packages",
@@ -1829,7 +1828,9 @@
       }
     }
   },
-  "tourHomeProgressBody": "Your visit streak and badges. Come at least once a week to keep the streak, and every visit gets you closer to the next badge. Tap Share my month to send your month as a picture.",
+  "tourHomeProgressBody": "Your visits this month and your week streak. Come at least once a week to keep it going. Tap to see every visit and your badges.",
+  "badgesTitle": "Your badges",
+  "tourBadgesBody": "Badges for weeks in a row and for total visits. Every visit gets you closer to the next one.",
   "progressBadgeVisits": "visits",
   "progressBadgeWeeks": "weeks",
   "progressMonthRing": "{count} of {goal} visits this month",

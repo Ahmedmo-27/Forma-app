@@ -25,7 +25,6 @@ import '../widgets/gym_busyness_card.dart';
 import '../widgets/gallery_section.dart';
 import '../widgets/progress_card.dart';
 import '../widgets/reload_on_show.dart';
-import '../widgets/share_month.dart';
 import 'class_scan_screen.dart';
 import 'coaching/coaching_screen.dart';
 import 'home_shell.dart';
@@ -36,8 +35,11 @@ import 'training/training_screen.dart';
 const _renewDays = 7;
 const _renewSessions = 2;
 
+/// The longest Home waits for a slow answer; what comes later opens in its place.
+const _settleLimit = Duration(seconds: 4);
+
 /// Greeting, the brand block (current package scoreboard + check-in pass),
-/// how busy the gym is, the next booked class and the PT balance.
+/// the next class, how busy the gym is, progress, coaching and training, and the gallery.
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
 
@@ -64,10 +66,23 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   String? _occupancyBranch;
   VisitProgress? _progress;
   Timer? _occupancyTimer;
+
+  /// The class, busyness and progress have each answered once, or [_settleLimit] has passed. Until then
+  /// placeholders stand below the pass, so the page appears together instead of piece by piece.
+  bool _settled = false;
+  Timer? _settleTimer;
   bool? _wasFailing;
 
   @override
-  Future<void> reload() => Future.wait([_loadNextClass(), _loadOccupancy(), _loadProgress(), _loadWorkout()]);
+  Future<void> reload() => Future.wait([
+    Future.wait([_loadNextClass(), _loadOccupancy(), _loadProgress()]).then((_) => _settle()),
+    _loadWorkout(),
+  ]);
+
+  void _settle() {
+    _settleTimer?.cancel();
+    if (mounted && !_settled) setState(() => _settled = true);
+  }
 
   @override
   void didChangeDependencies() {
@@ -95,6 +110,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   @override
   void initState() {
     super.initState();
+    _settleTimer = Timer(_settleLimit, _settle);
     TourController.instance
       ..bind('homeCoaching', _tourOpenCoaching)
       ..bind('homeTraining', _tourOpenTraining);
@@ -106,6 +122,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
       ..unbind('homeCoaching', _tourOpenCoaching)
       ..unbind('homeTraining', _tourOpenTraining);
     _occupancyTimer?.cancel();
+    _settleTimer?.cancel();
     super.dispose();
   }
 
@@ -224,6 +241,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final roles = FormaRoles.of(context);
+    final nav = ShellNavigator.maybeOf(context);
 
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -282,104 +300,107 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
                   ),
                 ),
               ],
-              LateContent(
-                children: [
-                  if (_nextClass != null) ...[
-                    SectionHeader(l10n.nextClass),
-                    _NextClassRow(key: TourKeys.of('homeNextClass'), booking: _nextClass!, photo: _classPhoto),
-                  ] else if (_offer case final slot?) ...[
-                    SectionHeader(l10n.homeBookClass),
-                    _ClassCard(
-                      key: TourKeys.of('homeBookClass'),
-                      name: slot.name,
-                      startAt: slot.startAt,
-                      endAt: slot.endAt,
-                      place: _offerBranch ? slot.branch.name : '',
-                      photo: _classPhoto,
-                      chip: slot.bookable == 'package'
-                          ? StatusChip(label: l10n.inYourPackage, tone: Tone.success)
-                          : slot.dropInPrice == null
-                          ? null
-                          : StatusChip(label: l10n.dropInPrice(formatAmount(slot.dropInPrice!)), tone: Tone.info),
-                      onBook: _booking ? null : () => _book(slot),
-                      booking: _booking,
-                    ),
-                  ] else if (_nextClassKnown &&
-                      _bookingOn &&
-                      (ShellNavigator.maybeOf(context)?.has('schedule') ?? false)) ...[
-                    SectionHeader(l10n.nextClass),
-                    SurfaceCard(
-                      key: TourKeys.of('homeBookClass'),
-                      onTap: () => ShellNavigator.maybeOf(context)?.select('schedule'),
-                      child: Row(
-                        children: [
-                          Icon(Icons.calendar_month_outlined, color: roles.ink),
-                          const SizedBox(width: AppSpace.s12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+              if (!_settled)
+                _BelowPassSkeleton(booking: _bookingOn, progress: session.appConfig.progress)
+              else
+                FadeIn(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                    LateContent(
+                      children: [
+                        if (_nextClass != null) ...[
+                          SectionHeader(l10n.nextClass),
+                          _NextClassRow(key: TourKeys.of('homeNextClass'), booking: _nextClass!, photo: _classPhoto),
+                        ] else if (_offer case final slot?) ...[
+                          SectionHeader(l10n.homeBookClass),
+                          _ClassCard(
+                            key: TourKeys.of('homeBookClass'),
+                            name: slot.name,
+                            startAt: slot.startAt,
+                            endAt: slot.endAt,
+                            place: _offerBranch ? slot.branch.name : '',
+                            photo: _classPhoto,
+                            chip: slot.bookable == 'package'
+                                ? StatusChip(label: l10n.inYourPackage, tone: Tone.success)
+                                : slot.dropInPrice == null
+                                ? null
+                                : StatusChip(label: l10n.dropInPrice(formatAmount(slot.dropInPrice!)), tone: Tone.info),
+                            onBook: _booking ? null : () => _book(slot),
+                            booking: _booking,
+                          ),
+                        ] else if (_nextClassKnown &&
+                            _bookingOn &&
+                            (ShellNavigator.maybeOf(context)?.has('schedule') ?? false)) ...[
+                          SectionHeader(l10n.nextClass),
+                          SurfaceCard(
+                            key: TourKeys.of('homeBookClass'),
+                            onTap: () => ShellNavigator.maybeOf(context)?.select('schedule'),
+                            child: Row(
                               children: [
-                                Text(l10n.homeBookClass, style: text.titleSmall),
-                                Text(l10n.homeBookClassHint, style: text.bodySmall?.copyWith(color: roles.muted)),
+                                Icon(Icons.calendar_month_outlined, color: roles.ink),
+                                const SizedBox(width: AppSpace.s12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(l10n.homeBookClass, style: text.titleSmall),
+                                      Text(l10n.homeBookClassHint, style: text.bodySmall?.copyWith(color: roles.muted)),
+                                    ],
+                                  ),
+                                ),
+                                Icon(Icons.chevron_right, color: roles.muted, textDirection: Directionality.of(context)),
                               ],
                             ),
                           ),
-                          Icon(Icons.chevron_right, color: roles.muted, textDirection: Directionality.of(context)),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ],
-              ),
-              LateContent(
-                children: [
-                  if (_progress != null && !session.appConfig.isGuest && session.appConfig.progress) ...[
-                    SectionHeader(l10n.progressTitle),
-                    ProgressCard(
-                      key: TourKeys.of('homeProgress'),
-                      progress: _progress!,
-                      // No session limit: unlimited check-ins, so no visit goal to count against.
-                      unlimited: profile.currentSubscription?.unlimitedVisits ?? false,
-                      onShare: _progress!.thisMonth == 0
-                          ? null
-                          : () => shareVisitMonth(
-                              context,
-                              month: clock.now(),
-                              visits: _progress!.thisMonth,
-                              days: _progress!.monthDays,
-                              streak: _progress!.weekStreak,
-                            ),
+                    LateContent(
+                      children: [
+                        if (_occupancy?.branch(_occupancyBranch) case final b? when !b.isEmpty) ...[
+                          SectionHeader(l10n.gymBusynessTitle),
+                          GymBusynessCard(
+                            key: TourKeys.of('homeBusy'),
+                            occupancy: _occupancy!,
+                            branchId: _occupancyBranch,
+                            onBranchChanged: (id) => setState(() => _occupancyBranch = id),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                  const GallerySection(),
-                ],
-              ),
-              // Only with an active PT package: the backend sends `pt` only while sessions are left and it has not expired.
-              if (session.appConfig.modules.coaching && !session.appConfig.isGuest && profile.member.pt != null) ...[
-                const SizedBox(height: AppSpace.gapSection),
-                CoachingEntryCard(key: TourKeys.of('homeCoaching')),
-              ],
-              if (session.appConfig.modules.training && !session.appConfig.isGuest) ...[
-                const SizedBox(height: AppSpace.gapSection),
-                TrainingEntryCard(key: TourKeys.of('homeTraining')),
-              ],
-              if (profile.member.pt != null) ...[
-                SectionHeader(l10n.personalTraining),
-                _PtRow(key: TourKeys.of('homePt'), pt: profile.member.pt!),
-              ],
-              LateContent(
-                children: [
-                  if (_occupancy?.branch(_occupancyBranch) case final b? when !b.isEmpty) ...[
-                    SectionHeader(context.l10n.gymBusynessTitle),
-                    GymBusynessCard(
-                      key: TourKeys.of('homeBusy'),
-                      occupancy: _occupancy!,
-                      branchId: _occupancyBranch,
-                      onBranchChanged: (id) => setState(() => _occupancyBranch = id),
+                    LateContent(
+                      children: [
+                        if (_progress != null && !session.appConfig.isGuest && session.appConfig.progress) ...[
+                          SectionHeader(l10n.progressTitle),
+                          ProgressCard(
+                            key: TourKeys.of('homeProgress'),
+                            progress: _progress!,
+                            // No session limit: unlimited check-ins, so no visit goal to count against.
+                            unlimited: profile.currentSubscription?.unlimitedVisits ?? false,
+                            onTap: nav == null ? null : () => nav.select('checkins'),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                ],
-              ),
+                    // Only with an active PT package: the backend sends `pt` only while sessions are left and it has not expired.
+                    if (session.appConfig.modules.coaching && !session.appConfig.isGuest && profile.member.pt != null) ...[
+                      const SizedBox(height: AppSpace.gapSection),
+                      CoachingEntryCard(key: TourKeys.of('homeCoaching'), pt: profile.member.pt),
+                    ],
+                    if (session.appConfig.modules.training && !session.appConfig.isGuest) ...[
+                      const SizedBox(height: AppSpace.gapSection),
+                      TrainingEntryCard(key: TourKeys.of('homeTraining')),
+                    ],
+                    // The coaching card carries the balance when there is one.
+                    if (!session.appConfig.modules.coaching && profile.member.pt != null) ...[
+                      SectionHeader(l10n.personalTraining),
+                      _PtRow(key: TourKeys.of('homePt'), pt: profile.member.pt!),
+                    ],
+                    const LateContent(children: [GallerySection()]),
+                    ],
+                  ),
+                ),
             ],
           ],
         ),
@@ -931,4 +952,29 @@ class _HomeSkeleton extends StatelessWidget {
       Skeleton.block(height: 72),
     ],
   );
+}
+
+/// Stands in for the cards below the pass until they can all show together.
+class _BelowPassSkeleton extends StatelessWidget {
+  const _BelowPassSkeleton({required this.booking, required this.progress});
+  final bool booking;
+  final bool progress;
+
+  @override
+  Widget build(BuildContext context) {
+    List<Widget> titled(double height) => [
+      const SizedBox(height: AppSpace.gapSection),
+      const Skeleton.line(width: 110),
+      const SizedBox(height: AppSpace.s8),
+      Skeleton.block(height: height),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (booking) ...titled(160),
+        ...titled(112), // How busy.
+        if (progress) ...titled(160),
+      ],
+    );
+  }
 }

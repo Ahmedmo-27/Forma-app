@@ -1666,9 +1666,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get peakNowChip => 'Peak';
-
-  @override
   String peakUntil(String time) {
     return 'Peak hours until $time';
   }
@@ -2688,7 +2685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomeBusyBody =>
-      'How busy the gym is right now, and its usual peak hours. If the gym has more than one branch, pick the one you go to.';
+      'How full the gym is right now, how many members are in, and its usual peak hours. If the gym has more than one branch, pick the one you go to.';
 
   @override
   String get tourHomeNextClassBody =>
@@ -3360,7 +3357,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourHomeProgressBody =>
-      'Your visit streak and badges. Come at least once a week to keep the streak, and every visit gets you closer to the next badge. Tap Share my month to send your month as a picture.';
+      'Your visits this month and your week streak. Come at least once a week to keep it going. Tap to see every visit and your badges.';
+
+  @override
+  String get badgesTitle => 'Your badges';
+
+  @override
+  String get tourBadgesBody =>
+      'Badges for weeks in a row and for total visits. Every visit gets you closer to the next one.';
 
   @override
   String get progressBadgeVisits => 'visits';
