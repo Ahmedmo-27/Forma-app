@@ -1640,6 +1640,12 @@ abstract class AppLocalizations {
   /// **'Could not open that image. Try another screenshot.'**
   String get errImageUnreadable;
 
+  /// No description provided for @errPhotoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your camera or photos. Allow access in Settings and try again.'**
+  String get errPhotoAccess;
+
   /// No description provided for @uploadTooBig.
   ///
   /// In en, this message translates to:

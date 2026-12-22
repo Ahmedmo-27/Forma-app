@@ -1,3 +1,5 @@
+import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../help/tour_controller.dart';
@@ -12,7 +14,10 @@ import '../ui/ui.dart';
 /// Home's Gallery: one cover card per branch, scrolled sideways; a tap opens the whole gallery.
 /// Nothing shows while the gym has it off, no branch has a visible photo, or the request failed.
 class GallerySection extends StatefulWidget {
-  const GallerySection({super.key});
+  const GallerySection({super.key, this.reloads = 0});
+
+  /// Home counts its reloads here; each one asks again.
+  final int reloads;
 
   @override
   State<GallerySection> createState() => _GallerySectionState();
@@ -21,6 +26,10 @@ class GallerySection extends StatefulWidget {
 class _GallerySectionState extends State<GallerySection> {
   GymGallery? _gallery;
   bool _requested = false;
+  DateTime? _loadedAt;
+
+  /// Photo links last a day; they are replaced well before that.
+  static const _linksLast = Duration(hours: 12);
 
   @override
   void didChangeDependencies() {
@@ -34,13 +43,31 @@ class _GallerySectionState extends State<GallerySection> {
     if (!on) _requested = false;
   }
 
-  // shortcut: loads once per Home visit (photos change rarely); pull-to-refresh does not reload it.
+  @override
+  void didUpdateWidget(GallerySection old) {
+    super.didUpdateWidget(old);
+    if (widget.reloads != old.reloads && _requested) _load();
+  }
+
+  /// A failed refresh keeps the last answer.
   Future<void> _load() async {
     try {
       final g = await SessionScope.read(context).gallery();
-      if (mounted) setState(() => _gallery = g);
+      if (!mounted) return;
+      final now = clock.now();
+      // Every answer signs new links; the old ones stay while they work, so the same photos are not downloaded again.
+      if (_loadedAt != null && now.difference(_loadedAt!) < _linksLast && listEquals(_pictures(_gallery), _pictures(g))) return;
+      setState(() {
+        _gallery = g;
+        _loadedAt = now;
+      });
     } catch (_) {}
   }
+
+  /// What the gallery shows, without the part of each link that changes with every answer.
+  static List<String> _pictures(GymGallery? g) => [
+    for (final b in g?.branches ?? const <GalleryBranch>[]) ...[b.id, b.name, for (final p in b.photos) p.split('?').first],
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +113,7 @@ class _BranchCover extends StatelessWidget {
       button: true,
       label: '${branch.name}, ${l10n.galleryPhotoCount(branch.photos.length)}',
       excludeSemantics: true,
+      onTap: onTap,
       child: PressScale(
         pressedScale: .97,
         builder: (context, states) => ClipRRect(

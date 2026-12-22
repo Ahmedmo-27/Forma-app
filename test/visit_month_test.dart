@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_member/models/attendance.dart';
 import 'package:forma_member/models/member_profile.dart';
@@ -21,9 +22,13 @@ class _Visits extends DemoSession {
   final List<DateTime> visits;
   final asked = <int>[];
 
+  /// Pages from this one on fail.
+  int failFrom = 99;
+
   @override
   Future<AttendancePage> attendance({int page = 1, int limit = 20}) async {
     asked.add(page);
+    if (page >= failFrom) throw Exception('offline');
     return AttendancePage.fromJson({
       'items': [
         for (final v in visits.skip((page - 1) * 3).take(3)) {'id': '$v', 'at': v.toIso8601String(), 'kind': 'gym'},
@@ -59,6 +64,62 @@ void main() {
       expect(calendar(t).onPrevious, isNull); // Nothing before the first visit.
       expect(find.bySemanticsLabel('3 days trained, November 2026'), findsOneWidget);
     });
+  });
+
+  testWidgets('a month that could not load says so in the calendar, not "0 days"', (t) async {
+    await withClock(Clock.fixed(now), () async {
+      final s = _Visits([
+        for (final d in [8, 6, 2]) DateTime(2026, 12, d, 9),
+        for (final d in [20, 3, 1]) DateTime(2026, 11, d, 9),
+      ])..failFrom = 2;
+      await t.pumpWidget(demoApp(s, const Scaffold(body: AttendanceTab())));
+      await t.pumpAndSettle();
+      final retry = find.descendant(of: find.byType(VisitCalendar), matching: find.text('Try again'));
+      expect(retry, findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('days trained')), findsNothing);
+      s.failFrom = 99;
+      await t.tap(retry);
+      await t.pumpAndSettle();
+      expect(find.text('Try again'), findsNothing);
+      expect(find.bySemanticsLabel('3 days trained, December 2026'), findsOneWidget);
+    });
+  });
+
+  testWidgets('swiping the badges loads no more check-ins', (t) async {
+    t.view.physicalSize = const Size(400, 600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await withClock(Clock.fixed(now), () async {
+      // December is whole on page 1; more pages follow.
+      final s = _Visits([
+        DateTime(2026, 12, 8, 9), DateTime(2026, 12, 6, 9), DateTime(2026, 11, 20, 9), //
+        for (var d = 19; d > 0; d--) DateTime(2026, 11, d, 9),
+      ]);
+      await t.pumpWidget(demoApp(s, const Scaffold(body: AttendanceTab())));
+      await t.pumpAndSettle();
+      expect(s.asked, [1]);
+      final badges = find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal);
+      await t.drag(badges, const Offset(-3000, 0), warnIfMissed: false);
+      await t.pumpAndSettle();
+      expect(s.asked, [1]);
+    });
+  });
+
+  testWidgets('no access to the camera says so, not that the picture is broken', (t) async {
+    await t.pumpWidget(demoApp(
+      DemoSession(),
+      Scaffold(
+        body: ShareMonthSheet(
+          month: now,
+          stats: const [(12, 'Gym visits')],
+          pick: (_) async => throw PlatformException(code: 'camera_access_denied'),
+        ),
+      ),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Take photo'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Allow access in Settings'), findsOneWidget);
   });
 
   testWidgets('weeks start on Saturday', (t) async {

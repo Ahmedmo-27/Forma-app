@@ -110,6 +110,14 @@ class _AttendanceTabState extends State<AttendanceTab> with ReloadOnShow {
     final isThisMonth = _month == _monthOf(now);
     final progressOn = SessionScope.of(context).appConfig.progress;
     final progress = VisitProgress.from(visits, total: _total, now: now);
+    final failed = AppAlert(
+      tone: Tone.error,
+      message: l10n.loadFailed,
+      actionLabel: l10n.tryAgain,
+      onAction: () => _load(_asked),
+    );
+    // With visits on screen, the calendar says that its own month is still missing.
+    final monthPending = _items.isNotEmpty && !_monthComplete;
     final children = <Widget>[
       if (_items.isNotEmpty)
         Padding(
@@ -121,6 +129,11 @@ class _AttendanceTabState extends State<AttendanceTab> with ReloadOnShow {
             days: {for (final at in inMonth) at.day},
             onPrevious: _hasMore || visits.any((at) => at.isBefore(_month)) ? () => _showMonth(-1) : null,
             onNext: isThisMonth ? null : () => _showMonth(1),
+            pending: !monthPending
+                ? null
+                : _failed
+                ? failed
+                : const LinearProgressIndicator(),
             onShare: inMonth.isEmpty || !_monthComplete
                 ? null
                 : () => shareVisitMonth(
@@ -149,11 +162,11 @@ class _AttendanceTabState extends State<AttendanceTab> with ReloadOnShow {
       );
       children.add(ListGroup(key: i == 0 ? TourKeys.of('checkinsFirst') : null, children: [for (final c in list) _CheckInRow(checkIn: c)]));
     }
-    if (_failed) {
+    if (_failed && !monthPending) {
       children.add(
         Padding(
           padding: const EdgeInsetsDirectional.only(top: AppSpace.s12),
-          child: AppAlert(tone: Tone.error, message: l10n.loadFailed, actionLabel: l10n.tryAgain, onAction: () => _load(_asked)),
+          child: failed,
         ),
       );
     } else if (_page == 0 || (_loading && _hasMore)) {
@@ -173,7 +186,8 @@ class _AttendanceTabState extends State<AttendanceTab> with ReloadOnShow {
       onRefresh: reload,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
-          if (n.metrics.pixels > n.metrics.maxScrollExtent - 200) _loadMore();
+          // Not the badges, which scroll sideways inside it.
+          if (n.depth == 0 && n.metrics.pixels > n.metrics.maxScrollExtent - 200) _loadMore();
           return false;
         },
         child: FadeIn(

@@ -972,6 +972,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not open that image. Try another screenshot.';
 
   @override
+  String get errPhotoAccess =>
+      'Could not open your camera or photos. Allow access in Settings and try again.';
+
+  @override
   String uploadTooBig(int mb) {
     return 'This file is over $mb MB. Choose a smaller one.';
   }

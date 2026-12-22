@@ -979,6 +979,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errImageUnreadable => 'تعذر فتح الصورة. جرّب لقطة شاشة أخرى.';
 
   @override
+  String get errPhotoAccess =>
+      'تعذّر فتح الكاميرا أو الصور. اسمح بالوصول من الإعدادات وحاول مرة أخرى.';
+
+  @override
   String uploadTooBig(int mb) {
     return 'الملف ده أكبر من $mb ميجا. اختار ملف أصغر.';
   }

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,21 +12,24 @@ import 'package:forma_member/state/session_controller.dart';
 import 'package:forma_member/state/session_scope.dart';
 import 'package:forma_member/theme/forma_palette.dart';
 import 'package:forma_member/theme/tenant_theme.dart';
+import 'package:forma_member/ui/ui.dart';
 import 'package:forma_member/widgets/gallery_section.dart';
 
 class _FakeSession extends SessionController {
   _FakeSession(this.answer);
-  final GymGallery answer;
+  GymGallery answer;
   int calls = 0;
+  bool fail = false;
 
   @override
   Future<GymGallery> gallery() async {
     calls++;
+    if (fail) throw Exception('offline');
     return answer;
   }
 }
 
-Widget _app(SessionController session) => SessionScope(
+Widget _app(SessionController session, {Widget? home}) => SessionScope(
   controller: session,
   child: MaterialApp(
     supportedLocales: AppLocalizations.supportedLocales,
@@ -36,7 +40,7 @@ Widget _app(SessionController session) => SessionScope(
       GlobalCupertinoLocalizations.delegate,
     ],
     theme: TenantTheme.build(FormaPalette.forma),
-    home: const Scaffold(body: SingleChildScrollView(child: GallerySection())),
+    home: home ?? const Scaffold(body: SingleChildScrollView(child: GallerySection())),
   ),
 );
 
@@ -119,6 +123,78 @@ void main() {
     expect(find.byType(GalleryScreen), findsOneWidget);
     expect(find.widgetWithText(ChoiceChip, 'Zayed'), findsOneWidget);
     expect(find.bySemanticsLabel('Photo 1 of 1'), findsOneWidget);
+  });
+
+  testWidgets('a failed gallery loads with the next reload; the same photos keep their links until those are old', (t) async {
+    GymGallery signed(String sig) => GymGallery(
+      branches: [
+        GalleryBranch(id: 'b1', name: 'Maadi', photos: ['https://x/1.jpg?sig=$sig']),
+      ],
+    );
+    final session = _FakeSession(signed('a'))
+      ..fail = true
+      ..status = SessionStatus.signedIn
+      ..appConfig = const AppConfig(gallery: true);
+    var now = DateTime(2026, 12, 22, 8);
+    Future<void> show(int reloads) => withClock(Clock(() => now), () async {
+      await t.pumpWidget(_app(session, home: Scaffold(body: GallerySection(reloads: reloads))));
+      await t.pumpAndSettle();
+    });
+    String link() => t.widget<AppImage>(find.byType(AppImage)).url;
+
+    await show(0);
+    expect(find.text('Maadi'), findsNothing);
+    session.fail = false;
+    await show(1);
+    expect(link(), endsWith('sig=a'));
+
+    session.answer = signed('b');
+    await show(2);
+    expect(link(), endsWith('sig=a'));
+    now = now.add(const Duration(hours: 13));
+    await show(3);
+    expect(link(), endsWith('sig=b'));
+  });
+
+  testWidgets('a zoomed photo is dragged, not swiped to the next one', (t) async {
+    await t.pumpWidget(_app(_FakeSession(_gallery), home: const GalleryViewer(title: 'Maadi', photos: ['https://x/1.jpg', 'https://x/2.jpg'])));
+    await t.pumpAndSettle();
+    final center = t.getCenter(find.byType(PageView));
+    final a = await t.startGesture(center - const Offset(0, 40));
+    final b = await t.startGesture(center + const Offset(0, 40));
+    await a.moveBy(const Offset(0, -120));
+    await b.moveBy(const Offset(0, 120));
+    await a.up();
+    await b.up();
+    await t.pumpAndSettle();
+    final zoom = t.widget<InteractiveViewer>(find.byType(InteractiveViewer)).transformationController!;
+    expect(zoom.value.getMaxScaleOnAxis(), greaterThan(1.5));
+
+    final before = zoom.value.getTranslation().x;
+    await t.dragFrom(center, const Offset(-500, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Photo 1 of 2'), findsOneWidget);
+    expect(zoom.value.getTranslation().x, lessThan(before));
+
+    zoom.value = Matrix4.identity();
+    await t.pump();
+    await t.dragFrom(center, const Offset(-500, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Photo 2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('screen readers can open a cover and a photo', (t) async {
+    final session = _FakeSession(_gallery)
+      ..status = SessionStatus.signedIn
+      ..appConfig = const AppConfig(gallery: true);
+    await t.pumpWidget(_app(session));
+    await t.pumpAndSettle();
+    t.semantics.tap(find.semantics.byLabel('Maadi, 2 photos'));
+    await t.pumpAndSettle();
+    expect(find.byType(GalleryScreen), findsOneWidget);
+    t.semantics.tap(find.semantics.byLabel('Photo 2 of 2'));
+    await t.pumpAndSettle();
+    expect(find.byType(GalleryViewer), findsOneWidget);
   });
 
   testWidgets('nothing shows and nothing is asked while the gym has the Gallery off', (t) async {

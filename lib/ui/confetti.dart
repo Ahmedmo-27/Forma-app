@@ -15,7 +15,9 @@ void showConfetti(BuildContext context) {
   final overlay = Overlay.of(context, rootOverlay: true);
   late final OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (_) => _Confetti(colors: colors, onDone: () => entry.remove()),
+    builder: (_) => _Confetti(colors: colors, onDone: () => entry
+      ..remove()
+      ..dispose()),
   );
   overlay.insert(entry);
 }

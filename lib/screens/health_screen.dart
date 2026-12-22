@@ -35,6 +35,27 @@ class _HealthScreenState extends State<HealthScreen> {
   Object? _error;
   bool _busy = false;
 
+  /// The phone is being read: no data yet does not mean there is none.
+  bool _reading = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from the store or the phone's settings: access may have changed.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (!_busy) _load();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -56,6 +77,7 @@ class _HealthScreenState extends State<HealthScreen> {
         _access = access;
         _connected = connected;
         _error = null;
+        _reading = connected && access == HealthAccess.ready;
       });
       if (!connected) return;
       if (_days == null) {
@@ -65,9 +87,17 @@ class _HealthScreenState extends State<HealthScreen> {
       }
       if (access != HealthAccess.ready) return;
       final fresh = await sync.sync(_memberId);
-      if (mounted && fresh != null) setState(() => _days = fresh);
+      if (!mounted) return;
+      setState(() {
+        _reading = false;
+        if (fresh != null) _days = fresh;
+      });
     } catch (e) {
-      if (mounted) setState(() => _error = e);
+      if (!mounted) return;
+      setState(() {
+        _reading = false;
+        _error = e;
+      });
     }
   }
 
@@ -120,7 +150,7 @@ class _HealthScreenState extends State<HealthScreen> {
       children = [_error == null ? const SkeletonList() : _failed(context)];
     } else if (!_connected) {
       children = _intro(context);
-    } else if (_days == null) {
+    } else if (_days == null || (_days!.isEmpty && _reading)) {
       children = [_error == null ? const SkeletonList() : _failed(context)];
     } else {
       children = _data(context, _days!);

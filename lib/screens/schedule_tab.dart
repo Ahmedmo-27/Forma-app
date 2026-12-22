@@ -10,6 +10,7 @@ import '../theme/app_tokens.dart';
 import '../theme/app_type.dart';
 import '../theme/forma_roles.dart';
 import '../models/catalog.dart';
+import '../models/member_actions.dart';
 import '../state/session_scope.dart';
 import '../widgets/action_feedback.dart';
 import '../ui/ui.dart';
@@ -20,7 +21,12 @@ import 'home_shell.dart' show ShellNavigator;
 
 /// Books [slot], asking first how to pay when it is not in the member's package. [onStart] runs once the member has
 /// agreed. False when they backed out before that; otherwise the slot may have changed, booked or not.
-Future<bool> bookClass(BuildContext context, ScheduleSlot slot, {required VoidCallback onStart}) async {
+Future<bool> bookClass(
+  BuildContext context,
+  ScheduleSlot slot, {
+  required VoidCallback onStart,
+  void Function(MyBooking booking)? onBooked,
+}) async {
   final l10n = context.l10n;
   final session = SessionScope.read(context);
   final config = session.appConfig;
@@ -54,6 +60,7 @@ Future<bool> bookClass(BuildContext context, ScheduleSlot slot, {required VoidCa
   onStart();
   try {
     final booking = await session.bookSlot(slot.id, paymentMode: mode);
+    if (context.mounted) onBooked?.call(booking);
     final orderRef = booking.order;
     if (card && orderRef != null) {
       // The seat is held while the member pays; an unpaid card booking lapses by itself.

@@ -13,6 +13,7 @@ import 'package:forma_member/screens/health_screen.dart';
 import 'package:forma_member/state/session_scope.dart';
 import 'package:forma_member/theme/forma_palette.dart';
 import 'package:forma_member/theme/tenant_theme.dart';
+import 'package:forma_member/ui/ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -247,6 +248,36 @@ void main() {
       await t.tap(find.text('Connect'));
       await t.pumpAndSettle();
       expect(find.textContaining('No health data yet'), findsOneWidget);
+    });
+
+    testWidgets('while the phone is first read, it does not say there is no data', (t) async {
+      final hold = Completer<void>();
+      phone.hold = hold.future;
+      await show(t);
+      await t.tap(find.text('Connect'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(phone.reads, isNotEmpty);
+      expect(find.textContaining('No health data yet'), findsNothing);
+      expect(find.byType(SkeletonList), findsOneWidget);
+      hold.complete();
+      await t.pumpAndSettle();
+      expect(find.text('8,200'), findsOneWidget);
+    });
+
+    testWidgets('back from installing Health Connect: Connect is offered without a refresh', (t) async {
+      phone.state = HealthAccess.needsApp;
+      await show(t);
+      expect(find.text('Get Health Connect'), findsOneWidget);
+      for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        t.binding.handleAppLifecycleStateChanged(s);
+      }
+      phone.state = HealthAccess.notAllowed;
+      for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        t.binding.handleAppLifecycleStateChanged(s);
+      }
+      await t.pumpAndSettle();
+      expect(find.text('Connect'), findsOneWidget);
     });
 
     testWidgets('no Health Connect app, or a phone without it', (t) async {

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_member/models/app_config.dart';
@@ -13,6 +14,8 @@ class _Session extends DemoSession {
   List<Map<String, dynamic>> slots;
   final int branches;
   bool failSchedule = false;
+  bool failBookings = false;
+  int bookingLoads = 0;
   int schedules = 0;
   final booked = <String>[];
   MyBookings bookings = const MyBookings();
@@ -28,7 +31,11 @@ class _Session extends DemoSession {
   }
 
   @override
-  Future<MyBookings> myBookings() async => bookings;
+  Future<MyBookings> myBookings() async {
+    bookingLoads++;
+    if (failBookings) throw Exception('offline');
+    return bookings;
+  }
 
   @override
   Future<MyBooking> bookSlot(String slotId, {String? paymentMode}) async {
@@ -85,6 +92,46 @@ void main() {
     expect(book, findsNothing);
     expect(find.text('NEXT CLASS'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
+  });
+
+  testWidgets('booked, but the reload fails: the class shows as booked, not offered again', (t) async {
+    _tall(t, 400);
+    final s = _Session(slots);
+    await t.pumpWidget(demoApp(s, const HomeShell()));
+    await t.pumpAndSettle();
+    s.failBookings = true;
+    await t.ensureVisible(book);
+    await t.tap(book);
+    await t.pumpAndSettle();
+    expect(s.booked, ['s2']);
+    expect(book, findsNothing);
+    expect(find.text('NEXT CLASS'), findsOneWidget);
+  });
+
+  testWidgets('a class that ends while Home is open makes way for the next; a scanned check-in loads Home again', (t) async {
+    _tall(t, 400);
+    Map<String, dynamic> at(String name, DateTime start) => {
+      ..._booking, 'id': name, 'name': name,
+      'startAt': start.toIso8601String(), 'endAt': start.add(const Duration(hours: 1)).toIso8601String(),
+    };
+    var now = _start;
+    final s = _Session(slots)
+      ..bookings = MyBookings.fromJson({'upcoming': [at('Yoga', _start), at('Boxing', _start.add(const Duration(hours: 5)))]});
+    await withClock(Clock(() => now), () async {
+      await t.pumpWidget(demoApp(s, const HomeShell()));
+      await t.pumpAndSettle();
+      expect(find.text('On now'), findsOneWidget);
+      now = now.add(const Duration(minutes: 61));
+      await t.pump(const Duration(minutes: 2));
+      await t.pumpAndSettle();
+      expect(find.text('On now'), findsNothing);
+      expect(find.text('Boxing'), findsOneWidget);
+
+      final loads = s.bookingLoads;
+      s.classCheckIns.value++;
+      await t.pumpAndSettle();
+      expect(s.bookingLoads, greaterThan(loads));
+    });
   });
 
   testWidgets('no class in the package: offers a paid one with its price, and backing out books nothing', (t) async {

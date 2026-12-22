@@ -20,6 +20,13 @@ class GalleryScreen extends StatefulWidget {
 class _GalleryScreenState extends State<GalleryScreen> {
   late int _branch = widget.initialBranch.clamp(0, widget.gallery.branches.length - 1);
 
+  void _open(GalleryBranch branch, int photo) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => GalleryViewer(title: branch.name, photos: branch.photos, initial: photo),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -33,22 +40,24 @@ class _GalleryScreenState extends State<GalleryScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (branches.length > 1)
-              SizedBox(
-                height: 56,
-                child: ListView.separated(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.gutter, vertical: AppSpace.s8),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: branches.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: AppSpace.s8),
-                  itemBuilder: (_, i) => ChoiceChip(
-                    label: Text(branches[i].name),
-                    selected: i == _branch,
-                    onSelected: (_) => setState(() => _branch = i),
-                  ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.gutter, vertical: AppSpace.s4),
+                child: Row(
+                  spacing: AppSpace.s8,
+                  children: [
+                    for (final (i, b) in branches.indexed)
+                      ChoiceChip(
+                        label: Text(b.name),
+                        selected: i == _branch,
+                        onSelected: (_) => setState(() => _branch = i),
+                      ),
+                  ],
                 ),
               ),
             Expanded(
               child: GridView.builder(
+                key: ValueKey(_branch), // Another branch starts at the top.
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   AppSpace.gutter,
                   AppSpace.s8,
@@ -65,6 +74,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   button: true,
                   label: l10n.galleryPhotoOf(i + 1, branch.photos.length),
                   excludeSemantics: true,
+                  onTap: () => _open(branch, i),
                   child: PressScale(
                     pressedScale: .97,
                     builder: (context, states) => ClipRRect(
@@ -83,12 +93,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                             type: MaterialType.transparency,
                             child: InkWell(
                               statesController: states,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  fullscreenDialog: true,
-                                  builder: (_) => GalleryViewer(title: branch.name, photos: branch.photos, initial: i),
-                                ),
-                              ),
+                              onTap: () => _open(branch, i),
                             ),
                           ),
                         ],
@@ -121,9 +126,19 @@ class _GalleryViewerState extends State<GalleryViewer> {
   late final _pages = PageController(initialPage: widget.initial);
   late int _index = widget.initial;
 
+  /// The zoom of the photo on screen.
+  late final _zoom = TransformationController()..addListener(_onZoom);
+  bool _zoomed = false;
+
+  void _onZoom() {
+    final zoomed = _zoom.value.getMaxScaleOnAxis() > 1.01;
+    if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
+  }
+
   @override
   void dispose() {
     _pages.dispose();
+    _zoom.dispose();
     super.dispose();
   }
 
@@ -153,9 +168,12 @@ class _GalleryViewerState extends State<GalleryViewer> {
       body: SafeArea(
         child: PageView.builder(
           controller: _pages,
+          // Zoomed in, a drag moves the photo instead of turning the page.
+          physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
           itemCount: widget.photos.length,
           onPageChanged: (i) => setState(() => _index = i),
           itemBuilder: (_, i) => InteractiveViewer(
+            transformationController: i == _index ? _zoom : null,
             maxScale: 5,
             child: SizedBox.expand(
               child: AppImage(widget.photos[i], fit: BoxFit.contain, fallback: failed),

@@ -642,6 +642,7 @@
   "errProofLimit": "Please contact the gym about this payment.",
   "errProofClosed": "This order can no longer take a screenshot.",
   "errImageUnreadable": "Could not open that image. Try another screenshot.",
+  "errPhotoAccess": "Could not open your camera or photos. Allow access in Settings and try again.",
   "uploadTooBig": "This file is over {mb} MB. Choose a smaller one.",
   "@uploadTooBig": {
     "placeholders": {

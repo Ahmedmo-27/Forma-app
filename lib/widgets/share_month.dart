@@ -91,7 +91,9 @@ class _ShareMonthSheetState extends State<ShareMonthSheet> {
   int _records = 0;
   bool _busy = false;
   ui.Image? _photo;
-  bool _photoFailed = false;
+
+  /// Why the last photo could not be used.
+  String? _photoError;
 
   /// Only the numbers, to place on top of a story. Saved, not shared: many apps turn the see-through part black.
   bool _seeThrough = false;
@@ -115,15 +117,20 @@ class _ShareMonthSheetState extends State<ShareMonthSheet> {
 
   /// The photo stays on the phone: it is only drawn into the picture.
   Future<void> _pickPhoto(ImageSource source) async {
+    final l10n = context.l10n;
     ui.Image? photo;
+    var error = l10n.errImageUnreadable;
     try {
       final bytes = await (widget.pick ?? _pickFromPhone)(source);
       if (bytes == null || !mounted) return;
       photo = await decodeImageFromList(bytes);
-    } catch (_) {} // No access to the photos, or not a picture.
+    } on PlatformException catch (e) {
+      // image_picker: camera_access_denied, photo_access_denied, camera_access_restricted…
+      if (e.code.contains('_access_')) error = l10n.errPhotoAccess;
+    } catch (_) {} // Not a picture.
     if (!mounted) return photo?.dispose();
     setState(() {
-      _photoFailed = photo == null;
+      _photoError = photo == null ? error : null;
       if (photo == null) return;
       _setPhoto(photo);
       _seeThrough = false;
@@ -211,7 +218,7 @@ class _ShareMonthSheetState extends State<ShareMonthSheet> {
           ),
           const SizedBox(height: AppSpace.s8),
           if (_photo != null && !_seeThrough) Text(l10n.profilePhotoEditHint, textAlign: TextAlign.center),
-          if (_photoFailed) AppAlert(tone: Tone.error, message: l10n.errImageUnreadable),
+          if (_photoError case final error?) AppAlert(tone: Tone.error, message: error),
           Wrap(
             alignment: WrapAlignment.center,
             children: [

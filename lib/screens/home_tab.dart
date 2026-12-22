@@ -73,9 +73,16 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   Timer? _settleTimer;
   bool? _wasFailing;
 
+  /// Tells the gallery to load again too.
+  int _reloads = 0;
+  late final ValueNotifier<int> _classCheckIns;
+
   @override
   Future<void> reload() => Future.wait([
-    Future.wait([_loadNextClass(), _loadOccupancy(), _loadProgress()]).then((_) => _settle()),
+    Future.wait([_loadNextClass(), _loadOccupancy(), _loadProgress()]).then((_) {
+      if (mounted) setState(() => _reloads++);
+      _settle();
+    }),
     _loadWorkout(),
   ]);
 
@@ -100,6 +107,9 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
       _occupancyTimer ??= Timer.periodic(const Duration(minutes: 2), (_) {
         setState(() {}); // "Starts in" counts down too.
         _loadOccupancy();
+        // The class shown is over, or the one offered has started: on to the next.
+        final until = _nextClass?.endAt ?? _offer?.startAt;
+        if (until != null && !until.isAfter(clock.now()) && !_booking) _loadNextClass();
       });
     } else {
       _occupancyTimer?.cancel();
@@ -111,6 +121,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   void initState() {
     super.initState();
     _settleTimer = Timer(_settleLimit, _settle);
+    _classCheckIns = SessionScope.read(context).classCheckIns..addListener(reload);
     TourController.instance
       ..bind('homeCoaching', _tourOpenCoaching)
       ..bind('homeTraining', _tourOpenTraining);
@@ -123,6 +134,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
       ..unbind('homeTraining', _tourOpenTraining);
     _occupancyTimer?.cancel();
     _settleTimer?.cancel();
+    _classCheckIns.removeListener(reload);
     super.dispose();
   }
 
@@ -202,14 +214,19 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
   }
 
   Future<void> _book(ScheduleSlot slot) async {
-    if (!await bookClass(context, slot, onStart: () => setState(() => _booking = true)) || !mounted) return;
+    final asked = await bookClass(
+      context,
+      slot,
+      onStart: () => setState(() => _booking = true),
+      // Shown at once, so a failed reload cannot offer the same class again.
+      onBooked: (b) => setState(() {
+        _nextClass = b;
+        _offer = null;
+      }),
+    );
+    if (!asked || !mounted) return;
     await _loadNextClass();
     if (mounted) setState(() => _booking = false);
-  }
-
-  Future<void> _scan() async {
-    await scanClassQr(context);
-    if (mounted) reload();
   }
 
   /// The way to the Shop when the member needs a package now; null when they don't, or the gym has no Shop.
@@ -293,7 +310,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
                   key: TourKeys.of('homeScan'),
                   builder: (context, states) => OutlinedButton.icon(
                     statesController: states,
-                    onPressed: _scan,
+                    onPressed: () => scanClassQr(context),
                     icon: const Icon(Icons.qr_code_scanner),
                     label: Text(l10n.classScanButton),
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -397,7 +414,7 @@ class _HomeTabState extends State<HomeTab> with ReloadOnShow {
                       SectionHeader(l10n.personalTraining),
                       _PtRow(key: TourKeys.of('homePt'), pt: profile.member.pt!),
                     ],
-                    const LateContent(children: [GallerySection()]),
+                    LateContent(children: [GallerySection(reloads: _reloads)]),
                     ],
                   ),
                 ),
@@ -769,9 +786,10 @@ class _ClassCard extends StatelessWidget {
   /// The class photo, when the gym has one; the plain card otherwise.
   final String? photo;
 
-  /// "Starts in 2h 15m" on the last day before the class, "On now" during it, null earlier.
+  /// "Starts in 2h 15m" on the last day before the class, "On now" during it, null earlier and once it is over.
   String? _startsIn(AppLocalizations l10n) {
     final now = clock.now();
+    if (!endAt.isAfter(now)) return null;
     if (!startAt.isAfter(now)) return l10n.classOnNow;
     // Rounded up, so it never says 0 minutes.
     final left = (startAt.difference(now).inSeconds / 60).ceil();

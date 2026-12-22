@@ -16,6 +16,7 @@ class VisitCalendar extends StatelessWidget {
     this.onPrevious,
     this.onNext,
     this.onShare,
+    this.pending,
   });
 
   /// Any time in the month shown.
@@ -31,6 +32,9 @@ class VisitCalendar extends StatelessWidget {
 
   /// Null hides the button.
   final VoidCallback? onShare;
+
+  /// Shown under the days while the month's visits are not all here: loading, or why it failed.
+  final Widget? pending;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +64,7 @@ class VisitCalendar extends StatelessWidget {
           ),
           Semantics(
             container: true,
-            label: l10n.calendarDaysTrained(days.length, title),
+            label: pending == null ? l10n.calendarDaysTrained(days.length, title) : title,
             excludeSemantics: true,
             child: Column(
               children: [
@@ -97,6 +101,7 @@ class VisitCalendar extends StatelessWidget {
               ],
             ),
           ),
+          if (pending case final pending?) ...[const SizedBox(height: AppSpace.s8), pending],
           if (onShare != null) ...[
             const SizedBox(height: AppSpace.s8),
             TextButton.icon(onPressed: onShare, icon: const Icon(Icons.share_outlined), label: Text(l10n.shareMonth)),

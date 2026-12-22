@@ -91,6 +91,9 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
   /// Orders waiting for the member's card payment or transfer screenshot (My activity → Orders).
   final ordersWaiting = ValueNotifier<int>(0);
 
+  /// Counts class check-ins made by scanning, from any screen, so Home loads again.
+  final classCheckIns = ValueNotifier<int>(0);
+
   SessionStatus status = SessionStatus.restoring;
   GymBranding? gym;
   MemberProfile? profile;
@@ -423,8 +426,11 @@ class SessionController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Check into a class with a scanned class QR (the code or the whole URL).
   /// Throws [ApiException] when refused (expired code, no package for this class, full…).
-  Future<Map<String, dynamic>> classCheckIn(String code) =>
-      _guarded(() => api.post('/member-portal/class-check-in', {'token': code}));
+  Future<Map<String, dynamic>> classCheckIn(String code) => _guarded(() async {
+    final data = await api.post('/member-portal/class-check-in', {'token': code});
+    classCheckIns.value++;
+    return data;
+  });
 
   /// How busy the gym's branches are now, plus today's peak hours.
   Future<GymOccupancy> occupancy() =>
