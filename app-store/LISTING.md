@@ -12,7 +12,7 @@ Copy each block into App Store Connect. The app owner approves the text before i
 | Marketing URL | https://www.forma-official.com |
 | Privacy policy URL | https://www.forma-official.com/privacy (Arabic: https://www.forma-official.com/ar/privacy) |
 | Copyright | 2026 Forma (use the legal company name if it is different) |
-| Screenshots | `screenshots/iphone` (6.9-inch, 1320 x 2868) and `screenshots/ipad` (13-inch, 2064 x 2752), in number order |
+| Screenshots | `screenshots/iphone-6.3` (6.1 or 6.3-inch slot, 1206 x 2622), `screenshots/iphone` (6.9-inch slot, 1320 x 2868) and `screenshots/ipad` (13-inch, 2064 x 2752), in number order |
 
 The support page works only after the website is deployed.
 
